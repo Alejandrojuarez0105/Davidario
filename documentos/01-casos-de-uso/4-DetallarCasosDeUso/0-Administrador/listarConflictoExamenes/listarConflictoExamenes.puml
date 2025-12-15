@@ -1,0 +1,47 @@
+@startuml listarConflictosExamenes
+
+skinparam linetype polyline
+
+state in1 as "CALENDARIO_GENERADO"
+in1 -[#green]-> listarConflictos
+state in2 as "CONFLICTOS_DETECTADOS"
+in2 -[#green]-> listarConflictos
+
+state listarConflictos as "listarConflictosExamenes()" {
+
+    state " " as AnalizandoCalendario
+    state " " as MostrandoConflictos
+
+    [*] -[#green]-> AnalizandoCalendario
+    note on link
+    <b>Administrador</b> solicita listar conflictos
+    <b>Sistema</b> analiza el calendario generado
+    • Revisa asignación de profesores
+    • Revisa disponibilidad de aulas
+    • Detecta superposiciones o duplicaciones
+    end note
+
+    AnalizandoCalendario -[#green]-> MostrandoConflictos
+    note on link
+    <b>Sistema</b> presenta los conflictos detectados
+    • Muestra lista de conflictos con detalles
+    • Permite aplicar correcciones
+    end note
+
+    MostrandoConflictos -[#green]-> [*]
+    note on link
+    <b>Administrador</b> revisa y aplica ajustes si es necesario
+    end note
+}
+
+listarConflictos -[#green]-> CONFLICTOS_DETECTADOS
+note on link
+conflictos revisados y listos para corrección
+end note
+
+listarConflictos -[#green]-> CALENDARIO_GENERADO
+note on link
+volver al calendario generado sin aplicar cambios
+end note
+
+@enduml

@@ -1,0 +1,50 @@
+@startuml descargarCalendarioExamenes_Alumno
+
+skinparam linetype polyline
+
+state in1 as "CALENDARIO_VISUALIZADO"
+in1 -[#green]-> descargarCalendario
+
+state descargarCalendario as "descargarCalendarioExamenes()" {
+
+    state " " as SeleccionFormato
+    state " " as GenerandoArchivo
+    state " " as ConfirmandoDescarga
+
+    [*] -[#green]-> SeleccionFormato
+    note on link
+    <b>Alumno</b> solicita descargar el calendario
+    <b>Sistema</b> presenta opciones de descarga
+    • Selección de formato (PDF, Excel)
+    end note
+
+    SeleccionFormato -[#green]-> GenerandoArchivo
+    note on link
+    <b>Sistema</b> genera el archivo del calendario
+    • Conversión de datos
+    • Preparación del archivo
+    end note
+
+    GenerandoArchivo -[#green]-> ConfirmandoDescarga
+    note on link
+    <b>Sistema</b> confirma descarga exitosa
+    • Archivo descargado correctamente
+    end note
+
+    ConfirmandoDescarga -[#green]-> [*]
+    note on link
+    <b>Alumno</b> finaliza la descarga
+    end note
+}
+
+descargarCalendario -[#green]-> CALENDARIO_DESCARGADO
+note on link
+calendario descargado correctamente
+end note
+
+descargarCalendario -[#green]-> CALENDARIO_VISUALIZADO
+note on link
+cancelar descarga y volver al calendario
+end note
+
+@enduml

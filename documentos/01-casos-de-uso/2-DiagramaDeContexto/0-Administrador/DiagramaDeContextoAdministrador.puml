@@ -1,0 +1,57 @@
+@startuml DiagramaContexto_Administrador
+
+left to right direction
+skinparam linetype polyline
+
+state "SESION_CERRADA" as SesionCerrada
+state "SISTEMA_DISPONIBLE" as SistemaDisponible
+
+state "PROFESORES_NO_IMPORTADOS" as ProfesoresNoImportados
+state "PROFESORES_IMPORTADOS" as ProfesoresImportados
+
+state "AULAS_NO_IMPORTADAS" as AulasNoImportadas
+state "AULAS_IMPORTADAS" as AulasImportadas
+
+state "ASIGNATURAS_NO_IMPORTADAS" as AsignaturasNoImportadas
+state "ASIGNATURAS_IMPORTADAS" as AsignaturasImportadas
+
+state "DATOS_IMPORTADOS" as DatosImportados
+
+state "CALENDARIO_NO_GENERADO" as CalendarioNoGenerado
+state "CALENDARIO_GENERADO" as CalendarioGenerado
+
+state "CONFLICTOS_DETECTADOS" as ConflictosDetectados
+state "CALENDARIO_VALIDADO" as CalendarioValidado
+
+state "CALENDARIO_CONSULTADO" as CalendarioConsultado
+state "CALENDARIO_EXPORTADO" as CalendarioExportado
+
+[*] --> SesionCerrada
+SesionCerrada --> SistemaDisponible : iniciarSesion()
+SistemaDisponible --> SesionCerrada : cerrarSesion()
+
+SistemaDisponible --> ProfesoresNoImportados
+ProfesoresNoImportados --> ProfesoresImportados : importarProfesores()
+
+SistemaDisponible --> AulasNoImportadas
+AulasNoImportadas --> AulasImportadas : importarAulas()
+
+SistemaDisponible --> AsignaturasNoImportadas
+AsignaturasNoImportadas --> AsignaturasImportadas : importarAsignaturas()
+
+ProfesoresImportados --> DatosImportados
+AulasImportadas --> DatosImportados
+AsignaturasImportadas --> DatosImportados
+
+DatosImportados --> CalendarioNoGenerado
+CalendarioNoGenerado --> CalendarioGenerado : generarCalendarioExamenes()
+
+CalendarioGenerado --> ConflictosDetectados : listarConflictosExamenes()
+ConflictosDetectados --> CalendarioGenerado : correccionesAplicadas()
+
+CalendarioGenerado --> CalendarioValidado : validacionCompleta()
+
+CalendarioValidado --> CalendarioConsultado : consultarCalendario()
+CalendarioValidado --> CalendarioExportado : exportarCalendario()
+
+@enduml

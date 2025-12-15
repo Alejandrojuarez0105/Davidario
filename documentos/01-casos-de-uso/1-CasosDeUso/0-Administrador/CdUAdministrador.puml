@@ -1,0 +1,25 @@
+@startuml CdU_Administrador
+left to right direction
+
+actor Administrador
+
+usecase "generarCalendarioExamenes()" as generarCalendario
+usecase "listarConflictosExamenes()" as verificarConflictos
+usecase "consultarCalendario()" as consultarCalendario
+usecase "exportarCalendario()" as exportarCalendario
+
+package "importarDatos()" {
+    usecase "importarProfesores()" as importarProfesores
+    usecase "importarAulas()" as importarAulas
+    usecase "importarAsignaturas()" as importarAsignaturas
+}
+
+Administrador --> importarProfesores
+Administrador --> importarAulas
+Administrador --> importarAsignaturas
+Administrador --> generarCalendario
+Administrador --> verificarConflictos
+Administrador --> consultarCalendario
+Administrador --> exportarCalendario
+
+@enduml

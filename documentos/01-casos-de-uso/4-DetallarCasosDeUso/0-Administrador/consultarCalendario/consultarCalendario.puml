@@ -1,0 +1,47 @@
+@startuml consultarCalendario
+
+skinparam linetype polyline
+
+state in1 as "CALENDARIO_VALIDADO"
+in1 -[#green]-> consultarCalendario
+
+state consultarCalendario as "consultarCalendario()" {
+
+    state " " as MostrandoCalendario
+    state " " as FiltrandoCalendario
+
+    [*] -[#green]-> MostrandoCalendario
+    note on link
+    <b>Administrador</b> solicita consultar calendario
+    <b>Sistema</b> presenta calendario completo
+    • Fechas de exámenes
+    • Aulas asignadas
+    • Profesores asignados
+    end note
+
+    MostrandoCalendario -[#green]-> FiltrandoCalendario
+    note on link
+    <b>Administrador</b> aplica filtros opcionales
+    <b>Sistema</b> actualiza vista según filtros
+    • Filtrado por asignatura
+    • Filtrado por aula
+    • Filtrado por fecha
+    end note
+
+    FiltrandoCalendario -[#green]-> [*]
+    note on link
+    <b>Administrador</b> finaliza consulta
+    end note
+}
+
+consultarCalendario -[#green]-> CALENDARIO_CONSULTADO
+note on link
+calendario visualizado y revisado
+end note
+
+consultarCalendario -[#green]-> CALENDARIO_VALIDADO
+note on link
+volver al calendario validado sin cambios
+end note
+
+@enduml

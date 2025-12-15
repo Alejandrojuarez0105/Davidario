@@ -1,0 +1,51 @@
+@startuml importarAsignaturas
+
+skinparam linetype polyline
+
+state in1 as "SISTEMA_DISPONIBLE"
+in1 -[#green]-> importarAsignaturas
+state in2 as "ASIGNATURAS_NO_IMPORTADAS"
+in2 -[#green]-> importarAsignaturas
+
+state importarAsignaturas as "importarAsignaturas()" {
+
+    state " " as SeleccionArchivo
+    state " " as ValidandoArchivo
+    state " " as ProcesandoImportacion
+
+    [*] -[#green]-> SeleccionArchivo
+    note on link
+    <b>Administrador</b> solicita importar archivo de asignaturas
+    end note
+
+    SeleccionArchivo -[#green]-> ValidandoArchivo
+    note on link
+    <b>Sistema</b> valida formato y datos del archivo
+    • Verifica campos obligatorios (ID, nombre, créditos)
+    • Detecta errores de formato
+    end note
+
+    ValidandoArchivo -[#green]-> ProcesandoImportacion
+    note on link
+    <b>Sistema</b> procesa el archivo válido
+    • Inserta/actualiza registros de asignaturas
+    • Registra log de importación
+    end note
+
+    ProcesandoImportacion -[#green]-> [*]
+    note on link
+    <b>Administrador</b> recibe confirmación de importación exitosa
+    end note
+}
+
+importarAsignaturas -[#green]-> ASIGNATURAS_IMPORTADAS
+note on link
+importación completada
+end note
+
+importarAsignaturas -[#green]-> SISTEMA_DISPONIBLE
+note on link
+volver al menú principal
+end note
+
+@enduml

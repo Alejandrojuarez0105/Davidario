@@ -2,23 +2,11 @@
 
 <div align=center>
 
-**Generador**
+**Administrador**
 
-|![](/casos-de-uso/images/CdUGenerador.svg)
+|![](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministrador.svg)
 |:-:
-|[Código fuente](/casos-de-uso/modelosUML/CdUGenerador.puml)
-
-</div>
-
----
-
-<div align=center>
-
-**Usuario**
-
-|![](/casos-de-uso/images/CdUUsuario.svg)
-|:-:
-|[Código fuente](/casos-de-uso/modelosUML/CdUUsuario.puml)
+|[Código fuente](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministrador.puml)
 
 </div>
 
@@ -28,9 +16,9 @@
 
 **Profesor**
 
-|![](/casos-de-uso/images/CdUProfesor.svg)
+|![](/documentos/01-casos-de-uso/1-CasosDeUso/1-Profesor/CdUProfesor.svg)
 |:-:
-|[Código fuente](/casos-de-uso/modelosUML/CdUProfesor.puml)
+|[Código fuente](/documentos/01-casos-de-uso/1-CasosDeUso/1-Profesor/CdUProfesor.puml)
 
 </div>
 
@@ -40,34 +28,20 @@
 
 **Alumno**
 
-|![](/casos-de-uso/images/CdUAlumno.svg)
+|![](/documentos/01-casos-de-uso/1-CasosDeUso/2-Alumno/CdUAlumno.svg)
 |:-:
-|[Código fuente](/casos-de-uso/modelosUML/CdUAlumno.puml)
+|[Código fuente](/documentos/01-casos-de-uso/1-CasosDeUso/2-Alumno/CdUAlumno.puml)
 
 </div>
 
 ---
 
-## Tabla de Actores y Casos de Uso (explicación)
+## Tabla de Actores y Casos de Uso
 
-|     Actor     |                                                                                          Casos de Uso                                                                                           |                                                                                               Relaciones                                                                                                |                                                                                                                                                                                                                                                                         Explicación                                                                                                                                                                                                                                                                         |
-| :-----------: | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
-| **Generador** |         - Procesar Solicitud de Generación<br>- Generar Fechas de Exámenes<br>- Revisar Posibles Conflictos<br>- Aplicar Correcciones Solicitadas<br>- Finalizar Asignación de Exámenes         | Procesar Generación **include** Generar Fechas<br>Generar Fechas **include** Revisar Conflictos<br>Revisar Conflictos **extend** Finalizar Asignación<br>Aplicar Correcciones **extend** Generar Fechas | Como funciona:<br>El **Generador** inicia la asignación de exámenes mediante **Procesar Solicitud de Generación**, lo que incluye automáticamente **Generar Fechas de Exámenes**.<br>Tras generar las fechas, revisa posibles conflictor con **Revisar Posibles Conflictos**, y puede aplicar correciones mediante **Aplicar Correcciones Solicitadas**, lo que opcionalmente afecta la generación de fechas.<br>Finalmente, la asignación se completa con **Finalizar Asignación de Exámenes**, que puede ejecutarse después de la revisión de conflictos. |
-|  **Usuario**  | - Generar Calendario de Exámenes<br>- Verificar Conflictos de Exámenes con Incidencias de Profesores<br>- Consultar Calendario Generado<br>- Exportar o Publicar Calendario<br>- Importar Datos |                                                                                                No aplica                                                                                                |                                                                                                                                                                                                           El usuario puede generar el calendario, revisar conflictos, consultar el resultado, exportar o publicar el calendario e importar datos.                                                                                                                                                                                                           |
-| **Profesor**  |                                            - Comunicar Incidencias de Horario<br>- Ver Calendario de Exámenes<br>- Descargar Calendario de Exámenes                                             |                                                                             Descargar Calendario **extend** Ver Calendario                                                                              |                                                                                                                                                                                                            El profesor puede ver el calendario y puede reportar incidencias. La descarga del calendario es opcional respecto a la visualización.                                                                                                                                                                                                            |
-|  **Alumno**   |                                                               - Ver Calendario de Exámenes<br>- Descargar Calendario de Exámenes                                                                |                                                                             Descargar Calendario **extend** Ver Calendario                                                                              |                                                                                                                                                                                                                El alumno puede consultar el calendario y, opcionalmente, descargarlo. La descarga solo ocurre si antes se ve el calendario.                                                                                                                                                                                                                 |
-
----
-
-## Explicación de Relaciones
-
-- **extend**: Significa que un caso de uso se ejecuta opcionalmente en función de otro (p. ej., Descargar Calendario se extiende de Ver Calendario).
-- **include**: Significa que un caso de uso siempre se ejecuta como parte de otro (p. ej., Procesar Generación incluye Generar Fechas).
+|       Actor       | Casos de Uso                                                                                                                                                                                 | Relaciones                                                       | Explicación                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| :---------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Administrador** | - importarProfesores()<br>- importarAulas()<br>- importarAsignaturas()<br>- generarCalendarioExamenes()<br>- listarConflictosExamenes()<br>- consultarCalendario()<br>- exportarCalendario() | No aplica                                                        | El **Administrador** es el responsable de la gestión completa del sistema. Puede **importar los datos necesarios** (profesores, aulas y asignaturas) para el correcto funcionamiento del sistema. Una vez cargada la información, puede **generar el calendario de exámenes**, **listar los conflictos detectados**, **consultar el calendario generado** y finalmente **exportar el calendario** para su publicación o distribución. |
+|   **Profesor**    | - comunicarIncidenciasHorario()<br>- verCalendarioExamenes()<br>- descargarCalendarioExamenes()                                                                                              | descargarCalendarioExamenes() **extend** verCalendarioExamenes() | El **Profesor** puede **consultar el calendario de exámenes** y **comunicar incidencias de horario** que puedan afectar a la planificación. Además, tiene la opción de **descargar el calendario**, acción que se considera opcional y solo tiene sentido tras haber visualizado previamente el calendario, por lo que se modela mediante una relación `<<extend>>`.                                                                  |
+|    **Alumno**     | - verCalendarioExamenes()<br>- descargarCalendarioExamenes()                                                                                                                                 | descargarCalendarioExamenes() **extend** verCalendarioExamenes() | El **Alumno** puede **consultar el calendario de exámenes** para conocer sus fechas. De manera opcional, puede **descargar el calendario**, lo cual depende de haber realizado previamente la consulta, representándose correctamente mediante una relación `<<extend>>`.                                                                                                                                                             |
 
 ---
-
-## Notas
-
-- Los **actores** representan quién interactúa con el sistema, ya sea un usuario humano o un componente automatizado.
-- Los **casos de uso** describen funcionalidades visibles del sistema para cada actor.
-- El **Generador** refleja la lógica interna que asegura la generación correcta del calendario de exámenes.

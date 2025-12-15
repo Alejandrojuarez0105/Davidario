@@ -1,0 +1,54 @@
+@startuml comunicarIncidenciasHorario
+
+skinparam linetype polyline
+
+state in1 as "CALENDARIO_VISUALIZADO"
+in1 -[#green]-> comunicarIncidencias
+state in2 as "INCIDENCIA_NO_COMUNICADA"
+in2 -[#green]-> comunicarIncidencias
+
+state comunicarIncidencias as "comunicarIncidenciasHorario()" {
+
+    state " " as SeleccionExamen
+    state " " as DetalleIncidencia
+    state " " as ConfirmandoEnvio
+
+    [*] -[#green]-> SeleccionExamen
+    note on link
+    <b>Profesor</b> solicita reportar incidencia
+    <b>Sistema</b> presenta lista de exámenes asignados
+    • Seleccionar examen con conflicto
+    end note
+
+    SeleccionExamen -[#green]-> DetalleIncidencia
+    note on link
+    <b>Profesor</b> ingresa detalles de la incidencia
+    <b>Sistema</b> valida información
+    • Tipo de incidencia (hora, aula, profesor)
+    • Observaciones adicionales
+    end note
+
+    DetalleIncidencia -[#green]-> ConfirmandoEnvio
+    note on link
+    <b>Sistema</b> confirma envío correcto
+    • Mensaje de confirmación al Profesor
+    • Registro en logs de incidencias
+    end note
+
+    ConfirmandoEnvio -[#green]-> [*]
+    note on link
+    <b>Profesor</b> finaliza comunicación de incidencia
+    end note
+}
+
+comunicarIncidencias -[#green]-> INCIDENCIA_COMUNICADA
+note on link
+incidencia reportada correctamente
+end note
+
+comunicarIncidencias -[#green]-> CALENDARIO_VISUALIZADO
+note on link
+volver al calendario sin cambios si se cancela
+end note
+
+@enduml

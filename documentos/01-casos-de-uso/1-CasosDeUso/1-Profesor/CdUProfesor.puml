@@ -1,0 +1,19 @@
+@startuml CdU_Profesor
+left to right direction
+
+actor Profesor
+
+package "consultasExamenes()" {
+    usecase "comunicarIncidenciasHorario()" as comunicarIncidencias
+    usecase "verCalendarioExamenes()" as verCalendario
+}
+
+usecase "descargarCalendarioExamenes()" as descargarCalendario
+
+Profesor --> comunicarIncidencias
+Profesor --> verCalendario
+verCalendario -[hidden]--> descargarCalendario
+
+descargarCalendario ..> verCalendario : <<extend>>
+
+@enduml
