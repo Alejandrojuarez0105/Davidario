@@ -1,0 +1,29 @@
+@startuml DiagramaContexto_Profesor
+
+left to right direction
+skinparam linetype polyline
+
+state "SESION_CERRADA" as SesionCerrada
+state "SISTEMA_DISPONIBLE" as SistemaDisponible
+
+state "CALENDARIO_DISPONIBLE" as CalendarioDisponible
+
+state "CALENDARIO_VISUALIZADO" as CalendarioVisualizado
+state "CALENDARIO_DESCARGADO" as CalendarioDescargado
+
+state "INCIDENCIA_NO_COMUNICADA" as IncidenciaNoComunicada
+state "INCIDENCIA_COMUNICADA" as IncidenciaComunicada
+
+[*] --> SesionCerrada
+SesionCerrada --> SistemaDisponible : iniciarSesion()
+SistemaDisponible --> SesionCerrada : cerrarSesion()
+
+SistemaDisponible --> CalendarioDisponible
+
+CalendarioDisponible --> CalendarioVisualizado : verCalendarioExamenes()
+CalendarioVisualizado --> CalendarioDescargado : descargarCalendarioExamenes()
+
+CalendarioVisualizado --> IncidenciaComunicada : comunicarIncidenciasHorario()
+IncidenciaNoComunicada --> IncidenciaComunicada : comunicarIncidenciasHorario()
+
+@enduml

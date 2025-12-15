@@ -1,0 +1,52 @@
+@startuml exportarCalendario
+
+skinparam linetype polyline
+
+state in1 as "CALENDARIO_VALIDADO"
+in1 -[#green]-> exportarCalendario
+
+state exportarCalendario as "exportarCalendario()" {
+
+    state " " as SeleccionFormato
+    state " " as ProcesandoExportacion
+    state " " as ConfirmandoExportacion
+
+    [*] -[#green]-> SeleccionFormato
+    note on link
+    <b>Administrador</b> solicita exportar calendario
+    <b>Sistema</b> presenta opciones de exportación
+    • Selección de formato (PDF, Excel, CSV)
+    • Selección de destino (archivo local, red, sistema de publicación)
+    end note
+
+    SeleccionFormato -[#green]-> ProcesandoExportacion
+    note on link
+    <b>Sistema</b> procesa la exportación
+    • Convierte datos al formato seleccionado
+    • Guarda o publica el archivo
+    end note
+
+    ProcesandoExportacion -[#green]-> ConfirmandoExportacion
+    note on link
+    <b>Sistema</b> confirma que la exportación fue exitosa
+    • Mensaje de éxito al Administrador
+    • Registro en logs
+    end note
+
+    ConfirmandoExportacion -[#green]-> [*]
+    note on link
+    <b>Administrador</b> finaliza operación
+    end note
+}
+
+exportarCalendario -[#green]-> CALENDARIO_EXPORTADO
+note on link
+calendario exportado correctamente
+end note
+
+exportarCalendario -[#green]-> CALENDARIO_VALIDADO
+note on link
+volver al menú principal sin cambios
+end note
+
+@enduml

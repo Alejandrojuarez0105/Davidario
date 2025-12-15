@@ -1,62 +1,75 @@
-# Generador de fechas de Exámenes — Diagrama de Contexto
+# Generador de fechas de Exámenes — Diagramas de Contexto
 
 ## Información del artefacto
 
 - **Proyecto**: Generador de fechas de Exámenes
 - **Fase RUP**: Inception (Inicio)
-- **Fecha**: 2025-12-02
+- **Fecha**: 2025-12-15
 - **Autor**: Alejandro Juárez
 
 ---
 
 ## Introducción
 
-Este documento presenta el **diagrama de contexto del Generador de fechas de Exámenes**, modelado como una máquina de estados.
-El diagrama describe la secuencialidad de navegación entre las funcionalidades del sistema, las precondiciones de acceso y los distintos modos de operación.
+Este documento presenta los **diagramas de contexto del Generador de fechas de Exámenes**, modelados como **máquinas de estados**.
+Los diagramas describen las **situaciones estables del sistema** desde la perspectiva de cada actor y las transiciones provocadas por sus acciones.
 
-Se presentan dos variantes:
+Se presentan diagramas individuales para:
 
-1. **Diagrama de contexto**, centrado en el flujo del sistema.
-2. **Diagrama de contexto explicado**, que hace explícitos los roles permitidos en cada transición.
+1. **Administrador**
+2. **Profesor**
+3. **Alumno**
 
 ---
 
 ## Propósito
 
-- Representar la perspectiva completa del sistema como un conjunto de estados bien definidos.
-- Explicitar las transiciones que conectan cada funcionalidad.
-- Identificar las precondiciones de navegación entre modos del sistema.
-- Validar que todos los casos de uso están correctamente insertados en el flujo global.
-- Ofrecer una herramienta para evaluar estados innecesarios o redundantes.
-- Garantizar coherencia entre navegación, permisos y roles del sistema.
+- Representar los estados estables del sistema desde cada actor.
+- Mostrar las transiciones provocadas por la ejecución de casos de uso.
+- Garantizar que todos los casos de uso estén reflejados en el flujo global.
+- Facilitar la comprensión de la navegación, permisos y secuencias del sistema.
 
 ---
 
 ## Diagramas
 
-### Diagrama de contexto (flujo del sistema)
+### Administrador
 
 <div align=center>
 
-**Diagrama de contexto**
+**Diagrama de contexto – Administrador**
 
-|![](/casos-de-uso/DiagramaDeContexto/images/DiagramaDeContextoGenerador.svg)
-|:-:
-|[Código fuente](/casos-de-uso/DiagramaDeContexto/modelosUML/DiagramaDeContextoGenerador.puml)
+|       ![](/documentos/01-casos-de-uso/2-DiagramaDeContexto/0-Administrador/DiagramaDeContextoAdministrador.svg)        |
+| :--------------------------------------------------------------------------------------------------------------------: |
+| [Código fuente](/documentos/01-casos-de-uso/2-DiagramaDeContexto/0-Administrador/DiagramaDeContextoAdministrador.puml) |
 
 </div>
 
 ---
 
-### Diagrama de contexto explicado (roles incluidos)
+### Profesor
 
 <div align=center>
 
-**Diagrama de contexto explicado**
+**Diagrama de contexto – Profesor**
 
-|![](/casos-de-uso/DiagramaDeContexto/images/DiagramaDeContextoExplicadoGenerador.svg)
-|:-:
-|[Código fuente](/casos-de-uso/DiagramaDeContexto/modelosUML/DiagramaDeContextoExplicadoGenerador.puml)
+|       ![](/documentos/01-casos-de-uso/2-DiagramaDeContexto/1-Profesor/DiagramaDeContextoProfesor.svg)        |
+| :----------------------------------------------------------------------------------------------------------: |
+| [Código fuente](/documentos/01-casos-de-uso/2-DiagramaDeContexto/1-Profesor/DiagramaDeContextoProfesor.puml) |
+
+</div>
+
+---
+
+### Alumno
+
+<div align=center>
+
+**Diagrama de contexto – Alumno**
+
+|       ![](/documentos/01-casos-de-uso/2-DiagramaDeContexto/2-Alumno/DiagramaDeContextoAlumno.svg)        |
+| :------------------------------------------------------------------------------------------------------: |
+| [Código fuente](/documentos/01-casos-de-uso/2-DiagramaDeContexto/2-Alumno/DiagramaDeContextoAlumno.puml) |
 
 </div>
 
@@ -64,123 +77,79 @@ Se presentan dos variantes:
 
 ## Estados del sistema
 
-| Estado                   | Descripción                         | Función principal                                 |
-| ------------------------ | ----------------------------------- | ------------------------------------------------- |
-| **SESION_CERRADA**       | Estado inicial del sistema          | Punto de entrada, requiere autenticación          |
-| **SISTEMA_DISPONIBLE**   | Menú principal                      | Acceso a todas las funcionalidades                |
-| **IMPORTAR_DATOS**       | Carga de datos iniciales            | Importación de información base                   |
-| **GENERAR_CALENDARIO**   | Inicio del proceso de generación    | Configuración inicial para creación de calendario |
-| **GENERANDO_EXAMENES**   | Proceso de generación activo        | Ejecución del algoritmo de asignación de fechas   |
-| **CALENDARIO_GENERADO**  | Calendario disponible para revisión | Resultados iniciales listos para revisión         |
-| **REVISAR_CALENDARIO**   | Ajuste y detección de conflictos    | Detección y corrección de conflictos              |
-| **ASIGNACION_EXAMENES**  | Asignación final                    | Confirmación de horarios antes de publicar        |
-| **PUBLICAR_CALENDARIO**  | Publicación oficial                 | Hacer el calendario accesible                     |
-| **CONSULTAR_CALENDARIO** | Consulta de calendario              | Visualización de calendario publicado             |
-| **DESCARGAR_CALENDARIO** | Descarga de calendario              | Obtención de copia del calendario                 |
-| **EXPORTAR_CALENDARIO**  | Exportación avanzada                | Distribución del calendario                       |
-| **VER_INCIDENCIAS**      | Comunicación de incidencias         | Comunicación y resolución de problemas            |
+### Administrador
+
+| Estado principal           | Descripción                                           |
+| -------------------------- | ----------------------------------------------------- |
+| **SESION_CERRADA**         | Estado inicial del sistema, requiere autenticación    |
+| **SISTEMA_DISPONIBLE**     | Menú principal con acceso a todas las funcionalidades |
+| **PROFESORES_IMPORTADOS**  | Profesores cargados en el sistema                     |
+| **AULAS_IMPORTADAS**       | Aulas cargadas                                        |
+| **ASIGNATURAS_IMPORTADAS** | Asignaturas cargadas                                  |
+| **DATOS_IMPORTADOS**       | Todos los datos base cargados                         |
+| **CALENDARIO_GENERADO**    | Calendario creado                                     |
+| **CONFLICTOS_DETECTADOS**  | Conflictos revisados                                  |
+| **CALENDARIO_VALIDADO**    | Calendario listo para consulta/exportación            |
+| **CALENDARIO_CONSULTADO**  | Calendario consultado                                 |
+| **CALENDARIO_EXPORTADO**   | Calendario exportado                                  |
+
+---
+
+### Profesor
+
+| Estado principal           | Descripción                                                |
+| -------------------------- | ---------------------------------------------------------- |
+| **SESION_CERRADA**         | Estado inicial del sistema, requiere autenticación         |
+| **SISTEMA_DISPONIBLE**     | Menú principal con acceso a las funcionalidades permitidas |
+| **CALENDARIO_DISPONIBLE**  | Calendario publicado / visible                             |
+| **CALENDARIO_VISUALIZADO** | Calendario visto                                           |
+| **CALENDARIO_DESCARGADO**  | Calendario descargado                                      |
+| **INCIDENCIA_COMUNICADA**  | Incidencias reportadas                                     |
+
+---
+
+### Alumno
+
+| Estado principal           | Descripción                                                |
+| -------------------------- | ---------------------------------------------------------- |
+| **SESION_CERRADA**         | Estado inicial del sistema, requiere autenticación         |
+| **SISTEMA_DISPONIBLE**     | Menú principal con acceso a las funcionalidades permitidas |
+| **CALENDARIO_DISPONIBLE**  | Calendario publicado / visible                             |
+| **CALENDARIO_VISUALIZADO** | Calendario visto                                           |
+| **CALENDARIO_DESCARGADO**  | Calendario descargado                                      |
 
 ---
 
 ## Transiciones principales
 
-### Autenticación y navegación al menú
+### Autenticación
 
-- `iniciarSesion()`: SESION_CERRADA → SISTEMA_DISPONIBLE (proceso de autenticación exitoso)
+- `iniciarSesion()`: SESION_CERRADA → SISTEMA_DISPONIBLE
 - `cerrarSesion()`: SISTEMA_DISPONIBLE → SESION_CERRADA
 
-### Flujo principal de generación de calendarios
+### Flujo de datos (Administrador)
 
-#### Fase 1: Preparación de datos
+- `importarProfesores()`: SISTEMA_DISPONIBLE → PROFESORES_IMPORTADOS
+- `importarAulas()`: SISTEMA_DISPONIBLE → AULAS_IMPORTADAS
+- `importarAsignaturas()`: SISTEMA_DISPONIBLE → ASIGNATURAS_IMPORTADAS
+- Unión de los 3 import → DATOS_IMPORTADOS
 
-- `importarDatos()`: SISTEMA_DISPONIBLE → IMPORTAR_DATOS
-- `completarImportacion()`: IMPORTAR_DATOS → SISTEMA_DISPONIBLE
+### Flujo de calendario (Administrador)
 
-#### Fase 2: Generación inicial
+- `generarCalendarioExamenes()`: DATOS_IMPORTADOS → CALENDARIO_GENERADO
+- `listarConflictosExamenes()`: CALENDARIO_GENERADO → CONFLICTOS_DETECTADOS
+- `correccionesAplicadas()`: CONFLICTOS_DETECTADOS → CALENDARIO_GENERADO
+- `validacionCompleta()`: CALENDARIO_GENERADO → CALENDARIO_VALIDADO
+- `consultarCalendario()`: CALENDARIO_VALIDADO → CALENDARIO_CONSULTADO
+- `exportarCalendario()`: CALENDARIO_VALIDADO → CALENDARIO_EXPORTADO
 
-- `generarCalendario()`: SISTEMA_DISPONIBLE → GENERAR_CALENDARIO
-- `procesarGeneracion()`: GENERAR_CALENDARIO → GENERANDO_EXAMENES
-- `generarFechasExamenes()`: GENERANDO_EXAMENES → CALENDARIO_GENERADO
+### Flujo Profesor
 
-#### Fase 3: Revisión y ajuste
+- `verCalendarioExamenes()`: CALENDARIO_DISPONIBLE → CALENDARIO_VISUALIZADO
+- `descargarCalendarioExamenes()`: CALENDARIO_VISUALIZADO → CALENDARIO_DESCARGADO
+- `comunicarIncidenciasHorario()`: CALENDARIO_VISUALIZADO → INCIDENCIA_COMUNICADA
 
-- `revisarConflictos()`: CALENDARIO_GENERADO → REVISAR_CALENDARIO
-- `aplicarCorrecciones()`: REVISAR_CALENDARIO → CALENDARIO_GENERADO
-- `solicitarCorreccion()`: CALENDARIO_GENERADO → GENERANDO_EXAMENES
+### Flujo Alumno
 
-#### Fase 4: Finalización y publicación
-
-- `finalizarAsignacion()`: REVISAR_CALENDARIO → ASIGNACION_EXAMENES
-- `publicarCalendario()`: ASIGNACION_EXAMENES → PUBLICAR_CALENDARIO
-- `completarPublicacion()`: PUBLICAR_CALENDARIO → SISTEMA_DISPONIBLE
-- `completarAsignacion()`: ASIGNACION_EXAMENES → SISTEMA_DISPONIBLE
-
-### Consulta y exportación
-
-- `consultarCalendario()`: SISTEMA_DISPONIBLE → CONSULTAR_CALENDARIO
-- `completarConsulta()`: CONSULTAR_CALENDARIO → SISTEMA_DISPONIBLE
-- `descargarCalendario()`: CONSULTAR_CALENDARIO → DESCARGAR_CALENDARIO
-- `volverAConsulta()`: DESCARGAR_CALENDARIO → CONSULTAR_CALENDARIO
-- `exportarCalendario()`: SISTEMA_DISPONIBLE → EXPORTAR_CALENDARIO
-- `completarExportacion()`: EXPORTAR_CALENDARIO → SISTEMA_DISPONIBLE
-
-### Gestión de incidencias
-
-- `comunicarIncidencias()`: SISTEMA_DISPONIBLE → VER_INCIDENCIAS
-- `completarComunicacionIncidencias()`: VER_INCIDENCIAS → SISTEMA_DISPONIBLE
-
-### Cancelaciones y retornos
-
-- `cancelarGeneracion()`: GENERANDO_EXAMENES → SISTEMA_DISPONIBLE
-- `cancelarRevision()`: CALENDARIO_GENERADO → SISTEMA_DISPONIBLE
-- `cancelarRevisión()`: REVISAR_CALENDARIO → SISTEMA_DISPONIBLE
-
-## Flujo natural del sistema
-
-1. El usuario inicia sesión.
-2. Carga los datos base.
-3. Genera el calendario.
-4. Revisa y corrige conflictos.
-5. Asigna y publica el calendario.
-6. Los usuarios finales lo consultan y pueden descargarlo.
-7. Los profesores reportan incidencias y se reinicia el ciclo si es necesario.
-
-## Validación del diagrama
-
-### Completitud funcional
-
-- ✓ Cubre todas las funcionalidades principales del sistema
-- ✓ Incluye todos los actores identificados
-- ✓ Representa el ciclo de vida completo del calendario
-
-### Consistencia de navegación
-
-- ✓ Todos los estados son alcanzables
-- ✓ No hay estados huérfanos
-- ✓ Existen rutas de retorno consistentes
-
-### Claridad semántica
-
-- ✓ Nombres de estados en participios/pasados
-- ✓ Verbos en acciones específicas del usuario
-- ✓ Roles explícitos en transiciones
-
-## Consideraciones de implementación
-
-### Precondiciones implícitas
-
-1. **Para generar calendario**: Datos importados previamente
-2. **Para revisar calendario**: Calendario generado existente
-3. **Para publicar calendario**: Asignación finalizada sin conflictos
-
-### Estados críticos
-
-- **CALENDARIO_GENERADO**: Punto de control antes de revisiones
-- **ASIGNACION_EXAMENES**: Último estado antes de publicación
-- **PUBLICAR_CALENDARIO**: Estado irreversible (requiere confirmación)
-
-### Manejo de errores
-
-- Cancelaciones permitidas en estados de proceso activo
-- Retorno al menú principal en operaciones fallidas
-- Separación clara entre procesos automáticos y manuales
+- `verCalendarioExamenes()`: CALENDARIO_DISPONIBLE → CALENDARIO_VISUALIZADO
+- `descargarCalendarioExamenes()`: CALENDARIO_VISUALIZADO → CALENDARIO_DESCARGADO

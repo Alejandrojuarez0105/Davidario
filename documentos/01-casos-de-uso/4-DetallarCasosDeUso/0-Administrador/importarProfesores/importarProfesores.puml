@@ -1,0 +1,51 @@
+@startuml importarProfesores
+
+skinparam linetype polyline
+
+state in1 as "SISTEMA_DISPONIBLE"
+in1 -[#green]-> importarProfesores
+state in2 as "PROFESORES_NO_IMPORTADOS"
+in2 -[#green]-> importarProfesores
+
+state importarProfesores as "importarProfesores()" {
+
+    state " " as SeleccionArchivo
+    state " " as ValidandoArchivo
+    state " " as ProcesandoImportacion
+
+    [*] -[#green]-> SeleccionArchivo
+    note on link
+    <b>Administrador</b> solicita importar archivo de profesores
+    end note
+
+    SeleccionArchivo -[#green]-> ValidandoArchivo
+    note on link
+    <b>Sistema</b> valida formato y datos del archivo
+    • Verifica campos obligatorios
+    • Detecta errores de formato
+    end note
+
+    ValidandoArchivo -[#green]-> ProcesandoImportacion
+    note on link
+    <b>Sistema</b> procesa el archivo válido
+    • Inserta/actualiza registros de profesores
+    • Registra log de importación
+    end note
+
+    ProcesandoImportacion -[#green]-> [*]
+    note on link
+    <b>Administrador</b> recibe confirmación de importación exitosa
+    end note
+}
+
+importarProfesores -[#green]-> PROFESORES_IMPORTADOS
+note on link
+importación completada
+end note
+
+importarProfesores -[#green]-> SISTEMA_DISPONIBLE
+note on link
+volver al menú principal
+end note
+
+@enduml

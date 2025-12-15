@@ -1,0 +1,62 @@
+@startuml generarCalendarioExamenes
+
+skinparam linetype polyline
+
+state in1 as "DATOS_IMPORTADOS"
+in1 -[#green]-> generarCalendario
+state in2 as "CALENDARIO_NO_GENERADO"
+in2 -[#green]-> generarCalendario
+
+state generarCalendario as "generarCalendarioExamenes()" {
+
+    state " " as ConfigurandoParametros
+    state " " as ProcesandoGeneracion
+    state " " as RevisandoConflictos
+
+    [*] -[#green]-> ConfigurandoParametros
+    note on link
+    <b>Administrador</b> solicita generar calendario
+    <b>Sistema</b> presenta opciones de configuración
+    • Selección de fechas posibles
+    • Selección de aulas disponibles
+    • Selección de asignaturas y profesores
+    end note
+
+    ConfigurandoParametros -[#green]-> ProcesandoGeneracion
+    note on link
+    <b>Sistema</b> inicia proceso automático de asignación de exámenes
+    • Genera fechas según disponibilidad
+    • Evita conflictos de horarios
+    end note
+
+    ProcesandoGeneracion -[#green]-> RevisandoConflictos
+    note on link
+    <b>Sistema</b> detecta posibles conflictos
+    • Profesores con incidencias
+    • Superposición de aulas
+    • Horarios duplicados
+    end note
+
+    RevisandoConflictos -[#green]-> ProcesandoGeneracion
+    note on link
+    <b>Administrador</b> aplica correcciones si es necesario
+    <b>Sistema</b> regenera calendario con ajustes
+    end note
+
+    RevisandoConflictos -[#green]-> [*]
+    note on link
+    <b>Administrador</b> valida calendario final
+    end note
+}
+
+generarCalendario -[#green]-> CALENDARIO_GENERADO
+note on link
+calendario generado y listo para revisión
+end note
+
+generarCalendario -[#green]-> SISTEMA_DISPONIBLE
+note on link
+volver al menú principal
+end note
+
+@enduml

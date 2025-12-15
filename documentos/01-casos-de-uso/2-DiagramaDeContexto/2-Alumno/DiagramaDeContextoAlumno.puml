@@ -1,0 +1,22 @@
+@startuml DiagramaContexto_Alumno
+
+left to right direction
+skinparam linetype polyline
+
+state "SESION_CERRADA" as SesionCerrada
+state "SISTEMA_DISPONIBLE" as SistemaDisponible
+
+state "CALENDARIO_DISPONIBLE" as CalendarioDisponible
+state "CALENDARIO_VISUALIZADO" as CalendarioVisualizado
+state "CALENDARIO_DESCARGADO" as CalendarioDescargado
+
+[*] --> SesionCerrada
+SesionCerrada --> SistemaDisponible : iniciarSesion()
+SistemaDisponible --> SesionCerrada : cerrarSesion()
+
+SistemaDisponible --> CalendarioDisponible
+
+CalendarioDisponible --> CalendarioVisualizado : verCalendarioExamenes()
+CalendarioVisualizado --> CalendarioDescargado : descargarCalendarioExamenes()
+
+@enduml
