@@ -1,1 +1,0 @@
-[Issue](https://github.com/Alejandrojuarez0105/25-26-IdSw1-SdR/issues/7#issue-3561012380) donde se registra la demostración (originalmente programada para el 29 pero atrasada debido a que el catedrático contaba con más grupos)

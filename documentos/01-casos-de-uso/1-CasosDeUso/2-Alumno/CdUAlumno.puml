@@ -4,14 +4,14 @@ left to right direction
 actor Alumno
 
 package "consultasExamenes()" {
-    usecase "verCalendarioExamenes()" as verCalendario
+    usecase "consultarCalendario()" as consultarCalendario
 }
 
 usecase "descargarCalendarioExamenes()" as descargarCalendario
 
-Alumno --> verCalendario
-verCalendario -[hidden]--> descargarCalendario
+Alumno --> consultarCalendario
+consultarCalendario -[hidden]--> descargarCalendario
 
-descargarCalendario ..> verCalendario : <<extend>>
+descargarCalendario ..> consultarCalendario : <<extend>>
 
 @enduml

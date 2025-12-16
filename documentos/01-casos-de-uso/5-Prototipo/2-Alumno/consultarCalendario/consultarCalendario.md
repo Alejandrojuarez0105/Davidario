@@ -1,0 +1,24 @@
+# consultarCalendario() -> Detalle y prototipado
+
+## Diagrama de especificación
+
+<div align=center>
+
+|       ![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/2-Alumno/consultarCalendario/consultarCalendario.svg)        |
+| :---------------------------------------------------------------------------------------------------------------------: |
+| [Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/2-Alumno/consultarCalendario/consultarCalendario.puml) |
+
+</div>
+
+## Prototipo de interfaz
+
+### Wireframes
+
+#### Pantalla: consultar el calendario de exámenes
+
+<div align=center>
+
+| ![](/documentos/01-casos-de-uso/5-Prototipo/2-Alumno/consultarCalendario/consultarCalendario.png) |
+| :-----------------------------------------------------------------------------------------------: |
+
+</div>

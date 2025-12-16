@@ -5,15 +5,15 @@ actor Profesor
 
 package "consultasExamenes()" {
     usecase "comunicarIncidenciasHorario()" as comunicarIncidencias
-    usecase "verCalendarioExamenes()" as verCalendario
+    usecase "consultarCalendario()" as consultarCalendario
 }
 
 usecase "descargarCalendarioExamenes()" as descargarCalendario
 
 Profesor --> comunicarIncidencias
-Profesor --> verCalendario
-verCalendario -[hidden]--> descargarCalendario
+Profesor --> consultarCalendario
+consultarCalendario -[hidden]--> descargarCalendario
 
-descargarCalendario ..> verCalendario : <<extend>>
+descargarCalendario ..> consultarCalendario : <<extend>>
 
 @enduml
