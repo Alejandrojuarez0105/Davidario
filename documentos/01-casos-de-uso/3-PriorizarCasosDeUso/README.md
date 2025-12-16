@@ -22,7 +22,7 @@ Este documento presenta la **priorización de los casos de uso** del sistema de 
 
 | ID  | Caso de uso                   | Prioridad |
 | --- | ----------------------------- | --------- |
-| P1  | verCalendarioExamenes()       | Alta      |
+| P1  | consultarCalendario()         | Alta      |
 | P2  | descargarCalendarioExamenes() | Media     |
 | P3  | comunicarIncidenciasHorario() | Alta      |
 
@@ -32,5 +32,5 @@ Este documento presenta la **priorización de los casos de uso** del sistema de 
 
 | ID  | Caso de uso                   | Prioridad |
 | --- | ----------------------------- | --------- |
-| U1  | verCalendarioExamenes()       | Alta      |
+| U1  | consultarCalendario()         | Alta      |
 | U2  | descargarCalendarioExamenes() | Media     |

@@ -1,18 +1,18 @@
-@startuml verCalendarioExamenes_Profesor
+@startuml consultarCalendario_Alumno
 
 skinparam linetype polyline
 
 state in1 as "CALENDARIO_DISPONIBLE"
-in1 -[#green]-> verCalendario
+in1 -[#green]-> consultarCalendario
 
-state verCalendario as "verCalendarioExamenes()" {
+state consultarCalendario as "consultarCalendario()" {
 
     state " " as CargandoCalendario
     state " " as MostrandoCalendario
 
     [*] -[#green]-> CargandoCalendario
     note on link
-    <b>Profesor</b> solicita ver el calendario de exámenes
+    <b>Alumno</b> solicita ver el calendario de exámenes
     <b>Sistema</b> verifica disponibilidad del calendario
     end note
 
@@ -20,24 +20,24 @@ state verCalendario as "verCalendarioExamenes()" {
     note on link
     <b>Sistema</b> muestra el calendario de exámenes
     • Fechas de exámenes
-    • Asignaturas asignadas
-    • Aulas correspondientes
+    • Asignaturas
+    • Aulas
     end note
 
     MostrandoCalendario -[#green]-> [*]
     note on link
-    <b>Profesor</b> revisa la información mostrada
+    <b>Alumno</b> revisa la información mostrada
     end note
 }
 
-verCalendario -[#green]-> CALENDARIO_VISUALIZADO
+consultarCalendario -[#green]-> CALENDARIO_VISUALIZADO
 note on link
 calendario visualizado correctamente
 end note
 
-verCalendario -[#green]-> SISTEMA_DISPONIBLE
+consultarCalendario -[#green]-> SISTEMA_DISPONIBLE
 note on link
-salir de la consulta y volver al menú
+salir de la consulta
 end note
 
 @enduml

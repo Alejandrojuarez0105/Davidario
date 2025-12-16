@@ -12,13 +12,13 @@
 
 ---
 
-## verCalendarioExamenes()
+## consultarCalendario()
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/2-Alumno/verCalendarioExamenes/verCalendarioExamenes.svg)
+|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/2-Alumno/consultarCalendario/consultarCalendario.svg)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/2-Alumno/verCalendarioExamenes/verCalendarioExamenes.puml)
+|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/2-Alumno/consultarCalendario/consultarCalendario.puml)
 
 </div>
 

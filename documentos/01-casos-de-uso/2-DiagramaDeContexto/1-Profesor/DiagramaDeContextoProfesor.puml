@@ -20,7 +20,7 @@ SistemaDisponible --> SesionCerrada : cerrarSesion()
 
 SistemaDisponible --> CalendarioDisponible
 
-CalendarioDisponible --> CalendarioVisualizado : verCalendarioExamenes()
+CalendarioDisponible --> CalendarioVisualizado : consultarCalendario()
 CalendarioVisualizado --> CalendarioDescargado : descargarCalendarioExamenes()
 
 CalendarioVisualizado --> IncidenciaComunicada : comunicarIncidenciasHorario()
