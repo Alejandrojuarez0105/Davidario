@@ -4,10 +4,10 @@
 
 PendienteDeAsignar --> Asignando : iniciarAsignación()
 
-Asignando --> PendienteDeRevisión : fechasGeneradas()
+Asignando --> PendienteDeRevisión : generarCalendarioExamenes()
 
-PendienteDeRevisión --> Asignando : solicitarCorrección()
-PendienteDeRevisión --> Finalizado : aprobarAsignación()
+PendienteDeRevisión --> Asignando : listarConflictosExamenes()
+PendienteDeRevisión --> Finalizado : validaciónCompleta()
 
 Finalizado --> [*]
 

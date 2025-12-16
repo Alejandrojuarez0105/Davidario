@@ -32,6 +32,10 @@
 
 ---
 
+### Glosario
+
+README hacia el [Glosario](/documentos/00-modelo-del-dominio/Glosario/README.md) del modelo del dominio
+
 ### Idea principal
 
 El cliente desea un **generador automático de fechas de exámenes** que elabore el calendario completo siguiendo las reglas y restricciones establecidas por la universidad.
