@@ -3,7 +3,7 @@ left to right direction
 
 actor Profesor
 
-package "consultasExamenes()" {
+package "Consulta de Calendario de Exámenes" {
     usecase "comunicarIncidenciasHorario()" as comunicarIncidencias
     usecase "consultarCalendario()" as consultarCalendario
 }

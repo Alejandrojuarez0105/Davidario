@@ -1,57 +1,109 @@
-@startuml DiagramaContexto_Administrador
+@startuml diagrama-contexto-administrador-examenes
 
 left to right direction
 skinparam linetype polyline
 
-state "SESION_CERRADA" as SesionCerrada
-state "SISTEMA_DISPONIBLE" as SistemaDisponible
+state "SESION_CERRADA" as NoAuth
+state "SISTEMA_DISPONIBLE" as Menu
 
-state "PROFESORES_NO_IMPORTADOS" as ProfesoresNoImportados
-state "PROFESORES_IMPORTADOS" as ProfesoresImportados
+state "GRADOS_ABIERTO" as ListGrados
+state "GRADO_ABIERTO" as EditGrado
 
-state "AULAS_NO_IMPORTADAS" as AulasNoImportadas
-state "AULAS_IMPORTADAS" as AulasImportadas
+state "ASIGNATURAS_ABIERTO" as ListAsignaturas
+state "ASIGNATURA_ABIERTO" as EditAsignatura
 
-state "ASIGNATURAS_NO_IMPORTADAS" as AsignaturasNoImportadas
-state "ASIGNATURAS_IMPORTADAS" as AsignaturasImportadas
+state "EXAMENES_ABIERTO" as ListExamenes
+state "EXAMEN_ABIERTO" as EditExamen
 
-state "DATOS_IMPORTADOS" as DatosImportados
+state "PROFESORES_ABIERTO" as ListProfesores
+state "PROFESOR_ABIERTO" as EditProfesor
+state "PROFESOR_PREFERENCIAS_ABIERTO" as EditProfesorPreferencias
+state "PROFESOR_EXAMENES_ABIERTO" as Asignaciones
 
-state "CALENDARIO_NO_GENERADO" as CalendarioNoGenerado
-state "CALENDARIO_GENERADO" as CalendarioGenerado
+state "AULAS_ABIERTO" as ListAulas
+state "AULA_ABIERTA" as EditAula
 
-state "CONFLICTOS_DETECTADOS" as ConflictosDetectados
-state "CALENDARIO_VALIDADO" as CalendarioValidado
+state "ALUMNOS_ABIERTO" as ListAlumnos
+state "ALUMNO_ABIERTO" as EditAlumno
 
-state "CALENDARIO_CONSULTADO" as CalendarioConsultado
-state "CALENDARIO_EXPORTADO" as CalendarioExportado
+state "CALENDARIO_GENERADO" as Generacion
+state "CALENDARIO_ABIERTO" as Consulta
 
-[*] --> SesionCerrada
-SesionCerrada --> SistemaDisponible : iniciarSesion()
-SistemaDisponible --> SesionCerrada : cerrarSesion()
+[*] --> NoAuth
+NoAuth --> Menu : iniciarSesion()
 
-SistemaDisponible --> ProfesoresNoImportados
-ProfesoresNoImportados --> ProfesoresImportados : importarProfesores()
+Menu --> NoAuth : cerrarSesion()
 
-SistemaDisponible --> AulasNoImportadas
-AulasNoImportadas --> AulasImportadas : importarAulas()
+Menu --> ListGrados : abrirGrados()
+Menu --> ListAsignaturas : abrirAsignaturas()
+Menu --> ListExamenes : abrirExamenes()
+Menu --> ListProfesores : abrirProfesores()
+Menu --> ListAulas : abrirAulas()
+Menu --> ListAlumnos : abrirAlumnos()
+Menu --> Generacion : generarCalendario()
+Menu --> Consulta : consultarCalendario()
 
-SistemaDisponible --> AsignaturasNoImportadas
-AsignaturasNoImportadas --> AsignaturasImportadas : importarAsignaturas()
+ListGrados --> EditGrado : crearGrado()
+ListGrados --> EditGrado : editarGrado()
+ListGrados --> ListGrados : eliminarGrado()
+ListGrados --> ListGrados : importarGrados()
 
-ProfesoresImportados --> DatosImportados
-AulasImportadas --> DatosImportados
-AsignaturasImportadas --> DatosImportados
+EditGrado --> EditGrado : editarGrado()
+EditGrado --> ListGrados : abrirGrados()
 
-DatosImportados --> CalendarioNoGenerado
-CalendarioNoGenerado --> CalendarioGenerado : generarCalendarioExamenes()
+ListAsignaturas --> EditAsignatura : crearAsignatura()
+ListAsignaturas --> EditAsignatura : editarAsignatura()
+ListAsignaturas --> ListAsignaturas : eliminarAsignatura()
+ListAsignaturas --> ListAsignaturas : importarAsignaturas()
 
-CalendarioGenerado --> ConflictosDetectados : listarConflictosExamenes()
-ConflictosDetectados --> CalendarioGenerado : correccionesAplicadas()
+EditAsignatura --> EditAsignatura : editarAsignatura()
+EditAsignatura --> ListAsignaturas : abrirAsignaturas()
 
-CalendarioGenerado --> CalendarioValidado : validacionCompleta()
+ListExamenes --> EditExamen : crearExamen()
+ListExamenes --> EditExamen : editarExamen()
+ListExamenes --> ListExamenes : eliminarExamen()
 
-CalendarioValidado --> CalendarioConsultado : consultarCalendario()
-CalendarioValidado --> CalendarioExportado : exportarCalendario()
+EditExamen --> EditExamen : editarExamen()
+EditExamen --> ListExamenes : abrirExamenes()
+
+ListProfesores --> EditProfesor : crearProfesor()
+ListProfesores --> EditProfesor : editarProfesor()
+ListProfesores --> ListProfesores : eliminarProfesor()
+ListProfesores --> ListProfesores : importarProfesores()
+
+EditProfesor --> EditProfesor : editarProfesor()
+EditProfesor --> EditProfesorPreferencias : listarConflictosExamenes()
+EditProfesor --> Asignaciones : asignarProfesorAExamen()
+EditProfesor --> ListProfesores : abrirProfesores()
+
+Asignaciones --> EditProfesor : editarProfesor()
+EditProfesorPreferencias --> EditProfesor : abrirEdicionProfesor()
+
+ListAulas --> EditAula : crearAula()
+ListAulas --> EditAula : editarAula()
+ListAulas --> ListAulas : eliminarAula()
+ListAulas --> ListAulas : importarAulas()
+
+EditAula --> EditAula : editarAula()
+EditAula --> ListAulas : abrirAulas()
+
+ListAlumnos --> EditAlumno : crearAlumno()
+ListAlumnos --> EditAlumno : editarAlumno()
+ListAlumnos --> ListAlumnos : eliminarAlumno()
+ListAlumnos --> ListAlumnos : importarAlumnos()
+
+EditAlumno --> EditAlumno : editarAlumno()
+EditAlumno --> ListAlumnos : abrirAlumnos()
+
+ListGrados --> Menu : completarGestion()
+ListAsignaturas --> Menu : completarGestion()
+ListExamenes --> Menu : completarGestion()
+ListProfesores --> Menu : completarGestion()
+ListAulas --> Menu : completarGestion()
+ListAlumnos --> Menu : completarGestion()
+
+Generacion --> Menu : completarProceso()
+Consulta --> Menu : completarConsulta()
+Consulta --> Consulta : descargarCalendarioExamenes()
 
 @enduml
