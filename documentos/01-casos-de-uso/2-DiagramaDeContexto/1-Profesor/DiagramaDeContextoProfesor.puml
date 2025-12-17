@@ -1,29 +1,25 @@
-@startuml DiagramaContexto_Profesor
+@startuml diagrama-contexto-profesor-examenes
 
 left to right direction
 skinparam linetype polyline
 
-state "SESION_CERRADA" as SesionCerrada
-state "SISTEMA_DISPONIBLE" as SistemaDisponible
+state "SESION_CERRADA" as NoAuth
+state "SISTEMA_DISPONIBLE" as Menu
 
-state "CALENDARIO_DISPONIBLE" as CalendarioDisponible
+state "CALENDARIO_ABIERTO" as ConsultaCalendario
+state "INCIDENCIAS_ABIERTO" as Incidencias
 
-state "CALENDARIO_VISUALIZADO" as CalendarioVisualizado
-state "CALENDARIO_DESCARGADO" as CalendarioDescargado
+[*] --> NoAuth
 
-state "INCIDENCIA_NO_COMUNICADA" as IncidenciaNoComunicada
-state "INCIDENCIA_COMUNICADA" as IncidenciaComunicada
+NoAuth --> Menu : iniciarSesion()
 
-[*] --> SesionCerrada
-SesionCerrada --> SistemaDisponible : iniciarSesion()
-SistemaDisponible --> SesionCerrada : cerrarSesion()
+Menu --> NoAuth : cerrarSesion()
 
-SistemaDisponible --> CalendarioDisponible
+Menu --> ConsultaCalendario : consultarCalendario()
+Menu --> Incidencias : comunicarIncidenciasHorario()
+ConsultaCalendario --> ConsultaCalendario : descargarCalendarioExamenes()
 
-CalendarioDisponible --> CalendarioVisualizado : consultarCalendario()
-CalendarioVisualizado --> CalendarioDescargado : descargarCalendarioExamenes()
-
-CalendarioVisualizado --> IncidenciaComunicada : comunicarIncidenciasHorario()
-IncidenciaNoComunicada --> IncidenciaComunicada : comunicarIncidenciasHorario()
+ConsultaCalendario --> Menu : completarConsulta()
+Incidencias --> Menu : completarComunicacion()
 
 @enduml

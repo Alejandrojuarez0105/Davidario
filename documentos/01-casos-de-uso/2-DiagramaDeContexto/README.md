@@ -3,8 +3,8 @@
 ## Información del artefacto
 
 - **Proyecto**: Generador de fechas de Exámenes
-- **Fase RUP**: Inception (Inicio)
-- **Fecha**: 2025-12-15
+- **Fase RUP**: Elaboración
+- **Fecha**: 2025-12-17
 - **Autor**: Alejandro Juárez
 
 ---
@@ -24,10 +24,10 @@ Se presentan diagramas individuales para:
 
 ## Propósito
 
-- Representar los estados estables del sistema desde cada actor.
-- Mostrar las transiciones provocadas por la ejecución de casos de uso.
+- Representar los **estados estables del sistema** desde cada actor.
+- Mostrar las **transiciones provocadas por la ejecución de casos de uso**.
 - Garantizar que todos los casos de uso estén reflejados en el flujo global.
-- Facilitar la comprensión de la navegación, permisos y secuencias del sistema.
+- Facilitar la comprensión de la **navegación, permisos y secuencias** del sistema.
 
 ---
 
@@ -75,81 +75,87 @@ Se presentan diagramas individuales para:
 
 ---
 
-## Estados del sistema
+## Estados del Sistema
 
 ### Administrador
 
-| Estado principal           | Descripción                                           |
-| -------------------------- | ----------------------------------------------------- |
-| **SESION_CERRADA**         | Estado inicial del sistema, requiere autenticación    |
-| **SISTEMA_DISPONIBLE**     | Menú principal con acceso a todas las funcionalidades |
-| **PROFESORES_IMPORTADOS**  | Profesores cargados en el sistema                     |
-| **AULAS_IMPORTADAS**       | Aulas cargadas                                        |
-| **ASIGNATURAS_IMPORTADAS** | Asignaturas cargadas                                  |
-| **DATOS_IMPORTADOS**       | Todos los datos base cargados                         |
-| **CALENDARIO_GENERADO**    | Calendario creado                                     |
-| **CONFLICTOS_DETECTADOS**  | Conflictos revisados                                  |
-| **CALENDARIO_VALIDADO**    | Calendario listo para consulta/exportación            |
-| **CALENDARIO_CONSULTADO**  | Calendario consultado                                 |
-| **CALENDARIO_EXPORTADO**   | Calendario exportado                                  |
-
----
+| Estado                            | Descripción                             | Función Principal                                       |
+| --------------------------------- | --------------------------------------- | ------------------------------------------------------- |
+| **SESION_CERRADA**                | Estado inicial del sistema              | Punto de entrada, requiere autenticación                |
+| **SISTEMA_DISPONIBLE**            | Menú principal con acceso completo      | Navegación central a todas las funcionalidades          |
+| **GRADOS_ABIERTO**                | Listado de grados académicos            | CRUD de grados                                          |
+| **GRADO_ABIERTO**                 | Formulario de edición de un grado       | Creación o modificación de datos de un grado específico |
+| **ASIGNATURAS_ABIERTO**           | Listado de asignaturas                  | CRUD de asignaturas                                     |
+| **ASIGNATURA_ABIERTO**            | Formulario de edición de una asignatura | Definición de asignaturas y sus propiedades             |
+| **EXAMENES_ABIERTO**              | Listado de exámenes programados         | CRUD de exámenes                                        |
+| **EXAMEN_ABIERTO**                | Formulario de edición de un examen      | Configuración de detalles de cada examen                |
+| **PROFESORES_ABIERTO**            | Listado de profesores                   | CRUD de profesores                                      |
+| **PROFESOR_ABIERTO**              | Formulario de edición de un profesor    | Administración de datos de profesores                   |
+| **PROFESOR_PREFERENCIAS_ABIERTO** | Administración de disponibilidad        | Configuración de conflictos y preferencias de horario   |
+| **PROFESOR_EXAMENES_ABIERTO**     | Asignación de exámenes                  | Distribución de exámenes a profesores                   |
+| **AULAS_ABIERTO**                 | Listado de espacios disponibles         | CRUD de aulas                                           |
+| **AULA_ABIERTA**                  | Formulario de edición de un aula        | Configuración de capacidad y características            |
+| **ALUMNOS_ABIERTO**               | Listado de estudiantes                  | CRUD de alumnos                                         |
+| **ALUMNO_ABIERTO**                | Formulario de edición de un alumno      | Administración de datos de alumnos                      |
+| **CALENDARIO_GENERADO**           | Calendario creado automáticamente       | Estado tras la generación automática del calendario     |
+| **CALENDARIO_ABIERTO**            | Vista de calendario final               | Consulta, revisión y descarga del calendario generado   |
 
 ### Profesor
 
-| Estado principal           | Descripción                                                |
-| -------------------------- | ---------------------------------------------------------- |
-| **SESION_CERRADA**         | Estado inicial del sistema, requiere autenticación         |
-| **SISTEMA_DISPONIBLE**     | Menú principal con acceso a las funcionalidades permitidas |
-| **CALENDARIO_DISPONIBLE**  | Calendario publicado / visible                             |
-| **CALENDARIO_VISUALIZADO** | Calendario visto                                           |
-| **CALENDARIO_DESCARGADO**  | Calendario descargado                                      |
-| **INCIDENCIA_COMUNICADA**  | Incidencias reportadas                                     |
-
----
+| Estado                  | Descripción                        | Función Principal                                      |
+| ----------------------- | ---------------------------------- | ------------------------------------------------------ |
+| **SESION_CERRADA**      | Estado inicial del sistema         | Punto de entrada, requiere autenticación               |
+| **SISTEMA_DISPONIBLE**  | Menú principal limitado            | Navegación a funcionalidades permitidas                |
+| **CALENDARIO_ABIERTO**  | Vista de calendario de exámenes    | Consulta de fechas, aulas y asignaciones               |
+| **INCIDENCIAS_ABIERTO** | Formulario de reporte de problemas | Comunicación de conflictos o incidencias en el horario |
 
 ### Alumno
 
-| Estado principal           | Descripción                                                |
-| -------------------------- | ---------------------------------------------------------- |
-| **SESION_CERRADA**         | Estado inicial del sistema, requiere autenticación         |
-| **SISTEMA_DISPONIBLE**     | Menú principal con acceso a las funcionalidades permitidas |
-| **CALENDARIO_DISPONIBLE**  | Calendario publicado / visible                             |
-| **CALENDARIO_VISUALIZADO** | Calendario visto                                           |
-| **CALENDARIO_DESCARGADO**  | Calendario descargado                                      |
+| Estado                 | Descripción                     | Función Principal                         |
+| ---------------------- | ------------------------------- | ----------------------------------------- |
+| **SESION_CERRADA**     | Estado inicial del sistema      | Punto de entrada, requiere autenticación  |
+| **SISTEMA_DISPONIBLE** | Menú con única opción           | Acceso exclusivo a consulta de calendario |
+| **CALENDARIO_ABIERTO** | Vista de calendario de exámenes | Consulta de fechas y lugares de exámenes  |
 
 ---
 
-## Transiciones principales
+## Transiciones Principales
 
-### Autenticación
+### Autenticación (Común a todos)
 
-- `iniciarSesion()`: SESION_CERRADA → SISTEMA_DISPONIBLE
-- `cerrarSesion()`: SISTEMA_DISPONIBLE → SESION_CERRADA
+- `iniciarSesion()`: `SESION_CERRADA` → `SISTEMA_DISPONIBLE`
+- `cerrarSesion()`: `SISTEMA_DISPONIBLE` → `SESION_CERRADA`
 
-### Flujo de datos (Administrador)
+### Administración de Entidades (Administrador)
 
-- `importarProfesores()`: SISTEMA_DISPONIBLE → PROFESORES_IMPORTADOS
-- `importarAulas()`: SISTEMA_DISPONIBLE → AULAS_IMPORTADAS
-- `importarAsignaturas()`: SISTEMA_DISPONIBLE → ASIGNATURAS_IMPORTADAS
-- Unión de los 3 import → DATOS_IMPORTADOS
+- Operaciones CRUD para cada entidad:
+  - `abrir[Entidad]()`: Navegación al listado
+  - `crear[Entidad]()`: Transición a edición (creación)
+  - `editar[Entidad]()`: Transición a edición (modificación)
+  - `eliminar[Entidad]()`: Eliminación en el listado
+  - `importar[Entidad]()`: Carga masiva desde archivo
+- `completarGestion()`: Retorno al menú principal desde cualquier listado
 
-### Flujo de calendario (Administrador)
+### Generación de Calendario (Administrador)
 
-- `generarCalendarioExamenes()`: DATOS_IMPORTADOS → CALENDARIO_GENERADO
-- `listarConflictosExamenes()`: CALENDARIO_GENERADO → CONFLICTOS_DETECTADOS
-- `correccionesAplicadas()`: CONFLICTOS_DETECTADOS → CALENDARIO_GENERADO
-- `validacionCompleta()`: CALENDARIO_GENERADO → CALENDARIO_VALIDADO
-- `consultarCalendario()`: CALENDARIO_VALIDADO → CALENDARIO_CONSULTADO
-- `exportarCalendario()`: CALENDARIO_VALIDADO → CALENDARIO_EXPORTADO
+- `generarCalendario()`: `SISTEMA_DISPONIBLE` → `CALENDARIO_GENERADO`
+- `consultarCalendario()`: `SISTEMA_DISPONIBLE` → `CALENDARIO_ABIERTO`
+- `descargarCalendarioExamenes()`: Descarga desde `CALENDARIO_ABIERTO`
+- `completarProceso()`: Retorno al menú tras generación
+- `completarConsulta()`: Retorno al menú tras consulta
 
-### Flujo Profesor
+### Funciones del Profesor
 
-- `verCalendarioExamenes()`: CALENDARIO_DISPONIBLE → CALENDARIO_VISUALIZADO
-- `descargarCalendarioExamenes()`: CALENDARIO_VISUALIZADO → CALENDARIO_DESCARGADO
-- `comunicarIncidenciasHorario()`: CALENDARIO_VISUALIZADO → INCIDENCIA_COMUNICADA
+- `consultarCalendario()`: `SISTEMA_DISPONIBLE` → `CALENDARIO_ABIERTO`
+- `comunicarIncidenciasHorario()`: `SISTEMA_DISPONIBLE` → `INCIDENCIAS_ABIERTO`
+- `descargarCalendarioExamenes()`: Descarga desde `CALENDARIO_ABIERTO`
+- `completarConsulta()`: Retorno al menú tras consulta
+- `completarComunicacion()`: Retorno al menú tras reportar incidencia
 
-### Flujo Alumno
+### Funciones del Alumno
 
-- `verCalendarioExamenes()`: CALENDARIO_DISPONIBLE → CALENDARIO_VISUALIZADO
-- `descargarCalendarioExamenes()`: CALENDARIO_VISUALIZADO → CALENDARIO_DESCARGADO
+- `consultarCalendario()`: `SISTEMA_DISPONIBLE` → `CALENDARIO_ABIERTO`
+- `descargarCalendarioExamenes()`: Descarga desde `CALENDARIO_ABIERTO`
+- `completarConsulta()`: Retorno al menú tras consulta
+
+---

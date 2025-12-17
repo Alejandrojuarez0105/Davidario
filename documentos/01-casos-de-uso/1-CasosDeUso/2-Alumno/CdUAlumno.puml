@@ -3,7 +3,7 @@ left to right direction
 
 actor Alumno
 
-package "consultasExamenes()" {
+package "Consulta de Calendario de Exámenes" {
     usecase "consultarCalendario()" as consultarCalendario
 }
 

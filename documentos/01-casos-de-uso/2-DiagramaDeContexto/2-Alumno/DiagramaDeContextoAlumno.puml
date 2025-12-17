@@ -1,22 +1,23 @@
-@startuml DiagramaContexto_Alumno
+@startuml diagrama-contexto-alumno-examenes
 
 left to right direction
 skinparam linetype polyline
 
-state "SESION_CERRADA" as SesionCerrada
-state "SISTEMA_DISPONIBLE" as SistemaDisponible
+state "SESION_CERRADA" as NoAuth
+state "SISTEMA_DISPONIBLE" as Menu
 
-state "CALENDARIO_DISPONIBLE" as CalendarioDisponible
-state "CALENDARIO_VISUALIZADO" as CalendarioVisualizado
-state "CALENDARIO_DESCARGADO" as CalendarioDescargado
+state "CALENDARIO_ABIERTO" as ConsultaCalendario
 
-[*] --> SesionCerrada
-SesionCerrada --> SistemaDisponible : iniciarSesion()
-SistemaDisponible --> SesionCerrada : cerrarSesion()
+[*] --> NoAuth
 
-SistemaDisponible --> CalendarioDisponible
+NoAuth --> Menu : iniciarSesion()
 
-CalendarioDisponible --> CalendarioVisualizado : consultarCalendario()
-CalendarioVisualizado --> CalendarioDescargado : descargarCalendarioExamenes()
+Menu --> NoAuth : cerrarSesion()
+
+Menu --> ConsultaCalendario : consultarCalendario()
+
+ConsultaCalendario --> ConsultaCalendario : descargarCalendarioExamenes()
+
+ConsultaCalendario --> Menu : completarConsulta()
 
 @enduml
