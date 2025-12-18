@@ -23,3 +23,5 @@
 </div>
 
 ---
+
+**Total: 2 casos de uso detallados para el Administrador**

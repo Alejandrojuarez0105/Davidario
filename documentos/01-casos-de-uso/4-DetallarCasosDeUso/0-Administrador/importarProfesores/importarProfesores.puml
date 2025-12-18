@@ -2,50 +2,60 @@
 
 skinparam linetype polyline
 
-state in1 as "SISTEMA_DISPONIBLE"
-in1 -[#green]-> importarProfesores
-state in2 as "PROFESORES_NO_IMPORTADOS"
-in2 -[#green]-> importarProfesores
-
 state importarProfesores as "importarProfesores()" {
 
-    state " " as SeleccionArchivo
-    state " " as ValidandoArchivo
-    state " " as ProcesandoImportacion
+state " " as SeleccionandoArchivo
+state " " as ProcesandoImportacion
+state " " as MostrandoResultados
 
-    [*] -[#green]-> SeleccionArchivo
-    note on link
-    <b>Administrador</b> solicita importar archivo de profesores
-    end note
-
-    SeleccionArchivo -[#green]-> ValidandoArchivo
-    note on link
-    <b>Sistema</b> valida formato y datos del archivo
-    • Verifica campos obligatorios
-    • Detecta errores de formato
-    end note
-
-    ValidandoArchivo -[#green]-> ProcesandoImportacion
-    note on link
-    <b>Sistema</b> procesa el archivo válido
-    • Inserta/actualiza registros de profesores
-    • Registra log de importación
-    end note
-
-    ProcesandoImportacion -[#green]-> [*]
-    note on link
-    <b>Administrador</b> recibe confirmación de importación exitosa
-    end note
-}
-
-importarProfesores -[#green]-> PROFESORES_IMPORTADOS
+[*] -[#green]-> SeleccionandoArchivo
 note on link
-importación completada
+<b>Administrador</b> solicita importar profesores
 end note
 
-importarProfesores -[#green]-> SISTEMA_DISPONIBLE
+SeleccionandoArchivo -[#green]-> ProcesandoImportacion
 note on link
-volver al menú principal
+<b>Sistema</b> presenta interfaz de importación
+• Permite seleccionar archivo CSV/Excel
+• Muestra formato de archivo requerido
+• Muestra departamentos disponibles
+• Permite solicitar iniciar importación
+• Permite solicitar cancelar importación
+end note
+
+ProcesandoImportacion -[#green]-> MostrandoResultados
+note on link
+<b>Administrador</b> introduce selección de archivo y solicita importar
+<b>Sistema</b> visualiza y procesa el archivo seleccionado
+<b>Sistema</b> visualiza y valida emails únicos
+end note
+
+MostrandoResultados -[#green]-> [*]
+note on link
+<b>Sistema</b> presenta resultados de importación
+• Muestra número de profesores importados
+• Muestra profesores que no se pudieron importar
+• Muestra emails duplicados
+• Permite solicitar revisar errores
+• Permite solicitar finalizar importación
+<b>Administrador</b> solicita finalizar importación
+end note
+
+ProcesandoImportacion -[#red]-> [*]
+note on link
+<b>Administrador</b> solicita cancelar importación
+<b>Sistema</b> visualiza y descarta el proceso de importación
+end note
+}
+
+importarProfesores -[#green]-> PROFESORES_ABIERTO
+note on link
+abrirProfesores()
+end note
+
+importarProfesores -[#red]-> PROFESORES_ABIERTO
+note on link
+cancelar importación
 end note
 
 @enduml

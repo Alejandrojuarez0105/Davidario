@@ -1,50 +1,55 @@
-@startuml descargarCalendarioExamenes_Alumno
+@startuml descargarCalendarioExamenesAlumno
 
 skinparam linetype polyline
 
-state in1 as "CALENDARIO_VISUALIZADO"
-in1 -[#green]-> descargarCalendario
+state descargarCalendarioExamenes as "descargarCalendarioExamenes()" {
 
-state descargarCalendario as "descargarCalendarioExamenes()" {
+state " " as SeleccionandoFormato
+state " " as GenerandoArchivo
 
-    state " " as SeleccionFormato
-    state " " as GenerandoArchivo
-    state " " as ConfirmandoDescarga
-
-    [*] -[#green]-> SeleccionFormato
-    note on link
-    <b>Alumno</b> solicita descargar el calendario
-    <b>Sistema</b> presenta opciones de descarga
-    • Selección de formato (PDF, Excel)
-    end note
-
-    SeleccionFormato -[#green]-> GenerandoArchivo
-    note on link
-    <b>Sistema</b> genera el archivo del calendario
-    • Conversión de datos
-    • Preparación del archivo
-    end note
-
-    GenerandoArchivo -[#green]-> ConfirmandoDescarga
-    note on link
-    <b>Sistema</b> confirma descarga exitosa
-    • Archivo descargado correctamente
-    end note
-
-    ConfirmandoDescarga -[#green]-> [*]
-    note on link
-    <b>Alumno</b> finaliza la descarga
-    end note
-}
-
-descargarCalendario -[#green]-> CALENDARIO_DESCARGADO
+[*] -[#green]-> SeleccionandoFormato
 note on link
-calendario descargado correctamente
+<b>Alumno</b> solicita descargar calendario
 end note
 
-descargarCalendario -[#green]-> CALENDARIO_VISUALIZADO
+SeleccionandoFormato -[#green]-> GenerandoArchivo
 note on link
-cancelar descarga y volver al calendario
+<b>Sistema</b> presenta opciones de descarga personal
+• Permite seleccionar formato (PDF/Excel)
+• Permite seleccionar período específico
+• Permite seleccionar información a incluir
+• Permite solicitar generar archivo personal
+• Permite solicitar cancelar descarga
+<b>Sistema</b> muestra solo opciones disponibles para alumno
+end note
+
+GenerandoArchivo -[#green]-> [*]
+note on link
+<b>Alumno</b> introduce preferencias y solicita descargar
+<b>Sistema</b> visualiza y genera archivo personal
+<b>Sistema</b> muestra solo exámenes del alumno
+<b>Sistema</b> presenta archivo para descarga
+<b>Sistema</b> presenta enlace de descarga seguro
+<b>Alumno</b> solicita descargar archivo personal
+<b>Sistema</b> visualiza y registra descarga en el sistema
+end note
+
+GenerandoArchivo -[#red]-> [*]
+note on link
+<b>Alumno</b> solicita cancelar descarga
+<b>Sistema</b> visualiza y descarta la generación del archivo
+<b>Sistema</b> visualiza y regresa a la vista del calendario
+end note
+}
+
+descargarCalendarioExamenes -[#green]-> CALENDARIO_ABIERTO
+note on link
+consultarCalendario()
+end note
+
+descargarCalendarioExamenes -[#red]-> CALENDARIO_ABIERTO
+note on link
+cancelar descarga
 end note
 
 @enduml
