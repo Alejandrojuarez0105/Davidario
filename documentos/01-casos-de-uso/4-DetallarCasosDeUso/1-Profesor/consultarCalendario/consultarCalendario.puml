@@ -1,43 +1,56 @@
-@startuml consultarCalendario_Profesor
+@startuml consultarCalendarioProfesor
 
 skinparam linetype polyline
 
-state in1 as "CALENDARIO_DISPONIBLE"
-in1 -[#green]-> consultarCalendario
-
 state consultarCalendario as "consultarCalendario()" {
 
-    state " " as CargandoCalendario
-    state " " as MostrandoCalendario
+state " " as MostrandoCalendario
+state " " as FiltrandoVista
 
-    [*] -[#green]-> CargandoCalendario
-    note on link
-    <b>Profesor</b> solicita ver el calendario de exámenes
-    <b>Sistema</b> verifica disponibilidad del calendario
-    end note
+[*] -[#green]-> MostrandoCalendario
+note on link
+<b>Profesor</b> solicita consultar calendario
+end note
 
-    CargandoCalendario -[#green]-> MostrandoCalendario
-    note on link
-    <b>Sistema</b> muestra el calendario de exámenes
-    • Fechas de exámenes
-    • Asignaturas asignadas
-    • Aulas correspondientes
-    end note
+MostrandoCalendario -[#green]-> FiltrandoVista
+note on link
+<b>Sistema</b> presenta calendario personalizado
+• Muestra exámenes asignados al profesor
+• Muestra fecha, hora y aula de cada examen
+• Muestra asignatura y grado
+• Permite solicitar filtrar por fecha
+• Permite solicitar descargar calendario
+• Permite solicitar comunicar incidencia
+• Permite solicitar cerrar consulta
+end note
 
-    MostrandoCalendario -[#green]-> [*]
-    note on link
-    <b>Profesor</b> revisa la información mostrada
-    end note
+FiltrandoVista -[#green]-> MostrandoCalendario
+note on link
+<b>Profesor</b> solicita aplicar filtros por fecha
+<b>Sistema</b> visualiza y aplica los filtros seleccionados
+<b>Sistema</b> presenta calendario filtrado
+end note
+
+FiltrandoVista -[#green]-> [*]
+note on link
+<b>Profesor</b> solicita cerrar consulta
+<b>Sistema</b> visualiza y cierra la vista del calendario
+end note
 }
 
-consultarCalendario -[#green]-> CALENDARIO_VISUALIZADO
+consultarCalendario -[#green]-> CALENDARIO_ABIERTO
 note on link
-calendario visualizado correctamente
+descargarCalendarioExamenes()
+end note
+
+consultarCalendario -[#green]-> INCIDENCIAS_ABIERTO
+note on link
+comunicarIncidenciasHorario()
 end note
 
 consultarCalendario -[#green]-> SISTEMA_DISPONIBLE
 note on link
-salir de la consulta y volver al menú
+completarConsulta()
 end note
 
 @enduml

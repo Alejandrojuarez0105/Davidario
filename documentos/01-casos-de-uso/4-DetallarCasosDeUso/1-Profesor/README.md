@@ -35,3 +35,5 @@
 </div>
 
 ---
+
+**Total: 3 casos de uso detallados para el Profesor**

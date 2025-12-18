@@ -2,46 +2,53 @@
 
 skinparam linetype polyline
 
-state in1 as "CALENDARIO_GENERADO"
-in1 -[#green]-> listarConflictos
-state in2 as "CONFLICTOS_DETECTADOS"
-in2 -[#green]-> listarConflictos
+state listarConflictosExamenes as "listarConflictosExamenes()" {
 
-state listarConflictos as "listarConflictosExamenes()" {
+state " " as MostrandoConflictos
+state " " as ResolviendoConflictos
 
-    state " " as AnalizandoCalendario
-    state " " as MostrandoConflictos
-
-    [*] -[#green]-> AnalizandoCalendario
-    note on link
-    <b>Administrador</b> solicita listar conflictos
-    <b>Sistema</b> analiza el calendario generado
-    • Revisa asignación de profesores
-    • Revisa disponibilidad de aulas
-    • Detecta superposiciones o duplicaciones
-    end note
-
-    AnalizandoCalendario -[#green]-> MostrandoConflictos
-    note on link
-    <b>Sistema</b> presenta los conflictos detectados
-    • Muestra lista de conflictos con detalles
-    • Permite aplicar correcciones
-    end note
-
-    MostrandoConflictos -[#green]-> [*]
-    note on link
-    <b>Administrador</b> revisa y aplica ajustes si es necesario
-    end note
-}
-
-listarConflictos -[#green]-> CONFLICTOS_DETECTADOS
+[*] -[#green]-> MostrandoConflictos
 note on link
-conflictos revisados y listos para corrección
+<b>Administrador</b> solicita listar conflictos
 end note
 
-listarConflictos -[#green]-> CALENDARIO_GENERADO
+MostrandoConflictos -[#green]-> ResolviendoConflictos
 note on link
-volver al calendario generado sin aplicar cambios
+<b>Sistema</b> presenta lista de conflictos
+• Muestra conflictos de horario
+• Muestra sobreposición de aulas
+• Muestra conflictos de profesores
+• Muestra estudiantes con múltiples exámenes
+• Permite solicitar resolver cada conflicto
+• Permite solicitar cerrar lista
+end note
+
+ResolviendoConflictos -[#green]-> MostrandoConflictos
+note on link
+<b>Administrador</b> solicita resolver conflicto específico
+<b>Sistema</b> visualiza y presenta opciones de resolución
+<b>Sistema</b> permite modificar horario o aula
+<b>Administrador</b> introduce cambios y solicita aplicar
+<b>Sistema</b> visualiza y actualiza el calendario
+<b>Sistema</b> muestra conflicto resuelto
+end note
+
+ResolviendoConflictos -[#green]-> [*]
+note on link
+<b>Administrador</b> solicita cerrar lista
+<b>Sistema</b> visualiza y cierra la vista de conflictos
+<b>Sistema</b> visualiza y guarda cambios realizados
+end note
+}
+
+listarConflictosExamenes -[#green]-> PROFESOR_PREFERENCIAS_ABIERTO
+note on link
+abrirEdicionProfesor()
+end note
+
+listarConflictosExamenes -[#green]-> PROFESOR_ABIERTO
+note on link
+editarProfesor()
 end note
 
 @enduml
