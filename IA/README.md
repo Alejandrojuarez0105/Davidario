@@ -12,10 +12,20 @@
 
 </div>
 
-# 💬 Conversación acerca del diagrama de clases
+# Conversación acerca del diagrama de clases
 
 Diagrama planteado por mí y visto por [ChatGPT](https://chatgpt.com/share/691f06e8-949c-8012-8882-9c10c1cb68ef).
 
 Como podrán observar, la IA me sugirió algunas correcciones y/o cambios que haría.
 
-En este [apartado](https://chatgpt.com/share/6929892a-b424-8012-8e24-990222fd626a) de ChatGPT me ha ayudado a verificar el actor Usuario y sus casos de uso, en el mismo me ayuda a plantear el diagrama de estados del generador de exámenes y el actor Profesor y corregir sus casos de uso
+# Pregunta acerca de la estructura final del proyecto
+
+Estructura dada por mi y evaluada por [ChatGPT](https://chatgpt.com/share/6945439b-5e40-8012-af2f-4e504c806529) y [Deepseek](https://chat.deepseek.com/share/2hkkaskhl2iboscr6c).
+
+Como se puede observar, ambas me dan una evaluación muy positiva acerca de la estructura del proyecto
+
+# Opiniones acerca del modelo del dominio
+
+Todos los diagramas del modelo del dominio fueron planteados por mí y en [esta](https://chatgpt.com/share/694548ce-1278-8012-b56c-3988e25655a3) conversación con ChatGPT hablamos acerca de eso.
+
+Tuvimos una conversación donde me decía lo correcto de cada uno de mis diagramas y lo que le parecía incorrecto se lo he explicado y hemos llegado a un acuerdo que lo planteado estaba bien.
