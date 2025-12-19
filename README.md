@@ -11,7 +11,7 @@
 [![](https://img.shields.io/badge/-Actores_Y_Casos_de_Uso-0A3B64?style=for-the-badge&logo=use-case&logoColor=white)](/documentos/01-casos-de-uso/0-Actores/README.md)
 [![](https://img.shields.io/badge/-Diagramas_de_Contexto-0A3B64?style=for-the-badge&logo=flowchart&logoColor=white)](/documentos/01-casos-de-uso/2-DiagramaDeContexto/README.md)
 [![](https://img.shields.io/badge/-Detalle_de_Casos_de_Uso-0A3B64?style=for-the-badge&logo=notepad&logoColor=white)](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/README.md)
-[![](https://img.shields.io/badge/-Prototipos-0A3B64?style=for-the-badge&logo=figma&logoColor=white)](/documentos/01-casos-de-uso/5-Prototipo/)
+[![](https://img.shields.io/badge/-Prototipos-0A3B64?style=for-the-badge&logo=figma&logoColor=white)](/documentos/01-casos-de-uso/5-Prototipo/README.md)
 [![](https://img.shields.io/badge/-Priorización-0A3B64?style=for-the-badge&logo=priority&logoColor=white)](/documentos/01-casos-de-uso/3-PriorizarCasosDeUso/README.md)
 [![](https://img.shields.io/badge/-Sesiones-0A3B64?style=for-the-badge&logo=google-meet&logoColor=white)](/documentos/03-sesiones/README.md)
 [![](https://img.shields.io/badge/-IA-0A3B64?style=for-the-badge&logo=openai&logoColor=white)](/IA/README.md)
@@ -22,7 +22,7 @@
 
 ## Descripción General
 
-El **Generador de Calendarios de Exámenes** es un sistema diseñado para **planificar, gestionar y consultar calendarios de exámenes académicos** de forma estructurada y coherente. El objetivo principal del proyecto es facilitar la coordinación entre los distintos actores involucrados en el proceso académico —**Administrador, Profesor y Alumno**— minimizando conflictos, mejorando la comunicación y garantizando la correcta distribución de fechas, aulas y asignaturas.
+El **Generador de Calendarios de Exámenes** es un sistema diseñado para **planificar, administrar y consultar calendarios de exámenes académicos** de forma estructurada y coherente. El objetivo principal del proyecto es facilitar la coordinación entre los distintos actores involucrados en el proceso académico —**Administrador, Profesor y Alumno**— minimizando conflictos, mejorando la comunicación y garantizando la correcta distribución de fechas, aulas y asignaturas.
 
 Este repositorio recoge el **proceso completo de análisis y especificación de requisitos**, siguiendo las prácticas de **Ingeniería del Software**, incluyendo modelos conceptuales, diagramas UML, casos de uso detallados y prototipos de interfaz.
 
@@ -64,7 +64,7 @@ El análisis se organiza en los siguientes apartados:
 
 Los prototipos permiten visualizar cómo interactuarán los usuarios con el sistema, sirviendo como apoyo para la validación de requisitos y la comunicación con el cliente.
 
-[Ver Prototipos](/documentos/01-casos-de-uso/5-Prototipo/)
+[Ver Prototipos](/documentos/01-casos-de-uso/5-Prototipo/README.md)
 
 Incluyen wireframes asociados directamente a los casos de uso detallados.
 

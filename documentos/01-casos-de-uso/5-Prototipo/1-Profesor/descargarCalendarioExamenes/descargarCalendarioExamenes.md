@@ -14,7 +14,7 @@
 
 ### Wireframes
 
-#### Pantalla: descargar el calendario de exámenes
+#### Pantalla: descargar el horario personalizado (del profesor)
 
 <div align=center>
 

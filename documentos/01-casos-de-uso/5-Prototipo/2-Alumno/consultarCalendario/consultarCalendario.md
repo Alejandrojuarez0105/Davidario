@@ -14,7 +14,7 @@
 
 ### Wireframes
 
-#### Pantalla: consultar el calendario de exámenes
+#### Pantalla: consultar el calendario personalizado (del alumno)
 
 <div align=center>
 

@@ -1,12 +1,14 @@
 # Detallado de los casos de uso del actor Administrador
 
+### Administración de Listados (Abrir)
+
 ## abrirAlumnos()
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/abrirAlumnos/abrirAlumnos.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirAlumnos/abrirAlumnos.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/abrirAlumnos/abrirAlumnos.puml)
+|[.md de abrirAlumnos](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirAlumnos/abrirAlumnos.md)
 
 </div>
 
@@ -16,9 +18,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/abrirAsignaturas/abrirAsignaturas.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirAsignaturas/abrirAsignaturas.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/abrirAsignaturas/abrirAsignaturas.puml)
+|[.md de abrirAsignaturas](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirAsignaturas/abrirAsignaturas.md)
 
 </div>
 
@@ -28,9 +30,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/abrirAulas/abrirAulas.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirAulas/abrirAulas.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/abrirAulas/abrirAulas.puml)
+|[.md de abrirAulas](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirAulas/abrirAulas.md)
 
 </div>
 
@@ -40,9 +42,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/abrirExamenes/abrirExamenes.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirExamenes/abrirExamenes.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/abrirExamenes/abrirExamenes.puml)
+|[.md de abrirExamenes](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirExamenes/abrirExamenes.md)
 
 </div>
 
@@ -52,9 +54,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/abrirGrados/abrirGrados.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirGrados/abrirGrados.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/abrirGrados/abrirGrados.puml)
+|[.md de abrirGrados](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirGrados/abrirGrados.md)
 
 </div>
 
@@ -64,45 +66,23 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/abrirProfesores/abrirProfesores.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirProfesores/abrirProfesores.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/abrirProfesores/abrirProfesores.puml)
+|[.md de abrirProfesores](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirProfesores/abrirProfesores.md)
 
 </div>
 
 ---
 
-## asignarProfesorAExamen()
-
-<div align=center>
-	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/asignarProfesorAExamen/asignarProfesorAExamen.svg)
-|:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/asignarProfesorAExamen/asignarProfesorAExamen.puml)
-
-</div>
-
----
-
-## consultarCalendario()
-
-<div align=center>
-	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/consultarCalendario/consultarCalendario.svg)
-|:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/consultarCalendario/consultarCalendario.puml)
-
-</div>
-
----
+### Administración de Creación
 
 ## crearAlumno()
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/crearAlumno/crearAlumno.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/crearAlumno/crearAlumno.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/crearAlumno/crearAlumno.puml)
+|[.md de crearAlumno](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/crearAlumno/crearAlumno.md)
 
 </div>
 
@@ -112,9 +92,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/crearAsignatura/crearAsignatura.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/crearAsignatura/crearAsignatura.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/crearAsignatura/crearAsignatura.puml)
+|[.md de crearAsignatura](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/crearAsignatura/crearAsignatura.md)
 
 </div>
 
@@ -124,9 +104,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/crearAula/crearAula.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/crearAula/crearAula.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/crearAula/crearAula.puml)
+|[.md de crearAula](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/crearAula/crearAula.md)
 
 </div>
 
@@ -136,9 +116,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/crearExamen/crearExamen.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/crearExamen/crearExamen.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/crearExamen/crearExamen.puml)
+|[.md de crearExamen](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/crearExamen/crearExamen.md)
 
 </div>
 
@@ -148,9 +128,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/crearGrado/crearGrado.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/crearGrado/crearGrado.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/crearGrado/crearGrado.puml)
+|[.md de crearGrado](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/crearGrado/crearGrado.md)
 
 </div>
 
@@ -160,33 +140,23 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/crearProfesor/crearProfesor.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/crearProfesor/crearProfesor.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/crearProfesor/crearProfesor.puml)
+|[.md de crearProfesor](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/crearProfesor/crearProfesor.md)
 
 </div>
 
 ---
 
-## descargarCalendarioExamenes()
-
-<div align=center>
-	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/descargarCalendarioExamenes/descargarCalendarioExamenes.svg)
-|:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/descargarCalendarioExamenes/descargarCalendarioExamenes.puml)
-
-</div>
-
----
+### Administración de Edición
 
 ## editarAlumno()
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/editarAlumno/editarAlumno.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/editarAlumno/editarAlumno.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/editarAlumno/editarAlumno.puml)
+|[.md de editarAlumno](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/editarAlumno/editarAlumno.md)
 
 </div>
 
@@ -196,9 +166,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/editarAsignatura/editarAsignatura.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/editarAsignatura/editarAsignatura.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/editarAsignatura/editarAsignatura.puml)
+|[.md de editarAsignatura](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/editarAsignatura/editarAsignatura.md)
 
 </div>
 
@@ -208,9 +178,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/editarAula/editarAula.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/editarAula/editarAula.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/editarAula/editarAula.puml)
+|[.md de editarAula](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/editarAula/editarAula.md)
 
 </div>
 
@@ -220,9 +190,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/editarExamen/editarExamen.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/editarExamen/editarExamen.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/editarExamen/editarExamen.puml)
+|[.md de editarExamen](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/editarExamen/editarExamen.md)
 
 </div>
 
@@ -232,9 +202,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/editarGrado/editarGrado.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/editarGrado/editarGrado.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/editarGrado/editarGrado.puml)
+|[.md de editarGrado](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/editarGrado/editarGrado.md)
 
 </div>
 
@@ -244,21 +214,23 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/editarProfesor/editarProfesor.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/editarProfesor/editarProfesor.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/editarProfesor/editarProfesor.puml)
+|[.md de editarProfesor](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/editarProfesor/editarProfesor.md)
 
 </div>
 
 ---
 
+### Administración de Eliminación
+
 ## eliminarAlumno()
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/eliminarAlumno/eliminarAlumno.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarAlumno/eliminarAlumno.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/eliminarAlumno/eliminarAlumno.puml)
+|[.md de eliminarAlumno](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarAlumno/eliminarAlumno.md)
 
 </div>
 
@@ -268,9 +240,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/eliminarAsignatura/eliminarAsignatura.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarAsignatura/eliminarAsignatura.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/eliminarAsignatura/eliminarAsignatura.puml)
+|[.md de eliminarAsignatura](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarAsignatura/eliminarAsignatura.md)
 
 </div>
 
@@ -280,9 +252,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/eliminarAula/eliminarAula.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarAula/eliminarAula.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/eliminarAula/eliminarAula.puml)
+|[.md de eliminarAula](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarAula/eliminarAula.md)
 
 </div>
 
@@ -292,9 +264,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/eliminarExamen/eliminarExamen.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarExamen/eliminarExamen.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/eliminarExamen/eliminarExamen.puml)
+|[.md de eliminarExamen](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarExamen/eliminarExamen.md)
 
 </div>
 
@@ -304,9 +276,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/eliminarGrado/eliminarGrado.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarGrado/eliminarGrado.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/eliminarGrado/eliminarGrado.puml)
+|[.md de eliminarGrado](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarGrado/eliminarGrado.md)
 
 </div>
 
@@ -316,33 +288,23 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/eliminarProfesor/eliminarProfesor.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarProfesor/eliminarProfesor.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/eliminarProfesor/eliminarProfesor.puml)
+|[.md de eliminarProfesor](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarProfesor/eliminarProfesor.md)
 
 </div>
 
 ---
 
-## generarCalendario()
-
-<div align=center>
-	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/generarCalendario/generarCalendario.svg)
-|:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/generarCalendario/generarCalendario.puml)
-
-</div>
-
----
+### Administración de Importación
 
 ## importarAlumnos()
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/importarAlumnos/importarAlumnos.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/importarAlumnos/importarAlumnos.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/importarAlumnos/importarAlumnos.puml)
+|[.md de importarAlumnos](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/importarAlumnos/importarAlumnos.md)
 
 </div>
 
@@ -352,9 +314,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/importarAsignaturas/importarAsignaturas.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/importarAsignaturas/importarAsignaturas.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/importarAsignaturas/importarAsignaturas.puml)
+|[.md de importarAsignaturas](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/importarAsignaturas/importarAsignaturas.md)
 
 </div>
 
@@ -364,9 +326,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/importarAulas/importarAulas.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/importarAulas/importarAulas.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/importarAulas/importarAulas.puml)
+|[.md de importarAulas](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/importarAulas/importarAulas.md)
 
 </div>
 
@@ -376,9 +338,9 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/importarGrados/importarGrados.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/importarGrados/importarGrados.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/importarGrados/importarGrados.puml)
+|[.md de importarGrados](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/importarGrados/importarGrados.md)
 
 </div>
 
@@ -388,9 +350,61 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/importarProfesores/importarProfesores.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/importarProfesores/importarProfesores.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/importarProfesores/importarProfesores.puml)
+|[.md de importarProfesores](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/importarProfesores/importarProfesores.md)
+
+</div>
+
+---
+
+### Funcionalidades Especiales
+
+## asignarProfesorAExamen()
+
+<div align=center>
+	
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/asignarProfesorAExamen/asignarProfesorAExamen.png)
+|:-:
+|[.md de asignarProfesorAExamen](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/asignarProfesorAExamen/asignarProfesorAExamen.md)
+
+</div>
+
+---
+
+## consultarCalendario()
+
+<div align=center>
+	
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/consultarCalendario/consultarCalendarioAceptado.png)
+|:-:
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/consultarCalendario/consultarCalendarioError.png)
+|[.md de consultarCalendario](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/consultarCalendario/consultarCalendario.md)
+
+</div>
+
+---
+
+## descargarCalendarioExamenes()
+
+<div align=center>
+	
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/descargarCalendarioExamenes/descargarCalendarioExamenes.png)
+|:-:
+|[.md de descargarCalendarioExamenes](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/descargarCalendarioExamenes/descargarCalendarioExamenes.md)
+
+</div>
+
+---
+
+## generarCalendario()
+
+<div align=center>
+	
+![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/generarCalendario/generarCalendarioAdvertencia.png)
+![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/generarCalendario/generarCalendarioError.png)
+![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/generarCalendario/generarCalendarioGeneracion.png)
+[.md de generarCalendario](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/generarCalendario/generarCalendario.md)
 
 </div>
 
@@ -400,12 +414,12 @@
 
 <div align=center>
 	
-|![](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/listarConflictosExamenes/listarConflictosExamenes.svg)
+|![](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/listarConflictosExamenes/listarConflictosExamenes.png)
 |:-:
-|[Código fuente](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/listarConflictosExamenes/listarConflictosExamenes.puml)
+|[.md de listarConflictosExamenes](/documentos/01-casos-de-uso/5-Prototipo/0-Administrador/listarConflictosExamenes/listarConflictosExamenes.md)
 
 </div>
 
 ---
 
-**Total: 34 casos de uso detallados para el Administrador**
+**Total: 34 prototipos para el Administrador**

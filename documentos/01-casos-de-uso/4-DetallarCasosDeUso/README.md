@@ -36,7 +36,7 @@ Los casos de uso detallados se organizan según el **actor principal** que los e
 
 Los casos de uso del Administrador están orientados a la **administración completa del sistema**:
 
-- Gestión CRUD de todas las entidades (grados, asignaturas, exámenes, profesores, aulas, alumnos).
+- Administración CRUD de todas las entidades (grados, asignaturas, exámenes, profesores, aulas, alumnos).
 - Importación masiva de datos desde archivos.
 - Generación automática del calendario de exámenes.
 - Administración de conflictos y asignaciones.

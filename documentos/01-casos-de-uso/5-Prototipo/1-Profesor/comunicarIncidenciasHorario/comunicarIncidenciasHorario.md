@@ -14,11 +14,11 @@
 
 ### Wireframes
 
-#### Pantalla: comunicar incidencias
+#### Pantalla: comunicar las incidencias de horario
 
 <div align=center>
 
-| ![](/documentos/01-casos-de-uso/5-Prototipo/1-Profesor/comunicarIncidenciasHorario/comunicarIncidenciaHorario.png) |
-| :----------------------------------------------------------------------------------------------------------------: |
+| ![](/documentos/01-casos-de-uso/5-Prototipo/1-Profesor/comunicarIncidenciasHorario/comunicarIncidenciasHorario.png) |
+| :-----------------------------------------------------------------------------------------------------------------: |
 
 </div>
