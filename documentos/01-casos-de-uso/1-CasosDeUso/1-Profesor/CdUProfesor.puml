@@ -6,9 +6,8 @@ actor Profesor
 package "Consulta de Calendario de Exámenes" {
     usecase "comunicarIncidenciasHorario()" as comunicarIncidencias
     usecase "consultarCalendario()" as consultarCalendario
+    usecase "descargarCalendarioExamenes()" as descargarCalendario
 }
-
-usecase "descargarCalendarioExamenes()" as descargarCalendario
 
 Profesor --> comunicarIncidencias
 Profesor --> consultarCalendario

@@ -5,9 +5,8 @@ actor Alumno
 
 package "Consulta de Calendario de Exámenes" {
     usecase "consultarCalendario()" as consultarCalendario
+    usecase "descargarCalendarioExamenes()" as descargarCalendario
 }
-
-usecase "descargarCalendarioExamenes()" as descargarCalendario
 
 Alumno --> consultarCalendario
 consultarCalendario -[hidden]--> descargarCalendario
