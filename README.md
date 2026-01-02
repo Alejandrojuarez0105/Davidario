@@ -70,6 +70,26 @@ Incluyen wireframes asociados directamente a los casos de uso detallados.
 
 ---
 
+## Detallado de los casos de uso
+
+En este apartado se recoge la especificación completa de cada caso de uso identificado, describiendo de forma precisa cómo interactúan los actores con el sistema y bajo qué condiciones.
+
+[Ver Detallado](/documentos/01-casos-de-uso/4-DetallarCasosDeUso/README.md)
+
+Este nivel de detalle permite validar los requisitos funcionales, detectar ambigüedades y servir como base para el diseño y la implementación posterior del sistema.
+
+---
+
+## Priorización de los casos de uso
+
+En este apartado se establece el orden de importancia e implementación de los casos de uso, teniendo en cuenta criterios funcionales y de negocio.
+
+[Ver Priorización](/documentos/01-casos-de-uso/3-PriorizarCasosDeUso/README.md)
+
+Cada caso de uso se clasifica según su prioridad (alta, media o baja), lo que facilita la planificación del desarrollo, la gestión del alcance y la toma de decisiones durante el ciclo de vida del proyecto.
+
+---
+
 ## Sesiones y Reuniones
 
 Registro cronológico de las reuniones mantenidas durante el proceso de requisitado, donde se documentan decisiones, observaciones y cambios relevantes del proyecto.
