@@ -43,6 +43,14 @@ Este nivel de detalle complementa:
 
 ---
 
+## OJO
+
+Los enlaces a los README que se muestran en el siguiente apartado de **Organización de los Prototipos**, concretamente en las secciones de **Administrador**, **Profesor** y **Alumno**, apuntan a los README generales. Esto implica que los prototipos de los casos de uso se presentan de forma continua, uno tras otro.
+
+Si se desea localizar un detallado específico o consultar de manera conjunta su **detalle** y **prototipo**, se recomienda acceder directamente [aquí](/documentos/01-casos-de-uso/0-Actores/README.md) y buscar el apartado **Detalle de los casos de uso**, donde se incluyen tablas por cada actor con enlaces individuales al detalle y prototipo de cada caso de uso.
+
+---
+
 ## Organización de los Prototipos
 
 Los prototipos se organizan según el **actor principal** que los utiliza.
