@@ -29,5 +29,5 @@ Este apartado es para evidenciar las fechas y eventos correspondientes a las reu
 
 Además dentro de la segunda y tercera reunión (primera reunión extra y segunda reunión obligatoria) se realizaron **grabaciones de voz** para que pueda quedar constancia de que se realizaron las reuniones.
 
-- [Enlace](/documentos/03-sesiones/28-10-2025/GrabacionSegundaReunionConCliente.mp3) a la grabación de la segunda reunión (primera reunión extra)
-- [Enlace](/documentos/03-sesiones/21-11-2025/GrabacionTerceraReunionConCliente.mp3) a la grabación de la tercera reunión (segunda reunión obligatoria)
+- [Enlace](/documentos/03-sesiones/28-10-2025/README.md) a la grabación de la segunda reunión (primera reunión extra)
+- [Enlace](/documentos/03-sesiones/21-11-2025/README.md) a la grabación de la tercera reunión (segunda reunión obligatoria)
