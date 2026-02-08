@@ -114,9 +114,20 @@ Perfecto, aquí tienes la versión corregida con todos los cambios que hemos rea
 
 ---
 
+### Diagramas detallados — Generales
+
+| Iniciar/cerrar Sesión                                                                                         |
+| ------------------------------------------------------------------------------------------------------------- |
+| [iniciarSesion()](/documentos/01-casos-de-uso/5-Prototipo/3-CasosDeUsoComunes/iniciarSesion/iniciarSesion.md) |
+| [cerrarSesion()](/documentos/01-casos-de-uso/5-Prototipo/3-CasosDeUsoComunes/cerrarSesion/cerrarSesion.md)    |
+
+---
+
 ## Totales por actor:
 
 - **Administrador:** 34 prototipos
 - **Profesor:** 3 prototipos
 - **Alumno:** 2 prototipos
 - **TOTAL:** 39 prototipos
+
+_Sumar 2 de iniciar/cerrar sesión_

@@ -12,7 +12,7 @@
 
 </div>
 
-# Detallado de los casos de uso del actor Administrador
+# Detallado de los casos de uso del actor Profesor
 
 ## comunicarIncidenciasHorario()
 
