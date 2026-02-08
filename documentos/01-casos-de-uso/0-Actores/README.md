@@ -48,9 +48,9 @@ Los diagramas de contexto representan el **entorno del sistema** y la **navegaci
 
 ---
 
-## Detalle de los casos de uso
+## Detalle y prototipo de los casos de uso
 
-En este apartado se presentan los **diagramas detallados de cada caso de uso**, modelados como **máquinas de estados**, donde se describe paso a paso la interacción entre el actor y el sistema.
+En este apartado se presentan los **diagramas detallados y el prototipo de cada caso de uso**, modelados como **máquinas de estados**, donde se describe paso a paso la interacción entre el actor y el sistema.
 
 Perfecto, aquí tienes la versión corregida con todos los cambios que hemos realizado:
 

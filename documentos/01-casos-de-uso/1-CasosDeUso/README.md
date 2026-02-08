@@ -8,9 +8,44 @@
 |:-:
 |[Código fuente](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministrador.puml)
 
+> Aquí se puede observar al actor **Administrador**, ha sido dividido en varios diagramas para mejorar la legibilidad,
+> manteniendo **exactamente los mismos casos de uso y relaciones** que el diagrama original.
+
+### Administración Académica
+
+|       ![](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAcadémica.svg)        |
+| :--------------------------------------------------------------------------------------------------------------------: |
+| [Código fuente](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAcadémica.puml) |
+
+### Administración de Exámenes
+
+|       ![](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónExámenes.svg)        |
+| :-------------------------------------------------------------------------------------------------------------------: |
+| [Código fuente](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónExámenes.puml) |
+
+### Administración de Profesores
+
+|       ![](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónProfesores.svg)        |
+| :---------------------------------------------------------------------------------------------------------------------: |
+| [Código fuente](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónProfesores.puml) |
+
+### Administración de Aulas
+
+|       ![](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAulas.svg)        |
+| :----------------------------------------------------------------------------------------------------------------: |
+| [Código fuente](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAulas.puml) |
+
+### Administración de Alumnos
+
+|       ![](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAlumnos.svg)        |
+| :------------------------------------------------------------------------------------------------------------------: |
+| [Código fuente](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAlumnos.puml) |
+
 </div>
 
 ---
+
+> Apartir de acá se pueden observar a los otros 2 actores (Profesor y Alumno)
 
 <div align=center>
 
