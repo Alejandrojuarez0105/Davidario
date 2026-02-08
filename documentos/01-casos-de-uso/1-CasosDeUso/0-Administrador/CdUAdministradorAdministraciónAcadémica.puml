@@ -20,17 +20,17 @@ package "Administración Académica" {
 
 }
 
-admin --> (abrirGrados)
-admin --> (crearGrado)
-admin --> (editarGrado)
-admin --> (eliminarGrado)
-admin --> (importarGrados)
+admin --> abrirGrados
+admin --> crearGrado
+admin --> editarGrado
+admin --> eliminarGrado
+admin --> importarGrados
 
-(abrirAsignaturas) <-- admin
-(crearAsignatura) <-- admin
-(editarAsignatura) <-- admin
-(eliminarAsignatura) <-- admin
-(importarAsignaturas) <-- admin
+abrirAsignaturas <-- admin
+crearAsignatura <-- admin
+editarAsignatura <-- admin
+eliminarAsignatura <-- admin
+importarAsignaturas <-- admin
 
 eliminarGrado .> abrirGrados : <<include>>
 eliminarAsignatura .> abrirAsignaturas : <<include>>

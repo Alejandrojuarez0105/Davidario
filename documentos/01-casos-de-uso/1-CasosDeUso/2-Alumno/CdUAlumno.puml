@@ -1,9 +1,11 @@
 @startuml CdU_Alumno
 left to right direction
 
-actor Alumno
+
 
 package "Consulta de Calendario de Exámenes" {
+    actor Alumno
+    
     usecase "consultarCalendario()" as consultarCalendario
     usecase "descargarCalendarioExamenes()" as descargarCalendario
 }
