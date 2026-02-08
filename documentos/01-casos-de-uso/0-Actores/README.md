@@ -29,16 +29,16 @@ Los actores identificados son:
 |       ![](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministrador.svg)        |       ![](/documentos/01-casos-de-uso/1-CasosDeUso/1-Profesor/CdUProfesor.svg)        |       ![](/documentos/01-casos-de-uso/1-CasosDeUso/2-Alumno/CdUAlumno.svg)        |
 | [Código fuente](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministrador.puml) | [Código fuente](/documentos/01-casos-de-uso/1-CasosDeUso/1-Profesor/CdUProfesor.puml) | [Código fuente](/documentos/01-casos-de-uso/1-CasosDeUso/2-Alumno/CdUAlumno.puml) |
 
-Debido al alto número de casos de uso, el actor **Administrador** se ha representado mediante
-**cinco diagramas independientes**, agrupados por área funcional, manteniendo el modelo original.
+> Debido al alto número de casos de uso, el actor **Administrador** se ha representado mediante
+> **cinco diagramas independientes**, agrupados por área funcional, manteniendo el modelo original.
 
-| Área funcional                   | Diagrama                                                                                                   | Código (.puml)                                                                                                       |
-| :------------------------------- | :--------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
-| **Administración Académica**     | ![](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAcadémica.svg)  | [Ver código](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAcadémica.puml)  |
-| **Administración de Exámenes**   | ![](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónExámenes.svg)   | [Ver código](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónExámenes.puml)   |
-| **Administración de Profesores** | ![](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónProfesores.svg) | [Ver código](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónProfesores.puml) |
-| **Administración de Aulas**      | ![](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAulas.svg)      | [Ver código](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAulas.puml)      |
-| **Administración de Alumnos**    | ![](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAlumnos.svg)    | [Ver código](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAlumnos.puml)    |
+| Área funcional                   |                                                               Diagrama                                                               | Código (.puml)                                                                                                       |
+| :------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------- |
+| **Administración Académica**     | <div align="center">![](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAcadémica.svg)</div>  | [Ver código](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAcadémica.puml)  |
+| **Administración de Exámenes**   |  <div align="center">![](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónExámenes.svg)</div>  | [Ver código](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónExámenes.puml)   |
+| **Administración de Profesores** | <div align="center">![](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónProfesores.svg)</div> | [Ver código](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónProfesores.puml) |
+| **Administración de Aulas**      |   <div align="center">![](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAulas.svg)</div>    | [Ver código](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAulas.puml)      |
+| **Administración de Alumnos**    |  <div align="center">![](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAlumnos.svg)</div>   | [Ver código](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAlumnos.puml)    |
 
 </div>
 
