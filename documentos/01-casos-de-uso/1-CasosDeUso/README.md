@@ -41,13 +41,17 @@
 | :------------------------------------------------------------------------------------------------------------------: |
 | [Código fuente](/documentos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónAlumnos.puml) |
 
+> **Nota:**  
+> La descomposición del actor **Administrador** responde únicamente a criterios de **claridad visual**.
+> No se han añadido, eliminado ni modificado casos de uso ni actores.
+
 </div>
 
 ---
 
-> Apartir de acá se pueden observar a los otros 2 actores (Profesor y Alumno)
-
 <div align=center>
+
+> A partir de acá se pueden observar a los otros 2 actores y sus casos de uso (Profesor y Alumno)
 
 **Profesor**
 
