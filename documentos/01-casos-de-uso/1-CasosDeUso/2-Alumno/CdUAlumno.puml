@@ -1,8 +1,6 @@
 @startuml CdU_Alumno
 left to right direction
 
-
-
 package "Consulta de Calendario de Exámenes" {
     actor Alumno
     
