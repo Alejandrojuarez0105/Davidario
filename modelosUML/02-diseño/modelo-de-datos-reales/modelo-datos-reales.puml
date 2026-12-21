@@ -104,13 +104,14 @@ entity AsignacionAula <<nueva>> #CDEBA5 {
   profesorId : uuid <<FK>>
 }
 
-entity Aula {
+entity Aula <<modificada>> #FFF2B3 {
   * id : uuid <<PK>>
   --
   * codigo : varchar(20) <<UK>>
   * nombre : varchar(100)
   * capacidad : int
   * ubicacion : varchar(100)
+  * virtual : boolean
 }
 
 entity Profesor {

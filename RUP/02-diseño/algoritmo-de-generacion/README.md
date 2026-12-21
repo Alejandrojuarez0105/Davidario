@@ -45,7 +45,7 @@ Una búsqueda exhaustiva o un solver de restricciones daría mejores soluciones 
    - las asignaturas de un mismo `GrupoEquivalencia` se unen en un solo examen (RP-17).
 3. Para cada examen se calcula:
    - **grupos afectados**: los pares *grado + curso* de sus filas del plan de estudios, cada uno con su tipo (obligatoria u optativa) en ese grupo;
-   - **alumnos**: el valor de `Examen.numAlumnos`. Se calcula a partir de las matrículas y el administrador puede corregirlo (ver [cuestiones abiertas](#cuestiones-abiertas));
+   - **alumnos**: el valor de `Examen.numAlumnos`: los matriculados por defecto, o la previsión que indique el administrador (ver [decisiones confirmadas por el cliente](#decisiones-confirmadas-por-el-cliente));
    - **profesores candidatos**: los de `ProfesorAsignatura` para sus asignaturas;
    - **días disponibles**: los días hábiles, no festivos, dentro de la ventana de todos sus cursos (RP-02, RP-04).
 4. Los exámenes con `horaEspecial` o ya confirmados se respetan tal como están.
@@ -153,11 +153,14 @@ El algoritmo se validará en la Entrega 4 con los **mismos datos** del calendari
 
 Para las pruebas unitarias (Entrega 3) se usarán datos **ficticios** con casos pequeños y conocidos: dos optativas del mismo curso en la misma franja, un examen que necesita tres aulas, dos exámenes que comparten aula, una ventana de una semana sin día libre y un examen imposible de colocar.
 
+## decisiones confirmadas por el cliente
+
+1. **Alumnos matriculados y, a veces, previsiones.** El cliente planifica con los **alumnos matriculados**, y en algunos exámenes con una **previsión** de presentados. Por eso, en el calendario real, unos 36 de los ~190 exámenes tienen más matriculados que el aforo a la mitad de sus aulas. Por ejemplo, un examen de 401 alumnos ocupa 6 aulas que, a la mitad, suman 228 puestos. En el diseño, `Examen.numAlumnos` toma por defecto el número de matriculados y el administrador puede sustituirlo por una previsión antes de generar. El reparto en aulas usa siempre ese valor.
+2. **Exámenes en línea.** La modalidad *Online* se modela como un **aula virtual sin límite de aforo** que queda fuera del reparto en aulas físicas.
+
 ## cuestiones abiertas
 
-1. **Alumnos matriculados o presentados.** En el calendario real, unos 36 de los ~190 exámenes tienen más alumnos que el aforo a la mitad de las aulas que se les asignaron. Por ejemplo, un examen de 401 alumnos ocupa 6 aulas que, a la mitad, suman 228 puestos. Hay que confirmar con el cliente si planifica con una previsión de presentados, si en los exámenes grandes se usa la capacidad completa o si hay otra explicación. El diseño lo admite sin cambios, porque `Examen.numAlumnos` es editable.
-2. **Exámenes en línea.** El calendario real incluye la modalidad *Online*, que no ocupa aula. Se propone modelarla como un aula virtual sin límite de aforo, excluida del reparto, pendiente de confirmar.
-3. **Pesos del coste.** Los pesos de la sección 3.2 son orientativos y se ajustarán con los datos reales.
+1. **Pesos del coste.** Los pesos de la sección 3.2 son orientativos y se ajustarán con los datos reales.
 
 ## referencias
 
