@@ -1,0 +1,31 @@
+@startuml abrirEquivalencias-analisis
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Sistema Disponible" as SistemaDisponible
+
+package abrirEquivalencias as "abrirEquivalencias()" {
+
+    rectangle #629EF9 AbrirEquivalenciasView
+    rectangle #b5bd68 EquivalenciasController
+    rectangle #F2AC4E GrupoEquivalenciaRepository
+    rectangle #F2AC4E GrupoDeEquivalencia
+}
+
+rectangle #CDEBA5 ":Collaboration ImportarEquivalencias" as ImportarEquivalencias
+rectangle #CDEBA5 ":Collaboration CrearEquivalencia" as CrearEquivalencia
+rectangle #CDEBA5 ":Collaboration EditarEquivalencia" as EditarEquivalencia
+rectangle #CDEBA5 ":Collaboration EliminarEquivalencia" as EliminarEquivalencia
+
+SistemaDisponible -r-> AbrirEquivalenciasView : abrirEquivalencias()
+AbrirEquivalenciasView -d-> EquivalenciasController : listarGrupos()
+AbrirEquivalenciasView -d-> EquivalenciasController : buscar(criterio)
+EquivalenciasController -r-> GrupoEquivalenciaRepository : obtenerTodosConAsignaturas()
+EquivalenciasController -r-> GrupoEquivalenciaRepository : buscarPorAsignatura(criterio)
+GrupoEquivalenciaRepository -d-> GrupoDeEquivalencia : <<accede>>
+AbrirEquivalenciasView -r-> SistemaDisponible : completarGestion()
+AbrirEquivalenciasView ..> ImportarEquivalencias : importarEquivalencias()
+AbrirEquivalenciasView ..> CrearEquivalencia : crearEquivalencia()
+AbrirEquivalenciasView ..> EditarEquivalencia : editarEquivalencia(Grupo)
+AbrirEquivalenciasView ..> EliminarEquivalencia : eliminarEquivalencia(Grupo)
+
+@enduml

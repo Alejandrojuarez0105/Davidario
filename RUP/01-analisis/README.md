@@ -125,6 +125,13 @@ Análisis completo de cada caso de uso especificado mediante:
   - [editarConvocatoria](casos-uso/0-Administrador/editarConvocatoria/README.md) - Modificación de una convocatoria.
   - [eliminarConvocatoria](casos-uso/0-Administrador/eliminarConvocatoria/README.md) - Eliminación de una convocatoria y sus exámenes.
 
+- **Administración de equivalencias**:
+  - [abrirEquivalencias](casos-uso/0-Administrador/abrirEquivalencias/README.md) - Listado y búsqueda de grupos de equivalencia.
+  - [importarEquivalencias](casos-uso/0-Administrador/importarEquivalencias/README.md) - Importación con normalización y vista previa.
+  - [crearEquivalencia](casos-uso/0-Administrador/crearEquivalencia/README.md) - Creación manual de un grupo.
+  - [editarEquivalencia](casos-uso/0-Administrador/editarEquivalencia/README.md) - Modificación de un grupo.
+  - [eliminarEquivalencia](casos-uso/0-Administrador/eliminarEquivalencia/README.md) - Eliminación de un grupo sin eliminar sus asignaturas.
+
 ### De requisitos a análisis
 - **Casos de uso detallados**: Los estados y transiciones guí­an la identificación de responsabilidades.
 - **Modelo del dominio**: Provee las entidades base para las clases Entity.

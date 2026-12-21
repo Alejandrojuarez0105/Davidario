@@ -1,0 +1,28 @@
+@startuml importarEquivalencias-analisis
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Equivalencias Abierto" as EquivalenciasAbierto
+
+package importarEquivalencias as "importarEquivalencias()" {
+
+    rectangle #629EF9 ImportarEquivalenciasView
+    rectangle #b5bd68 EquivalenciaController
+    rectangle #F2AC4E AsignaturaRepository
+    rectangle #F2AC4E GrupoEquivalenciaRepository
+    rectangle #F2AC4E GrupoDeEquivalencia
+    rectangle #F2AC4E ImportResult
+}
+
+
+EquivalenciasAbierto -r-> ImportarEquivalenciasView : importarEquivalencias()
+ImportarEquivalenciasView -d-> EquivalenciaController : obtenerFormatoRequerido()
+ImportarEquivalenciasView -d-> EquivalenciaController : previsualizar(archivo) : ImportResult
+EquivalenciaController -r-> AsignaturaRepository : buscarPorCodigoONombreNormalizado(clave)
+EquivalenciaController --> ImportResult : <<create>>
+ImportarEquivalenciasView -d-> EquivalenciaController : confirmar(importResult)
+EquivalenciaController --> GrupoDeEquivalencia : <<create>>
+EquivalenciaController --> GrupoEquivalenciaRepository : guardarLote(grupos)
+ImportarEquivalenciasView ..> EquivalenciasAbierto : mostrarResultado(importResult)
+ImportarEquivalenciasView ..> EquivalenciasAbierto : cancelarImportacion()
+
+@enduml

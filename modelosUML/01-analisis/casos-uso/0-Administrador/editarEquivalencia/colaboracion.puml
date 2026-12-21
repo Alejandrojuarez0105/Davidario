@@ -1,0 +1,25 @@
+@startuml editarEquivalencia-analisis
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Equivalencias Abierto" as EquivalenciasAbierto
+
+package editarEquivalencia as "editarEquivalencia()" {
+
+    rectangle #629EF9 EditarEquivalenciaView
+    rectangle #b5bd68 EquivalenciaController
+    rectangle #F2AC4E GrupoEquivalenciaRepository
+    rectangle #F2AC4E GrupoDeEquivalencia
+}
+
+rectangle #CDEBA5 ":Equivalencia Abierta" as EquivalenciaAbierta
+
+EquivalenciasAbierto --> EditarEquivalenciaView : editarEquivalencia(Grupo)
+EditarEquivalenciaView --> EquivalenciaController : obtener(id) : GrupoDeEquivalencia
+EditarEquivalenciaView --> EquivalenciaController : actualizar(id, nombre, asignaturas)
+EquivalenciaController --> GrupoEquivalenciaRepository : buscarPorId(id)
+EquivalenciaController --> GrupoDeEquivalencia : <<update>>
+EquivalenciaController --> GrupoEquivalenciaRepository : guardar(grupo)
+EditarEquivalenciaView ..> EquivalenciaAbierta : <<finalizar>>
+EditarEquivalenciaView ..> EquivalenciasAbierto : <<cancelar>>
+
+@enduml

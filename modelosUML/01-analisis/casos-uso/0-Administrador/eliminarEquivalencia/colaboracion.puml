@@ -1,0 +1,22 @@
+@startuml eliminarEquivalencia-analisis
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Equivalencias Abierto" as EquivalenciasAbierto
+
+package eliminarEquivalencia as "eliminarEquivalencia()" {
+
+    rectangle #629EF9 EliminarEquivalenciaView
+    rectangle #b5bd68 EquivalenciaController
+    rectangle #F2AC4E GrupoEquivalenciaRepository
+    rectangle #F2AC4E GrupoDeEquivalencia
+}
+
+rectangle #CDEBA5 ":Collaboration AbrirEquivalencias" as AbrirEquivalencias
+
+EquivalenciasAbierto --> EliminarEquivalenciaView : eliminarEquivalencia(Grupo)
+EliminarEquivalenciaView --> EquivalenciaController : eliminar(id)
+EquivalenciaController --> GrupoEquivalenciaRepository : eliminar(id)
+GrupoEquivalenciaRepository --> GrupoDeEquivalencia : <<delete>>
+EliminarEquivalenciaView ..> AbrirEquivalencias : <<include>> abrirEquivalencias()
+
+@enduml
