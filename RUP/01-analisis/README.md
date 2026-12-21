@@ -132,6 +132,9 @@ Análisis completo de cada caso de uso especificado mediante:
   - [editarEquivalencia](casos-uso/0-Administrador/editarEquivalencia/README.md) - Modificación de un grupo.
   - [eliminarEquivalencia](casos-uso/0-Administrador/eliminarEquivalencia/README.md) - Eliminación de un grupo sin eliminar sus asignaturas.
 
+- **Publicación del calendario**:
+  - [descargarCalendarioAlumnos](casos-uso/0-Administrador/descargarCalendarioAlumnos/README.md) - Versión para alumnos en PDF, desde los mismos datos que la versión interna.
+
 ### De requisitos a análisis
 - **Casos de uso detallados**: Los estados y transiciones guí­an la identificación de responsabilidades.
 - **Modelo del dominio**: Provee las entidades base para las clases Entity.
