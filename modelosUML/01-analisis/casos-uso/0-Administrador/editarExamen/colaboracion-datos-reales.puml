@@ -1,0 +1,28 @@
+@startuml editarExamen-analisis-datos-reales
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Exámenes Abierto" as ExamenesAbierto
+
+package editarExamen as "editarExamen() — datos reales" {
+
+    rectangle #629EF9 EditarExamenView
+    rectangle #b5bd68 ExamenController
+    rectangle #b5bd68 ValidadorDeReglas
+    rectangle #F2AC4E ExamenRepository
+    rectangle #F2AC4E Examen
+}
+
+rectangle #CDEBA5 ":Examen Abierto" as ExamenAbierto
+
+ExamenesAbierto --> EditarExamenView : editarExamen(examenId)
+EditarExamenView --> ExamenController : solicitarEdicion(examenId)
+ExamenController --> ExamenRepository : buscarPorId(examenId)
+EditarExamenView --> ExamenController : actualizar(examenId, cambios) : Evaluacion
+ExamenController --> ValidadorDeReglas : evaluar(examenModificado, fecha, franja, aulas) : Evaluacion
+ExamenController --> Examen : <<update>>
+ExamenController --> ExamenRepository : actualizar(examen)
+EditarExamenView ..> ExamenAbierto : <<editar>>
+EditarExamenView ..> ExamenesAbierto : <<finalizar>> abrirExamenes()
+EditarExamenView ..> ExamenesAbierto : <<cancelar>>
+
+@enduml

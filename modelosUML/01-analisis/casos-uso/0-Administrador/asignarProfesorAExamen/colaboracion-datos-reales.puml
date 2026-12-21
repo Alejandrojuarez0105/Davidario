@@ -1,0 +1,26 @@
+@startuml asignarProfesorAExamen-analisis-datos-reales
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Examen Abierto" as ExamenAbierto
+
+package asignarProfesorAExamen as "asignarProfesorAExamen() — datos reales" {
+
+    rectangle #629EF9 AsignarProfesorView
+    rectangle #b5bd68 AsignacionesController
+    rectangle #b5bd68 ValidadorDeReglas
+    rectangle #F2AC4E ProfesorRepository
+    rectangle #F2AC4E AsignacionDeAula
+}
+
+rectangle #CDEBA5 ":Examen Actualizado" as ExamenActualizado
+
+ExamenAbierto --> AsignarProfesorView : asignarProfesorAExamen(examen)
+AsignarProfesorView --> AsignacionesController : proponerCandidatos(examen) : Profesor[]
+AsignacionesController --> ProfesorRepository : obtenerConAsignaturas()
+AsignarProfesorView --> AsignacionesController : asignar(asignacionDeAula, profesorId)
+AsignacionesController --> ValidadorDeReglas : profesorDisponible(profesorId, fecha, franja) : Boolean
+AsignacionesController --> AsignacionDeAula : <<update>> vigilante
+AsignarProfesorView ..> ExamenActualizado : <<confirmar>>
+AsignarProfesorView ..> ExamenAbierto : <<cancelar>>
+
+@enduml

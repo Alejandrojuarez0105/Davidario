@@ -118,6 +118,45 @@ Análisis de colaboración del caso de uso `asignarProfesorAExamen()` mediante e
 
 **Código fuente:** [colaboracion.puml](../../../../../modelosUML/01-analisis/casos-uso/0-Administrador/asignarProfesorAExamen/colaboracion.puml)
 
+## adaptación a los datos reales (v2.0)
+
+> Ampliación de la Entrega 2 (22/12/2026). El análisis anterior se conserva arriba como referencia; esta versión incorpora el [modelo del dominio adaptado](/RUP/00-requisitos/00-modelo-del-dominio/README.md) y las [reglas de planificación](/RUP/00-requisitos/05-reglas-de-planificacion/README.md).
+
+Un examen tiene **uno o varios profesores**: el de la asignatura y un vigilante por aula adicional. La asignación se hace por **asignación de aula** y comprueba que el profesor no esté en otro examen en la misma franja.
+
+### cambios respecto al análisis anterior
+
+|Aspecto|Antes|Ahora|Reglas|
+|-|-|-|-|
+|Cardinalidad|Un profesor por examen|Uno o varios profesores; un vigilante por aula|RP-15|
+|Disponibilidad|Comprobación genérica|El profesor no puede estar en otro examen en la misma fecha y franja|RP-14|
+|Candidatos|Cualquier profesor|Primero los que imparten la asignatura; después, el resto como vigilantes|RP-15|
+
+### diagrama de colaboración adaptado
+
+<div align=center>
+
+|![Análisis adaptado: asignarProfesorAExamen()](/images/01-analisis/casos-uso/0-Administrador/asignarProfesorAExamen/asignarProfesorAExamen-analisis-datos-reales.svg)|
+|-|
+|**Disciplina**: Análisis RUP<br>**Enfoque**: Diagrama de colaboración MVC adaptado a los datos reales|
+
+</div>
+
+### clases nuevas o modificadas
+
+- **AsignarProfesorView** (Vista, modificada): muestra las aulas del examen y permite asignar un profesor a cada una.
+- **AsignacionesController** (Control, modificada): propone candidatos y valida la disponibilidad del profesor en la franja.
+- **ValidadorDeReglas** (Control, nueva): comprueba que el profesor no tiene otro examen en la misma franja.
+- **AsignacionDeAula** (Entidad, nueva): parte del examen en un aula, con su vigilante.
+
+### secuencia de operaciones adaptada
+
+1. `AsignarProfesorView` → `AsignacionesController.proponerCandidatos(examen)`: primero los profesores de sus asignaturas.
+2. Por cada aula: `asignar(asignacionDeAula, profesorId)`, con `ValidadorDeReglas.profesorDisponible()` para la fecha y franja del examen.
+3. `<<update>>` del vigilante de la `AsignacionDeAula`.
+
+**Código fuente:** [colaboracion-datos-reales.puml](/modelosUML/01-analisis/casos-uso/0-Administrador/asignarProfesorAExamen/colaboracion-datos-reales.puml)
+
 ## referencias
 
 - [Especificación detallada: asignarProfesorAExamen()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/asignarProfesorAExamen/asignarProfesorAExamen.md)

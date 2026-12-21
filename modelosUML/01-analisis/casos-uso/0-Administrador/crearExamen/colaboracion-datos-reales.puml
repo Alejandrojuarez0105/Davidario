@@ -1,0 +1,28 @@
+@startuml crearExamen-analisis-datos-reales
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Exámenes Abierto" as ExamenesAbierto
+
+package crearExamen as "crearExamen() — datos reales" {
+
+    rectangle #629EF9 CrearExamenView
+    rectangle #b5bd68 ExamenController
+    rectangle #b5bd68 ValidadorDeReglas
+    rectangle #F2AC4E AsignaturaRepository
+    rectangle #F2AC4E ExamenRepository
+    rectangle #F2AC4E Examen
+}
+
+rectangle #CDEBA5 ":Examen Abierto" as ExamenAbierto
+
+ExamenesAbierto --> CrearExamenView : crearExamen()
+CrearExamenView --> ExamenController : buscarAsignaturas(criterio)
+ExamenController --> AsignaturaRepository : buscarPorCriterio(criterio)
+CrearExamenView --> ExamenController : crear(convocatoria, asignaturas, fecha, franja, aulas, profesores) : Examen
+ExamenController --> ValidadorDeReglas : evaluar(examen, fecha, franja, aulas) : Evaluacion
+ExamenController --> Examen : <<create>>
+ExamenController --> ExamenRepository : guardar(examen)
+CrearExamenView ..> ExamenAbierto : <<finalizar>> editarExamen(examenNuevo)
+CrearExamenView ..> ExamenesAbierto : <<cancelar>>
+
+@enduml
