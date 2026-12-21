@@ -17,6 +17,8 @@ Este documento recoge el análisis de los ficheros facilitados por **Ordenación
 
 > **Confidencialidad.** Los ficheros originales son datos internos no publicados y **no forman parte de este repositorio**. Este documento solo recoge cifras agregadas, códigos de titulación y nombres de asignaturas; no incluye nombres de profesores ni de alumnos.
 
+> **Relación con el estudio de la Sesión 81.** El [estudio previo de datos reales](/RUP/01-analisis/estudios/analisis-datos-reales-sesion81.md) analizó los listados de titulaciones, asignaturas y aulas, y propuso la evolución del modelo (relación N:M grado–asignatura, semestre, examen con varias aulas y tipo de titulación). Este documento lo **amplía** con el calendario de exámenes real y con las reglas confirmadas por el cliente. Donde ambos difieren, prevalece este documento; en particular, las **capacidades de las aulas** vigentes son las de las [reglas de planificación](/RUP/00-requisitos/05-reglas-de-planificacion/README.md) (80, 56, 36 y 48 plazas, con un aforo de examen de la mitad), que sustituyen a las del listado analizado en la Sesión 81.
+
 ---
 
 ## 1. Ficheros analizados
