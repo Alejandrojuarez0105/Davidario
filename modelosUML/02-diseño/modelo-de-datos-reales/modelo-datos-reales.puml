@@ -1,0 +1,173 @@
+@startuml modelo-datos-reales
+' Modelo físico de datos adaptado a los datos reales (Entrega 2).
+' Verde: tabla nueva. Amarillo: tabla modificada. Sin color: sin cambios.
+hide circle
+skinparam linetype ortho
+
+entity CursoAcademico {
+  * id : uuid <<PK>>
+  --
+  * nombre : varchar(20) <<UK>>
+  * activo : boolean
+}
+
+entity Grado <<modificada>> #FFF2B3 {
+  * id : uuid <<PK>>
+  --
+  * codigo : varchar(20) <<UK>>
+  * nombre : varchar(100)
+  descripcion : text
+  * tipo : TipoTitulacion
+  facultad : varchar(100)
+}
+
+entity PlanDeEstudios <<nueva>> #CDEBA5 {
+  * gradoId : uuid <<PK, FK>>
+  * asignaturaId : uuid <<PK, FK>>
+  * curso : smallint <<PK>>
+  --
+  * semestre : smallint
+  * tipo : TipoAsignatura
+}
+
+entity Asignatura <<modificada>> #FFF2B3 {
+  * id : uuid <<PK>>
+  --
+  * codigo : varchar(20) <<UK>>
+  * nombre : varchar(150)
+  * nombreNormalizado : varchar(150)
+  * creditos : int
+  grupoEquivalenciaId : uuid <<FK>>
+}
+
+entity GrupoEquivalencia <<nueva>> #CDEBA5 {
+  * id : uuid <<PK>>
+  --
+  * nombre : varchar(150)
+}
+
+entity Convocatoria <<nueva>> #CDEBA5 {
+  * id : uuid <<PK>>
+  --
+  * cursoAcademicoId : uuid <<FK>>
+  * semestre : smallint
+  * fechaInicio : date
+  * fechaFin : date
+  * festivos : date[]
+  * estado : EstadoConvocatoria
+}
+
+entity FranjaHoraria <<nueva>> #CDEBA5 {
+  * id : uuid <<PK>>
+  --
+  * convocatoriaId : uuid <<FK>>
+  * hora : varchar(5)
+  * orden : smallint
+}
+
+entity VentanaCurso <<nueva>> #CDEBA5 {
+  * id : uuid <<PK>>
+  --
+  * convocatoriaId : uuid <<FK>>
+  * curso : smallint
+  * fechaInicio : date
+  * fechaFin : date
+  * exigeDiaLibre : boolean
+}
+
+entity Examen <<modificada>> #FFF2B3 {
+  * id : uuid <<PK>>
+  --
+  * convocatoriaId : uuid <<FK>>
+  * codigo : varchar(30)
+  fecha : date
+  hora : varchar(5)
+  * horaEspecial : boolean
+  * numAlumnos : int
+  fechaPublicacion : date
+  fechaRevision : date
+  * estado : EstadoExamen
+  motivoSinAsignar : text
+}
+
+entity ExamenAsignatura <<nueva>> #CDEBA5 {
+  * examenId : uuid <<PK, FK>>
+  * asignaturaId : uuid <<PK, FK>>
+}
+
+entity AsignacionAula <<nueva>> #CDEBA5 {
+  * id : uuid <<PK>>
+  --
+  * examenId : uuid <<FK>>
+  * aulaId : uuid <<FK>>
+  * numAlumnos : int
+  profesorId : uuid <<FK>>
+}
+
+entity Aula {
+  * id : uuid <<PK>>
+  --
+  * codigo : varchar(20) <<UK>>
+  * nombre : varchar(100)
+  * capacidad : int
+  * ubicacion : varchar(100)
+}
+
+entity Profesor {
+  * id : uuid <<PK>>
+  --
+  * usuarioId : uuid <<FK, UK>>
+  * codigo : varchar(20) <<UK>>
+}
+
+entity ProfesorAsignatura {
+  * profesorId : uuid <<PK, FK>>
+  * asignaturaId : uuid <<PK, FK>>
+}
+
+entity Alumno {
+  * id : uuid <<PK>>
+  --
+  * usuarioId : uuid <<FK, UK>>
+  * gradoId : uuid <<FK>>
+  * curso : varchar(10)
+}
+
+entity Matricula {
+  * id : uuid <<PK>>
+  --
+  * alumnoId : uuid <<FK>>
+  * asignaturaId : uuid <<FK>>
+}
+
+entity IncidenciaHorario {
+  * id : uuid <<PK>>
+  --
+  * profesorId : uuid <<FK>>
+  * examenId : uuid <<FK>>
+  * estado : EstadoIncidencia
+}
+
+Grado ||--o{ PlanDeEstudios
+Asignatura ||--o{ PlanDeEstudios
+GrupoEquivalencia |o--o{ Asignatura
+
+CursoAcademico ||--o{ Convocatoria
+Convocatoria ||--|{ FranjaHoraria
+Convocatoria ||--o{ VentanaCurso
+Convocatoria ||--o{ Examen
+
+Examen ||--|{ ExamenAsignatura
+Asignatura ||--o{ ExamenAsignatura
+Examen ||--o{ AsignacionAula
+Aula ||--o{ AsignacionAula
+Profesor |o--o{ AsignacionAula
+
+Profesor ||--o{ ProfesorAsignatura
+Asignatura ||--o{ ProfesorAsignatura
+Grado ||--o{ Alumno
+Alumno ||--o{ Matricula
+Asignatura ||--o{ Matricula
+Profesor ||--o{ IncidenciaHorario
+Examen ||--o{ IncidenciaHorario
+@enduml
