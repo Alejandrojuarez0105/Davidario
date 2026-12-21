@@ -39,6 +39,7 @@ import ProfesoresListView from './features/admin/profesores/ProfesoresListView';
 import AlumnoCalendarioView from './features/alumno/AlumnoCalendarioView';
 import AlumnoDashboard from './features/alumno/AlumnoDashboard';
 import LoginView from './features/auth/login/LoginView';
+import NotFoundView from './features/common/NotFoundView';
 import LogoutView from './features/auth/logout/LogoutView';
 import ComunicarIncidenciaHorarioView from './features/profesor/ComunicarIncidenciaHorarioView';
 import ProfesorCalendarioView from './features/profesor/ProfesorCalendarioView';
@@ -115,7 +116,7 @@ const App: React.FC = () => {
         </Route>
 
         <Route path="/" element={<Navigate to="/login" replace />} />
-        <Route path="/*" element={<Navigate to="/login" replace />} />
+        <Route path="*" element={<NotFoundView />} />
       </Routes>
       </div>
       <button
