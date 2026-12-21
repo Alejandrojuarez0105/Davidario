@@ -114,6 +114,49 @@ Análisis de colaboración del caso de uso `listarConflictosExamenes()` mediante
 
 **Código fuente:** [colaboracion.puml](../../../../../modelosUML/01-analisis/casos-uso/0-Administrador/listarConflictosExamenes/colaboracion.puml)
 
+## adaptación a los datos reales (v2.0)
+
+> Ampliación de la Entrega 2 (22/12/2026). El análisis anterior se conserva arriba como referencia; esta versión incorpora el [modelo del dominio adaptado](/RUP/00-requisitos/00-modelo-del-dominio/README.md) y las [reglas de planificación](/RUP/00-requisitos/05-reglas-de-planificacion/README.md).
+
+La detección de conflictos pasa a ser **del calendario de una convocatoria**, no solo de un profesor. Reutiliza el mismo `ValidadorDeReglas` que la generación, de modo que un conflicto significa exactamente lo mismo al generar, al editar un examen y al revisarlo. Distingue **conflictos** (reglas duras) de **avisos** (reglas blandas).
+
+### cambios respecto al análisis anterior
+
+|Aspecto|Antes|Ahora|Reglas|
+|-|-|-|-|
+|Ámbito|Exámenes de un profesor|Todos los exámenes de una convocatoria, con filtros por tipo, titulación y curso|—|
+|Tipos|Solapamiento de profesor y de aula|Alumnos (grado y curso), aula (aforo y más de dos exámenes), profesor y día libre|RP-05, RP-06, RP-09 a RP-14|
+|Exámenes en varias aulas|No contemplados|Cada asignación de aula se comprueba por separado|RP-07|
+|Gravedad|Única|Conflicto (regla dura) o aviso (regla blanda)|RP-12|
+|Exámenes sin asignar|No aparecen|Se listan con el motivo que dio el generador|—|
+
+### diagrama de colaboración adaptado
+
+<div align=center>
+
+|![Análisis adaptado: listarConflictosExamenes()](/images/01-analisis/casos-uso/0-Administrador/listarConflictosExamenes/listarConflictosExamenes-analisis-datos-reales.svg)|
+|-|
+|**Disciplina**: Análisis RUP<br>**Enfoque**: Diagrama de colaboración MVC adaptado a los datos reales|
+
+</div>
+
+### clases nuevas o modificadas
+
+- **ListarConflictosView** (Vista, modificada): lista conflictos y avisos de la convocatoria, con filtros y acceso a editar el examen afectado.
+- **ConflictosController** (Control, modificada): obtiene los exámenes de la convocatoria y los evalúa con el validador.
+- **ValidadorDeReglas** (Control, nueva): evalúa las reglas duras y blandas (compartido con la generación y la edición).
+- **ExamenRepository** (Entidad, modificada): proporciona los exámenes de la convocatoria con sus asignaciones de aula y vigilantes.
+- **Conflicto** (Entidad, nueva): regla incumplida, gravedad (conflicto o aviso), exámenes implicados y detalle.
+
+### secuencia de operaciones adaptada
+
+1. `ListarConflictosView` → `ConflictosController.obtenerConflictos(convocatoriaId, filtros)`.
+2. `ExamenRepository.obtenerPorConvocatoria()` y `ValidadorDeReglas.evaluarCalendario(examenes)`.
+3. El validador crea un `Conflicto` por cada regla incumplida, con su gravedad y los exámenes implicados.
+4. Desde un conflicto, el administrador puede abrir `editarExamen()` para resolverlo; la edición revalida con el mismo validador.
+
+**Código fuente:** [colaboracion-datos-reales.puml](/modelosUML/01-analisis/casos-uso/0-Administrador/listarConflictosExamenes/colaboracion-datos-reales.puml)
+
 ## referencias
 
 - [Especificación detallada: listarConflictosExamenes()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/listarConflictosExamenes/listarConflictosExamenes.md)

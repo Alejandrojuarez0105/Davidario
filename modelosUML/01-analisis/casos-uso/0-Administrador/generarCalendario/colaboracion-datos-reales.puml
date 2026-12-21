@@ -1,0 +1,41 @@
+@startuml generarCalendario-analisis-datos-reales
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Sistema Disponible" as SistemaDisponible
+
+package generarCalendario as "generarCalendario() — datos reales" {
+
+    rectangle #629EF9 GenerarCalendarioView
+    rectangle #b5bd68 CalendarioController
+    rectangle #b5bd68 MotorDeGeneracion
+    rectangle #b5bd68 ValidadorDeReglas
+    rectangle #F2AC4E ConvocatoriaRepository
+    rectangle #F2AC4E PlanDeEstudiosRepository
+    rectangle #F2AC4E GrupoEquivalenciaRepository
+    rectangle #F2AC4E MatriculaRepository
+    rectangle #F2AC4E AulaRepository
+    rectangle #F2AC4E ProfesorRepository
+    rectangle #F2AC4E Examen
+    rectangle #F2AC4E GeneracionResult
+}
+
+rectangle #CDEBA5 ":Collaboration ListarConflictosExamenes" as ListarConflictosExamenes
+rectangle #CDEBA5 ":Calendario Generado" as CalendarioGenerado
+
+SistemaDisponible --> GenerarCalendarioView : generarCalendario()
+GenerarCalendarioView --> CalendarioController : generar(convocatoriaId) : GeneracionResult
+CalendarioController --> ConvocatoriaRepository : buscarPorId(convocatoriaId)
+CalendarioController --> MotorDeGeneracion : ejecutar(convocatoria) : GeneracionResult
+MotorDeGeneracion --> PlanDeEstudiosRepository : obtenerPorSemestre(semestre)
+MotorDeGeneracion --> GrupoEquivalenciaRepository : obtenerTodos()
+MotorDeGeneracion --> MatriculaRepository : contarPorAsignatura()
+MotorDeGeneracion --> AulaRepository : obtenerTodas()
+MotorDeGeneracion --> ProfesorRepository : obtenerConAsignaturas()
+MotorDeGeneracion --> ValidadorDeReglas : evaluar(examen, fecha, franja, aulas) : Evaluacion
+MotorDeGeneracion --> Examen : <<create>> / <<update>>
+MotorDeGeneracion --> GeneracionResult : <<create>>
+GenerarCalendarioView ..> ListarConflictosExamenes : revisarConflictos()
+GenerarCalendarioView ..> CalendarioGenerado : <<finalizar>> confirmarCalendario()
+GenerarCalendarioView ..> SistemaDisponible : <<cancelar>>
+
+@enduml
