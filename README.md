@@ -119,7 +119,7 @@ El backend queda en `http://localhost:3000` y el frontend en `http://localhost:5
 ## Estructura del repositorio
 
 ```
-25-26-idsw2-sdVC/
+Davidario/
 ├── README.md               ← este archivo
 ├── QUE_HACE.md             ← descripción funcional (primer commit)
 ├── conversation-log.md     ← registro cronológico de las sesiones de construcción
@@ -136,6 +136,16 @@ El backend queda en `http://localhost:3000` y el frontend en `http://localhost:5
     ├── frontend/           ← React + TypeScript + Vite
     └── database-setup.sql  ← inicialización de PostgreSQL
 ```
+
+---
+
+## Ramas del repositorio
+
+| Rama | Contenido |
+|------|-----------|
+| [`main`](https://github.com/Alejandrojuarez0105/Davidario/tree/main) | Versión actual del proyecto, con el historial completo de ambas fases. |
+| [`documentacion`](https://github.com/Alejandrojuarez0105/Davidario/tree/documentacion) | Fase de requisitos (Ingeniería del Software I): modelo del dominio, casos de uso, prototipos y sesiones con el cliente. |
+| [`implementacion`](https://github.com/Alejandrojuarez0105/Davidario/tree/implementacion) | Fase de análisis, diseño y desarrollo (Ingeniería del Software II): RUP completo y código fuente. |
 
 ---
 

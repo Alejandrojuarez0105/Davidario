@@ -18,4 +18,4 @@ Este directorio contiene las copias de los artefactos de requisitos del proyecto
 
 ## Origen de los Datos
 
-Toda la información detallada sobre los requisitos RUP está disponible en el siguiente repositorio: [Davidario](https://github.com/Alejandrojuarez0105/Davidario.git)
+El historial completo de la fase de requisitos (Ingeniería del Software I) está disponible en la rama [`documentacion`](https://github.com/Alejandrojuarez0105/Davidario/tree/documentacion) de este mismo repositorio.
