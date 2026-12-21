@@ -1,0 +1,35 @@
+@startuml flujoPublicacion
+title Flujo de datos: consulta y publicación del calendario
+
+start
+:Calendario confirmado de la convocatoria;
+split
+  -[#2d89ef]-> Administrador;
+  :Consultar el calendario completo
+  (filtros por titulación, curso, fecha);
+  split
+    :Descargar la **versión interna**
+    (CSV o PDF) (RP-21);
+  split again
+    :Descargar la **versión para alumnos**
+    (PDF) (RP-22);
+    :Publicar en el campus virtual
+    (fuera de Davidario);
+  end split
+split again
+  -[#b5bd68]-> Profesor;
+  :Consultar sus exámenes
+  (aulas, vigilancias, alumnos);
+  :Descargar su calendario
+  (versión interna filtrada);
+end split
+stop
+
+note right
+  Ambas versiones se generan
+  a partir de los mismos datos (RP-20).
+  El rol de alumno no se despliega:
+  el alumnado consulta el PDF
+  en el campus virtual.
+end note
+@enduml

@@ -18,6 +18,9 @@ Esta sección contiene el análisis arquitectónico de los casos de uso especifi
 
 ## Contenido de la disciplina
 
+### [Flujos de datos](flujos-de-datos/README.md)
+Recorrido de los datos reales por los cuatro procesos principales (importación, generación, consulta y publicación, e incidencias), previo al análisis MVC de los casos de uso afectados.
+
 ### [Casos de uso - Análisis MVC](casos-uso/README.md)
 Análisis completo de cada caso de uso especificado mediante:
 - **Clases de análisis**: Boundary, Control, Entity según patrón MVC.

@@ -1,0 +1,47 @@
+@startuml flujoGeneracion
+title Flujo de datos: generación del calendario de una convocatoria
+
+|Administrador|
+start
+:Seleccionar la convocatoria
+(fechas, semestre, franjas,
+ventanas por curso);
+|Sistema|
+:Seleccionar las asignaturas del semestre
+con alumnos matriculados (RP-01);
+:Construir los exámenes: un único examen
+por asignatura compartida o grupo
+de equivalencia (RP-16, RP-17);
+:Calcular alumnos por examen y
+grupos de grado y curso afectados;
+:Ordenar de más difícil a más fácil
+(más grados, más alumnos);
+while (¿Quedan exámenes?) is (sí)
+  :Recorrer días hábiles y franjas
+  dentro de la ventana del curso (RP-02 a RP-04);
+  if (¿Hay hueco que cumpla las reglas duras?\nalumnos, aulas, profesores) then (sí)
+    :Asignar fecha y franja;
+    :Repartir en aulas, aprovechando
+    las compartidas (RP-05 a RP-08);
+    :Asignar profesor y vigilantes (RP-15);
+    if (¿Incumple una regla blanda?\n(día libre, RP-12)) then (sí)
+      :Registrar aviso;
+    endif
+  else (no)
+    :Marcar el examen como
+    sin asignar, con su motivo;
+  endif
+endwhile (no)
+:Presentar el resultado:
+asignados, avisos y sin asignar;
+|Administrador|
+:Revisar conflictos y avisos;
+if (¿Ajustes manuales?) then (sí)
+  :Editar exámenes concretos;
+  |Sistema|
+  :Revalidar las reglas;
+endif
+|Administrador|
+:Confirmar el calendario;
+stop
+@enduml

@@ -1,0 +1,47 @@
+@startuml flujoImportacion
+title Flujo de datos: importación de los datos reales
+
+|Administrador|
+start
+:Seleccionar el tipo de datos
+y el fichero (Excel o texto);
+|Sistema|
+:Leer y validar el formato
+(columnas obligatorias, tipos);
+if (¿Formato válido?) then (no)
+  :Informar de las filas
+  y columnas erróneas;
+  stop
+endif
+:Normalizar nombres
+(sin acentos, mayúsculas
+ni espacios sobrantes) (RP-19);
+:Resolver el identificador
+(código o nombre normalizado);
+:Detectar duplicados y
+referencias inexistentes;
+:Preparar vista previa:
+altas, actualizaciones,
+duplicados y errores;
+|Administrador|
+:Revisar la vista previa;
+if (¿Confirma?) then (no)
+  stop
+endif
+|Sistema|
+:Guardar en una única
+transacción;
+:Mostrar el informe
+de la importación;
+stop
+
+legend right
+  **Orden de importación** (cada paso depende del anterior)
+  1. Titulaciones
+  2. Asignaturas y plan de estudios (titulación, curso, semestre, tipo)
+  3. Equivalencias entre asignaturas
+  4. Aulas (capacidad y aforo de examen)
+  5. Profesores y asignaturas que imparten
+  6. Alumnos y matrículas
+endlegend
+@enduml
