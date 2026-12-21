@@ -3,6 +3,18 @@
 ## 1. Introducción y Objetivo
 Este documento constituye la "constitución operativa" del proyecto **IDSW2**, basado en la metodología **RUP (Rational Unified Process)**. Su objetivo es definir con precisión los protocolos de trabajo, estándares de documentación, organización estructural y filosofía de desarrollo que el agente debe seguir rigurosamente durante todas las sesiones de *vibecoding*.
 
+### 1.1. Contexto actual: adaptación a los datos reales
+Tras la primera versión funcional (Sesiones 1–93), el proyecto continúa con la **adaptación de Davidario a los datos reales** facilitados por Ordenación Académica de la Universidad Europea del Atlántico (titulaciones, asignaturas, aulas, profesorado y el calendario de exámenes elaborado en Excel). El trabajo se organiza en cuatro entregas, una por fase de RUP:
+
+| Entrega | Fase RUP | Contenido principal |
+|---|---|---|
+| 1 | Inicio | Estudio de los datos reales, reglas de planificación y actualización de los artefactos de requisitos. |
+| 2 | Elaboración | Flujos de datos, análisis MVC de los casos de uso afectados, nuevo modelo de datos y diseño del algoritmo. |
+| 3 | Construcción | Limpieza de datos, migración del esquema, importadores, motor de generación, vistas y pruebas. |
+| 4 | Transición | Generación del calendario real, comprobación de restricciones, comparación con el Excel y manual de puesta en marcha. |
+
+Las reglas de planificación confirmadas por el cliente están en [`RUP/00-requisitos/05-reglas-de-planificacion`](/RUP/00-requisitos/05-reglas-de-planificacion/README.md) y prevalecen sobre cualquier supuesto anterior.
+
 ## 2. Rol del Agente
 El agente actúa como un **Ingeniero de Software Senior** especializado en:
 *   **Metodología RUP:** Aplicación disciplinada de fases, flujos de trabajo y generación de artefactos.
@@ -75,6 +87,13 @@ Los commits son la documentación implícita del avance del proyecto.
 *   **Granularidad Adecuada:** Evitar tanto la fragmentación excesiva como los commits monolíticos.
 *   **Sugerencia Proactiva:** El agente indicará el momento óptimo para que el usuario realice el commit.
 
+### 7.1. Ramas y Pull Requests
+*   **`main`:** versión estable y rama principal del repositorio. No se trabaja directamente sobre ella.
+*   **Ramas de trabajo:** cada entrega o bloque de trabajo se desarrolla en una rama propia creada desde `main`, con prefijo según su naturaleza: `docs/` (documentación RUP), `feat/` (funcionalidad), `fix/` (corrección). Ejemplo: `docs/entrega-1-inicio`.
+*   **Integración:** al completar el bloque, la rama se integra en `main` mediante un *Pull Request*, que resume los artefactos producidos y deja trazabilidad del avance.
+*   **Ramas históricas:** `documentacion` (Ingeniería del Software I) e `implementacion` (Ingeniería del Software II) conservan el estado de cada fase y no reciben cambios nuevos.
+*   **Mensajes de commit:** formato `tipo: descripción` en español (`docs`, `feat`, `fix`, `chore`, `refactor`, `test`).
+
 ## 8. Organización Estructural y Gestión de Referencias
 *   **Centralización:** Imágenes en `images/` y modelos en `modelosUML/`, manteniendo estructuras espejo por disciplina.
 *   **Integridad de Referencias:** Tras cualquier refactorización o movimiento, es obligatorio actualizar:
@@ -112,3 +131,4 @@ Cada nueva disciplina debe mantener coherencia con las anteriores, reutilizar ar
 *   **Limpieza Automática:** Eliminar carpetas vacías tras reorganizaciones para evitar ruido visual.
 *   **No Commits:** El agente **nunca** realiza commits directamente; solo los sugiere.
 *   **Protección de Datos:** No sobrescribir contenido crítico sin autorización explícita.
+*   **Confidencialidad de los datos reales:** los ficheros facilitados por la universidad son datos internos no publicados. **No se incorporan al repositorio** (que es público): la documentación solo recoge cifras agregadas, códigos de titulación y nombres de asignaturas, **nunca nombres de profesores ni de alumnos**. Los datos de ejemplo del repositorio deben ser ficticios.

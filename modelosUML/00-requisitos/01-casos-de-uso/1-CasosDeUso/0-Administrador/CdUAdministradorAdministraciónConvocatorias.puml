@@ -1,0 +1,29 @@
+@startuml diagrama-casos-uso-administrador-administracion-convocatorias
+
+left to right direction
+
+package "Administración de Convocatorias" {
+
+    actor "Administrador" as admin
+
+    usecase abrirConvocatorias as "abrirConvocatorias()"
+    usecase crearConvocatoria as "crearConvocatoria()"
+    usecase editarConvocatoria as "editarConvocatoria()"
+    usecase eliminarConvocatoria as "eliminarConvocatoria()"
+}
+
+admin --> crearConvocatoria
+admin --> editarConvocatoria
+
+abrirConvocatorias <-- admin
+eliminarConvocatoria <-- admin
+
+eliminarConvocatoria .> abrirConvocatorias : <<include>>
+
+note bottom of crearConvocatoria
+  Fechas de inicio y fin, semestre,
+  franjas, festivos y ventanas por curso
+  (RP-01 a RP-04, RP-13)
+end note
+
+@enduml

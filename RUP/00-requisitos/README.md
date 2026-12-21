@@ -19,3 +19,9 @@ Este directorio contiene las copias de los artefactos de requisitos del proyecto
 ## Origen de los Datos
 
 El historial completo de la fase de requisitos (Ingeniería del Software I) está disponible en la rama [`documentacion`](https://github.com/Alejandrojuarez0105/Davidario/tree/documentacion) de este mismo repositorio.
+## Adaptación a los datos reales
+
+A partir de los ficheros facilitados por Ordenación Académica, los requisitos se amplían con dos artefactos nuevos:
+
+- [Estudio de los datos reales](/RUP/00-requisitos/04-datos-reales/README.md): análisis de la convocatoria de enero de 2027 y cambios que implica para Davidario.
+- [Reglas de planificación](/RUP/00-requisitos/05-reglas-de-planificacion/README.md): restricciones duras, blandas y configurables que debe respetar el calendario.

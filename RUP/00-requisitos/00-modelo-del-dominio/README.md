@@ -24,6 +24,29 @@
 
 </div>
 
+### Diagrama de clases adaptado a los datos reales
+
+El [estudio de los datos reales](/RUP/00-requisitos/04-datos-reales/README.md) mostró conceptos que el modelo original no contempla. Este diagrama lo amplía sin sustituirlo; el modelo original se conserva arriba como referencia de la fase anterior.
+
+<div align=center>
+
+|![](/images/00-requisitos/00-modelo-del-dominio/DiagramaDeClases/DiagramaDeClasesDatosReales.svg)
+|:-:
+|[Código fuente](/modelosUML/00-requisitos/00-modelo-del-dominio/DiagramaDeClases/DiagramaDeClasesDatosReales.puml)
+
+</div>
+
+| Cambio respecto al modelo original | Motivo | Reglas |
+|---|---|---|
+| `Grado` pasa a ser `Titulacion`, con tipo grado, máster o movilidad. | Los datos incluyen un máster (MASTERPSI) y un programa de movilidad (GERA). | — |
+| La relación entre titulación y asignatura pasa a ser de **muchos a muchos**, mediante `PlanDeEstudios`, que guarda el **curso**, el **semestre** y el **tipo** (obligatoria u optativa). | El 49 % de los exámenes se comparten entre grados, y las optativas tienen reglas propias. | RP-09 a RP-12, RP-16 |
+| Nuevo `GrupoDeEquivalencia`. | Asignaturas con distinto nombre o código se examinan juntas. | RP-17, RP-18 |
+| Nueva `Convocatoria`, con sus franjas y sus `VentanaDeCurso`. | Cada convocatoria tiene fechas, semestre y excepciones por curso (por ejemplo, 4.º en la primera semana). | RP-01 a RP-04, RP-13 |
+| Un examen puede evaluar **varias asignaturas** (las equivalentes o compartidas). | Un único examen para todos los grados que la comparten. | RP-16, RP-17 |
+| Un examen se reparte en **varias aulas** mediante `AsignacionDeAula`, que indica cuántos alumnos van a cada una. | El 41 % de los exámenes ocupa más de un aula. | RP-05 a RP-08 |
+| Un examen tiene **uno o varios profesores** (vigilantes). | El 41 % de los exámenes tiene entre 2 y 6 profesores. | RP-14, RP-15 |
+| El examen guarda la **fecha de publicación** y la **fecha de revisión** de notas. | Figuran en la versión interna del calendario. | RP-21, RP-23 |
+
 ### Diagrama de objetos
 
 <div align=center>
