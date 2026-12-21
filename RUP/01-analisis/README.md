@@ -135,6 +135,17 @@ Análisis completo de cada caso de uso especificado mediante:
 - **Publicación del calendario**:
   - [descargarCalendarioAlumnos](casos-uso/0-Administrador/descargarCalendarioAlumnos/README.md) - Versión para alumnos en PDF, desde los mismos datos que la versión interna.
 
+- **Casos existentes adaptados** (sección *adaptación a los datos reales (v2.0)* de cada análisis; el diagrama original se conserva):
+  - [importarAsignaturas](casos-uso/0-Administrador/importarAsignaturas/README.md#adaptación-a-los-datos-reales-v20) - importación del plan de estudios (asignatura en varias titulaciones).
+  - [crearAsignatura](casos-uso/0-Administrador/crearAsignatura/README.md#adaptación-a-los-datos-reales-v20) - vínculo con una o varias titulaciones.
+  - [generarCalendario](casos-uso/0-Administrador/generarCalendario/README.md#adaptación-a-los-datos-reales-v20) - generación por convocatoria con reglas duras y blandas, varias aulas y vigilantes.
+  - [listarConflictosExamenes](casos-uso/0-Administrador/listarConflictosExamenes/README.md#adaptación-a-los-datos-reales-v20) - conflictos y avisos de toda la convocatoria.
+  - [crearExamen](casos-uso/0-Administrador/crearExamen/README.md#adaptación-a-los-datos-reales-v20) - examen de una o varias asignaturas, validado con las reglas.
+  - [editarExamen](casos-uso/0-Administrador/editarExamen/README.md#adaptación-a-los-datos-reales-v20) - ajuste manual y resolución de conflictos.
+  - [asignarProfesorAExamen](casos-uso/0-Administrador/asignarProfesorAExamen/README.md#adaptación-a-los-datos-reales-v20) - profesor y vigilantes por aula.
+  - [descargarCalendarioExamenes](casos-uso/0-Administrador/descargarCalendarioExamenes/README.md#adaptación-a-los-datos-reales-v20) - versión interna del calendario.
+- **Clase de control compartida**: `ValidadorDeReglas` evalúa las reglas duras y blandas y lo usan la generación, la creación y edición de exámenes, la asignación de profesores y la detección de conflictos, de modo que un conflicto significa lo mismo en todos ellos.
+
 ### De requisitos a análisis
 - **Casos de uso detallados**: Los estados y transiciones guí­an la identificación de responsabilidades.
 - **Modelo del dominio**: Provee las entidades base para las clases Entity.
