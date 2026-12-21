@@ -1,0 +1,29 @@
+@startuml diagrama-casos-uso-administrador-publicacion-calendario
+
+left to right direction
+
+package "Publicación del Calendario" {
+
+    actor "Administrador" as admin
+
+    usecase consultarCalendario as "consultarCalendario()"
+    usecase descargarCalendarioExamenes as "descargarCalendarioExamenes()"
+    usecase descargarCalendarioAlumnos as "descargarCalendarioAlumnos()"
+}
+
+admin --> consultarCalendario
+
+consultarCalendario -[hidden]--> descargarCalendarioExamenes
+descargarCalendarioExamenes ..> consultarCalendario : <<extend>>
+descargarCalendarioAlumnos ..> consultarCalendario : <<extend>>
+
+note bottom of descargarCalendarioExamenes
+  Versión interna (RP-21)
+end note
+
+note bottom of descargarCalendarioAlumnos
+  Versión para alumnos en PDF,
+  para el campus virtual (RP-22)
+end note
+
+@enduml

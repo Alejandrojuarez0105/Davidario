@@ -1,0 +1,31 @@
+@startuml diagrama-casos-uso-administrador-administracion-equivalencias
+
+left to right direction
+
+package "Administración de Equivalencias" {
+
+    actor "Administrador" as admin
+
+    usecase abrirEquivalencias as "abrirEquivalencias()"
+    usecase importarEquivalencias as "importarEquivalencias()"
+    usecase crearEquivalencia as "crearEquivalencia()"
+    usecase editarEquivalencia as "editarEquivalencia()"
+    usecase eliminarEquivalencia as "eliminarEquivalencia()"
+}
+
+admin --> importarEquivalencias
+admin --> crearEquivalencia
+admin --> editarEquivalencia
+
+abrirEquivalencias <-- admin
+eliminarEquivalencia <-- admin
+
+eliminarEquivalencia .> abrirEquivalencias : <<include>>
+
+note bottom of importarEquivalencias
+  Desde un fichero Excel o de texto;
+  editables a mano porque cambian
+  entre cursos (RP-17, RP-18)
+end note
+
+@enduml

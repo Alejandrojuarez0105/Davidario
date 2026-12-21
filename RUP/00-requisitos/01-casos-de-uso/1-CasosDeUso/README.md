@@ -63,6 +63,43 @@
 
 ---
 
+### Casos de uso incorporados con los datos reales
+
+El [estudio de los datos reales](/RUP/00-requisitos/04-datos-reales/README.md) y las [reglas de planificación](/RUP/00-requisitos/05-reglas-de-planificacion/README.md) añaden al **Administrador** tres grupos de casos de uso. Los diagramas anteriores se conservan sin cambios.
+
+<div align=center>
+
+#### Administración de Convocatorias
+
+|       ![](/images/00-requisitos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónConvocatorias.svg)        |
+| :--------------------------------------------------------------------------------------------------------------------: |
+| [Código fuente](/modelosUML/00-requisitos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónConvocatorias.puml) |
+
+#### Administración de Equivalencias
+
+|       ![](/images/00-requisitos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónEquivalencias.svg)        |
+| :--------------------------------------------------------------------------------------------------------------------: |
+| [Código fuente](/modelosUML/00-requisitos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorAdministraciónEquivalencias.puml) |
+
+#### Publicación del Calendario
+
+|       ![](/images/00-requisitos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorPublicaciónCalendario.svg)        |
+| :--------------------------------------------------------------------------------------------------------------------: |
+| [Código fuente](/modelosUML/00-requisitos/01-casos-de-uso/1-CasosDeUso/0-Administrador/CdUAdministradorPublicaciónCalendario.puml) |
+
+</div>
+
+| Caso de uso | Descripción |
+|---|---|
+| `abrirConvocatorias()`, `crearConvocatoria()`, `editarConvocatoria()`, `eliminarConvocatoria()` | Gestión de las convocatorias: fechas de inicio y fin, semestre, franjas, festivos y ventanas de fechas por curso. |
+| `abrirEquivalencias()`, `crearEquivalencia()`, `editarEquivalencia()`, `eliminarEquivalencia()` | Gestión manual de los grupos de asignaturas equivalentes. |
+| `importarEquivalencias()` | Carga de los grupos de equivalencia desde un fichero Excel o de texto facilitado por Ordenación Académica. |
+| `descargarCalendarioAlumnos()` | Descarga de la versión para alumnos del calendario en PDF, para publicarla en el campus virtual. |
+
+> **Casos de uso existentes que cambian su comportamiento** (sin cambiar su nombre ni su actor): `importarAsignaturas()` y `crearAsignatura()` registran el plan de estudios (titulaciones, curso, semestre y tipo); `crearExamen()` y `editarExamen()` admiten varias asignaturas, aulas y profesores; `asignarProfesorAExamen()` asigna los vigilantes; `generarCalendario()` trabaja por convocatoria; `listarConflictosExamenes()` contempla los exámenes en varias aulas; y `descargarCalendarioExamenes()` corresponde a la versión interna.
+
+---
+
 <div align=center>
 
 > A partir de acá se pueden observar a los otros 2 actores y sus casos de uso (Profesor y Alumno)
