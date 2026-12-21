@@ -118,6 +118,13 @@ Análisis completo de cada caso de uso especificado mediante:
 
 ## Trazabilidad
 
+### Casos incorporados con los datos reales (Entrega 2)
+- **Administración de convocatorias**:
+  - [abrirConvocatorias](casos-uso/0-Administrador/abrirConvocatorias/README.md) - Listado y filtrado de convocatorias.
+  - [crearConvocatoria](casos-uso/0-Administrador/crearConvocatoria/README.md) - Alta con fechas, franjas, festivos y ventanas por curso.
+  - [editarConvocatoria](casos-uso/0-Administrador/editarConvocatoria/README.md) - Modificación de una convocatoria.
+  - [eliminarConvocatoria](casos-uso/0-Administrador/eliminarConvocatoria/README.md) - Eliminación de una convocatoria y sus exámenes.
+
 ### De requisitos a análisis
 - **Casos de uso detallados**: Los estados y transiciones guí­an la identificación de responsabilidades.
 - **Modelo del dominio**: Provee las entidades base para las clases Entity.

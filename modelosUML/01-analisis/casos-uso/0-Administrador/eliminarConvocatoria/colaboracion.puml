@@ -1,0 +1,23 @@
+@startuml eliminarConvocatoria-analisis
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Convocatorias Abierto" as ConvocatoriasAbierto
+
+package eliminarConvocatoria as "eliminarConvocatoria()" {
+
+    rectangle #629EF9 EliminarConvocatoriaView
+    rectangle #b5bd68 ConvocatoriaController
+    rectangle #F2AC4E ConvocatoriaRepository
+    rectangle #F2AC4E Convocatoria
+}
+
+rectangle #CDEBA5 ":Collaboration AbrirConvocatorias" as AbrirConvocatorias
+
+ConvocatoriasAbierto --> EliminarConvocatoriaView : eliminarConvocatoria(Convocatoria)
+EliminarConvocatoriaView --> ConvocatoriaController : eliminar(id)
+ConvocatoriaController --> ConvocatoriaRepository : buscarPorId(id)
+ConvocatoriaController --> ConvocatoriaRepository : eliminar(convocatoria)
+ConvocatoriaRepository --> Convocatoria : <<delete>>
+EliminarConvocatoriaView ..> AbrirConvocatorias : <<include>> abrirConvocatorias()
+
+@enduml

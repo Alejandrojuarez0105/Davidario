@@ -1,0 +1,29 @@
+@startuml abrirConvocatorias-analisis
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Sistema Disponible" as SistemaDisponible
+
+package abrirConvocatorias as "abrirConvocatorias()" {
+
+    rectangle #629EF9 AbrirConvocatoriasView
+    rectangle #b5bd68 ConvocatoriasController
+    rectangle #F2AC4E ConvocatoriaRepository
+    rectangle #F2AC4E Convocatoria
+}
+
+rectangle #CDEBA5 ":Collaboration CrearConvocatoria" as CrearConvocatoria
+rectangle #CDEBA5 ":Collaboration EditarConvocatoria" as EditarConvocatoria
+rectangle #CDEBA5 ":Collaboration EliminarConvocatoria" as EliminarConvocatoria
+
+SistemaDisponible -r-> AbrirConvocatoriasView : abrirConvocatorias()
+AbrirConvocatoriasView -d-> ConvocatoriasController : listarConvocatorias()
+AbrirConvocatoriasView -d-> ConvocatoriasController : filtrarConvocatorias(cursoAcademico, semestre)
+ConvocatoriasController -r-> ConvocatoriaRepository : obtenerTodas()
+ConvocatoriasController -r-> ConvocatoriaRepository : buscarPorCriterio(cursoAcademico, semestre)
+ConvocatoriaRepository -d-> Convocatoria : <<accede>>
+AbrirConvocatoriasView -r-> SistemaDisponible : completarGestion()
+AbrirConvocatoriasView ..> CrearConvocatoria : crearConvocatoria()
+AbrirConvocatoriasView ..> EditarConvocatoria : editarConvocatoria(Convocatoria)
+AbrirConvocatoriasView ..> EliminarConvocatoria : eliminarConvocatoria(Convocatoria)
+
+@enduml

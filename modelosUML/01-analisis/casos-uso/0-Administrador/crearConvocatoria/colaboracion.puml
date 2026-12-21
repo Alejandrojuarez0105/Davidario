@@ -1,0 +1,28 @@
+@startuml crearConvocatoria-analisis
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Convocatorias Abierto" as ConvocatoriasAbierto
+
+package crearConvocatoria as "crearConvocatoria()" {
+
+    rectangle #629EF9 CrearConvocatoriaView
+    rectangle #b5bd68 ConvocatoriaController
+    rectangle #F2AC4E ConvocatoriaRepository
+    rectangle #F2AC4E Convocatoria
+    rectangle #F2AC4E FranjaHoraria
+    rectangle #F2AC4E VentanaDeCurso
+}
+
+rectangle #CDEBA5 ":Convocatoria Abierta" as ConvocatoriaAbierta
+
+ConvocatoriasAbierto --> CrearConvocatoriaView : crearConvocatoria()
+CrearConvocatoriaView --> ConvocatoriaController : crear(cursoAcademico, semestre, inicio, fin, franjas, festivos, ventanas) : Convocatoria
+ConvocatoriaController --> ConvocatoriaRepository : existe(cursoAcademico, semestre) : Boolean
+ConvocatoriaController --> Convocatoria : <<create>>
+ConvocatoriaController --> FranjaHoraria : <<create>>
+ConvocatoriaController --> VentanaDeCurso : <<create>>
+ConvocatoriaController --> ConvocatoriaRepository : guardar(convocatoria)
+CrearConvocatoriaView ..> ConvocatoriaAbierta : <<finalizar>> editarConvocatoria(convocatoriaNueva)
+CrearConvocatoriaView ..> ConvocatoriasAbierto : <<cancelar>>
+
+@enduml

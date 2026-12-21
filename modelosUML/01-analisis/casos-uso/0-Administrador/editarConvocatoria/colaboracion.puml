@@ -1,0 +1,25 @@
+@startuml editarConvocatoria-analisis
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Convocatorias Abierto" as ConvocatoriasAbierto
+
+package editarConvocatoria as "editarConvocatoria()" {
+
+    rectangle #629EF9 EditarConvocatoriaView
+    rectangle #b5bd68 ConvocatoriaController
+    rectangle #F2AC4E ConvocatoriaRepository
+    rectangle #F2AC4E Convocatoria
+}
+
+rectangle #CDEBA5 ":Convocatoria Abierta" as ConvocatoriaAbierta
+
+ConvocatoriasAbierto --> EditarConvocatoriaView : editarConvocatoria(Convocatoria)
+EditarConvocatoriaView --> ConvocatoriaController : obtener(id) : Convocatoria
+EditarConvocatoriaView --> ConvocatoriaController : actualizar(id, datos) : Convocatoria
+ConvocatoriaController --> ConvocatoriaRepository : buscarPorId(id)
+ConvocatoriaController --> Convocatoria : <<update>>
+ConvocatoriaController --> ConvocatoriaRepository : guardar(convocatoria)
+EditarConvocatoriaView ..> ConvocatoriaAbierta : <<finalizar>>
+EditarConvocatoriaView ..> ConvocatoriasAbierto : <<cancelar>>
+
+@enduml
