@@ -42,7 +42,7 @@ Términos añadidos a partir del [estudio de los datos reales](/RUP/00-requisito
 | Término | Definición | Ejemplos / Características |
 | --- | --- | --- |
 | Titulación | Programa de estudios de la universidad, del que forman parte las asignaturas. | Grado (GII, GADE), máster (MASTERPSI) o programa de movilidad (GERA). |
-| Plan de estudios | Relación entre una titulación y una asignatura, con el curso, el semestre y el tipo de la asignatura en esa titulación. | Inglés III: 2.º curso, 1.er semestre, obligatoria, en 7 grados. |
+| Plan de estudios | Relación entre una titulación y una asignatura, con el curso, el semestre y el tipo de la asignatura en esa titulación. | Inglés III se imparte en 10 grados: en unos es de 2.º, en otros de 3.º o 4.º, y en unos es obligatoria y en otros optativa. |
 | Curso | Año académico de la titulación al que pertenece una asignatura. | 1.º a 4.º. |
 | Semestre | Mitad del curso académico en la que se imparte una asignatura y se examina en su convocatoria. | 1.er semestre (convocatoria de enero), 2.º semestre (convocatoria de junio). |
 | Asignatura obligatoria | Asignatura que cursan todos los alumnos de un grado y curso. | No puede coincidir el mismo día con otro examen de su grado y curso (RP-10). |
