@@ -1,0 +1,47 @@
+@startuml
+title Modelo del dominio adaptado a los datos reales
+
+class Universidad
+class Facultad
+class Titulacion
+class PlanDeEstudios <<asociación>>
+class Asignatura
+class GrupoDeEquivalencia
+class Profesor
+class Alumno
+class Aula
+class Convocatoria
+class VentanaDeCurso
+class FranjaHoraria
+class Examen
+class AsignacionDeAula <<asociación>>
+
+note right of Titulacion : Tipo: grado, máster o movilidad
+note right of PlanDeEstudios : Curso, semestre y tipo\n(obligatoria u optativa)
+note bottom of Aula : Aforo de examen = capacidad / 2\nMáximo 2 exámenes intercalados
+note right of VentanaDeCurso : Fechas propias de un curso\ny si exige día libre
+note left of Examen : Fecha, franja, fecha de publicación\ny fecha de revisión de notas
+
+Universidad *-- Facultad
+Facultad *-- Titulacion
+Titulacion "1" -- "*" PlanDeEstudios
+PlanDeEstudios "*" -- "1" Asignatura : incluye
+
+Asignatura "*" --o "0..1" GrupoDeEquivalencia : equivale a
+Asignatura "*" -- "*" Profesor : impartida por
+Asignatura "*" -- "*" Alumno : matriculados en
+
+Universidad *-- Aula
+Universidad *-- Convocatoria
+Convocatoria *-- "1..*" FranjaHoraria
+Convocatoria *-- "*" VentanaDeCurso
+
+Convocatoria "1" *-- "*" Examen : planifica
+Examen "*" --> "1..*" Asignatura : evalúa
+Examen "*" --> "0..1" FranjaHoraria : programado en
+Examen "1" *-- "*" AsignacionDeAula
+AsignacionDeAula "*" --> "1" Aula : se realiza en
+Examen "*" --> "1..*" Profesor : vigilado por
+
+hide empty members
+@enduml
