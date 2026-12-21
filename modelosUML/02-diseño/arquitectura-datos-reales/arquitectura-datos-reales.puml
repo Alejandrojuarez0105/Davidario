@@ -1,0 +1,83 @@
+@startuml arquitectura-datos-reales
+title Arquitectura de módulos adaptada a los datos reales
+skinparam componentStyle rectangle
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+actor "Administrador" as Admin
+actor "Profesor / Alumno" as Usuario
+
+package "Frontend (React + Vite)" {
+  [features/admin\n(grados, asignaturas, exámenes,\naulas, profesores, alumnos)] as FAdmin
+  [features/admin/convocatorias] as FConv #CDEBA5
+  [features/admin/equivalencias] as FEq #CDEBA5
+  [features/admin/calendario\n(generar, conflictos, publicar)] as FCal #FFF2B3
+  [features/profesor · features/alumno] as FUsr
+}
+
+package "Backend (NestJS)" {
+  [auth\n(JWT + roles)] as Auth
+  [grados] as Grados #FFF2B3
+  [asignaturas\n(plan de estudios)] as Asig #FFF2B3
+  [convocatorias] as Conv #CDEBA5
+  [equivalencias] as Eq #CDEBA5
+  [examenes] as Exam #FFF2B3
+  [calendario\n(generación, conflictos,\nversiones interna y alumnos)] as Cal #CDEBA5
+  package "planificacion (dominio, sin acceso a BD)" #F7F7F7 {
+    [MotorDeGeneracion] as Motor #CDEBA5
+    [ValidadorDeReglas] as Valid #CDEBA5
+    [RepartidorDeAulas] as Rep #CDEBA5
+  }
+  [importacion\n(lectura y normalización)] as Imp #CDEBA5
+  [exportacion\n(CSV y PDF)] as Exp #FFF2B3
+  [incidencias] as Inc
+  [PrismaService] as Prisma
+}
+
+database "PostgreSQL" as DB
+
+Admin --> FAdmin
+Admin --> FConv
+Admin --> FEq
+Admin --> FCal
+Usuario --> FUsr
+
+FAdmin --> Grados : REST
+FAdmin --> Asig : REST
+FAdmin --> Exam : REST
+FConv --> Conv : REST
+FEq --> Eq : REST
+FCal --> Cal : REST
+FUsr --> Cal : REST (filtrado por rol)
+FUsr --> Inc : REST
+
+Asig --> Imp
+Eq --> Imp
+Cal --> Motor
+Cal --> Valid
+Exam --> Valid
+Motor --> Valid
+Motor --> Rep
+Cal --> Exp
+
+Grados --> Prisma
+Asig --> Prisma
+Conv --> Prisma
+Eq --> Prisma
+Exam --> Prisma
+Cal --> Prisma
+Inc --> Prisma
+Prisma --> DB
+
+note bottom of Valid
+  Las mismas reglas para generar,
+  editar exámenes y listar conflictos
+end note
+
+legend right
+  Verde: módulo nuevo
+  Amarillo: módulo modificado
+  Sin color: sin cambios
+  auth protege todas las rutas (@Roles + JwtRolesGuard)
+endlegend
+@enduml

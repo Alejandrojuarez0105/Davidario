@@ -74,6 +74,7 @@ Diseño de los cambios que exigen los [datos reales de la universidad](/RUP/00-r
 
 - [Modelo de datos adaptado](modelo-de-datos-reales/README.md) - Plan de estudios N:M, convocatorias, equivalencias y exámenes en varias aulas; esquema Prisma propuesto y plan de migración.
 - [Algoritmo de generación](algoritmo-de-generacion/README.md) - Algoritmo voraz con ordenación por dificultad, reglas duras y blandas, reparto en varias aulas y vigilantes.
+- [Arquitectura y secuencias](arquitectura-datos-reales/README.md) - Módulos nuevos (`convocatorias`, `equivalencias`, `calendario`, `planificacion`, `importacion`), endpoints y diagramas de secuencia de generar, importar, editar y publicar.
 
 ## Configuración y Estructura del Proyecto
 

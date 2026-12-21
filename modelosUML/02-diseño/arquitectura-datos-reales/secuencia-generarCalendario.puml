@@ -1,0 +1,52 @@
+@startuml secuencia-generarCalendario
+title generarCalendario() — diseño adaptado a los datos reales
+skinparam shadowing false
+skinparam responseMessageBelowArrow true
+
+actor Administrador
+participant "GenerarCalendarioView\n(React)" as UI
+participant "calendarioService\n(Axios)" as FS
+participant "CalendarioController" as C
+participant "CalendarioService" as S
+participant "MotorDeGeneracion\n(planificacion)" as M
+participant "ValidadorDeReglas\n(planificacion)" as V
+participant "RepartidorDeAulas\n(planificacion)" as R
+participant "PrismaService" as P
+
+Administrador -> UI : elige convocatoria y pulsa Generar
+UI -> FS : generar(convocatoriaId)
+FS -> C : POST /calendario/convocatorias/:id/generar
+C -> S : generar(convocatoriaId)
+
+group Carga de datos (solo lectura)
+  S -> P : convocatoria.findUnique({ include: franjas, ventanas })
+  S -> P : planDeEstudios.findMany({ where: semestre, include: asignatura })
+  S -> P : grupoEquivalencia.findMany({ include: asignaturas })
+  S -> P : matricula.groupBy(asignaturaId)
+  S -> P : aula.findMany() · profesor.findMany({ include: asignaturas })
+  S -> P : examen.findMany({ where: convocatoria, horaEspecial o CONFIRMADO })
+end
+
+S -> M : ejecutar(EntradaGeneracion)
+activate M
+M -> M : construirExamenes() (union-find)
+M -> M : ordenarPorDificultad()
+loop por cada examen pendiente
+  M -> V : filtrarReglasDuras(examen, huecos, estado)
+  V --> M : válidos + descartes
+  M -> V : coste(examen, hueco, estado)
+  loop huecos de menor a mayor coste
+    M -> R : repartir(numAlumnos, plazasLibres(hueco))
+    R --> M : asignaciones de aula | nulo
+  end
+  M -> M : asignarProfesores() · estado.registrar()
+end
+M --> S : GeneracionResult (asignados, avisos, sin asignar)
+deactivate M
+
+S -> P : $transaction: borrar los exámenes no confirmados ni fijados a mano,\ncrear Examen + ExamenAsignatura + AsignacionAula,\nconvocatoria.estado = GENERADA
+S --> C : GeneracionResultDto
+C --> FS : 200 OK
+FS --> UI : resultado
+UI --> Administrador : asignados, avisos y sin asignar\n(acceso a listar conflictos y confirmar)
+@enduml

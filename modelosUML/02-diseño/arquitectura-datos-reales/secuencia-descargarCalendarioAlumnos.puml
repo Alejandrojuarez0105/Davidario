@@ -1,0 +1,28 @@
+@startuml secuencia-descargarCalendarioAlumnos
+title descargarCalendarioAlumnos() — versión para alumnos en PDF
+skinparam shadowing false
+skinparam responseMessageBelowArrow true
+
+actor Administrador
+participant "ConsultarCalendarioView\n(React)" as UI
+participant "CalendarioController" as C
+participant "CalendarioService" as S
+participant "ExportacionService" as E
+participant "PrismaService" as P
+
+Administrador -> UI : Descargar versión para alumnos
+UI -> C : GET /calendario/convocatorias/:id/alumnos.pdf?grado&curso
+C -> S : versionAlumnos(convocatoriaId, filtros)
+S -> P : examen.findMany({ where: convocatoria, ASIGNADO o CONFIRMADO,\ninclude: asignaturas.planes.grado })
+S -> S : proyectar: una fila por grado y curso\n(grado, curso, semestre, código, asignatura, fecha, hora)
+S -> S : ordenar por grado, curso, fecha y hora
+S -> E : generarPdf(filas, plantillaAlumnos)
+E --> S : Buffer PDF
+S --> C : StreamableFile
+C --> UI : 200 OK (application/pdf)
+UI --> Administrador : descarga del PDF
+note over S
+  Sin aulas, profesores, alumnos
+  ni fechas de publicación y revisión (RP-22)
+end note
+@enduml
