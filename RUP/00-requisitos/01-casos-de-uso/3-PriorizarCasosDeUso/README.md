@@ -71,3 +71,39 @@ Este documento presenta la **priorización de los casos de uso** del sistema de 
 | --- | ------------------------------- | --------- |
 | U1  | `consultarCalendario()`         | Alta      |
 | U2  | `descargarCalendarioExamenes()` | Media     |
+
+---
+
+## Casos de uso incorporados con los datos reales
+
+Prioridad de los casos de uso añadidos a partir del [estudio de los datos reales](/RUP/00-requisitos/04-datos-reales/README.md). Se mantiene el mismo criterio de **importancia y complejidad**: sin convocatorias ni equivalencias no es posible generar el calendario real.
+
+### Administrador
+
+| ID  | Caso de uso                      | Prioridad |
+| --- | -------------------------------- | --------- |
+| A35 | `crearConvocatoria()`            | Alta      |
+| A36 | `importarEquivalencias()`        | Alta      |
+| A37 | `descargarCalendarioAlumnos()`   | Alta      |
+| A38 | `abrirConvocatorias()`           | Media     |
+| A39 | `editarConvocatoria()`           | Media     |
+| A40 | `abrirEquivalencias()`           | Media     |
+| A41 | `crearEquivalencia()`            | Media     |
+| A42 | `editarEquivalencia()`           | Media     |
+| A43 | `eliminarConvocatoria()`         | Baja      |
+| A44 | `eliminarEquivalencia()`         | Baja      |
+
+### Casos de uso existentes que se adaptan
+
+Estos casos de uso conservan su ID, pero deben adaptarse al nuevo modelo. Se ordenan según su impacto en la generación del calendario real:
+
+| Orden | ID  | Caso de uso                     | Cambio |
+| ----- | --- | ------------------------------- | ------ |
+| 1     | A2  | `importarAsignaturas()`         | Plan de estudios: titulaciones, curso, semestre y tipo; normalización de nombres. |
+| 2     | A6  | `generarCalendario()`           | Por convocatoria; reglas RP-01 a RP-19; reparto e intercalado en aulas. |
+| 3     | A26 | `listarConflictosExamenes()`    | Exámenes en varias aulas e intercalados; avisos de reglas blandas. |
+| 4     | A16 | `crearExamen()`                 | Varias asignaturas, aulas y profesores por examen. |
+| 5     | A22 | `editarExamen()`                | Igual que `crearExamen()`, más fechas de publicación y revisión. |
+| 6     | A27 | `asignarProfesorAExamen()`      | Asignación de vigilantes por aula. |
+| 7     | A15 | `crearAsignatura()`             | Plan de estudios, como en `importarAsignaturas()`. |
+| 8     | A28 | `descargarCalendarioExamenes()` | Versión interna del calendario (RP-21). |
