@@ -1,0 +1,38 @@
+@startuml algoritmo-generacion
+title Algoritmo de generación del calendario (heurístico voraz)
+skinparam ActivityBackgroundColor #F2F2F2
+skinparam ActivityDiamondBackgroundColor #FFF2B3
+
+start
+:Cargar la convocatoria (fechas, festivos, franjas y ventanas por curso);
+partition "1. Construcción de exámenes" {
+  :Tomar las asignaturas del semestre desde el plan de estudios;
+  :Unir en un mismo examen las asignaturas compartidas (RP-16)\ny las de un mismo grupo de equivalencia (RP-17);
+  :Calcular por examen: alumnos, grupos grado+curso afectados,\ntipo en cada grupo (OB/OP) y profesores candidatos;
+}
+partition "2. Ordenación por dificultad" {
+  :Colocar primero los exámenes fijados a mano (hora especial);
+  :Ordenar el resto por: más grupos grado+curso,\nmás alumnos, menos días disponibles y código;
+}
+partition "3. Asignación" {
+  while (¿quedan exámenes por colocar?) is (sí)
+    :Generar los huecos candidatos (día hábil x franja)\ndentro de la ventana de todos sus cursos;
+    :Descartar los huecos que incumplen una regla dura\n(RP-02, RP-04, RP-09, RP-10, RP-14);
+    if (¿queda algún hueco?) then (sí)
+      :Calcular el coste de cada hueco:\navisos de día libre (RP-12), aulas necesarias, día y franja;
+      :Probar los huecos de menor a mayor coste;
+      if (¿hay aulas suficientes en algún hueco? (RP-05 a RP-08)) then (sí)
+        :Fijar fecha, franja y aulas;
+        :Asignar el profesor responsable y un vigilante por aula adicional (RP-14, RP-15);
+        :Registrar los avisos del hueco elegido;
+      else (no)
+        :Marcar SIN_ASIGNAR\nmotivo: aforo insuficiente;
+      endif
+    else (no)
+      :Marcar SIN_ASIGNAR\ncon la regla que más huecos descartó;
+    endif
+  endwhile (no)
+}
+:Devolver el resultado: asignados, avisos y sin asignar;
+stop
+@enduml

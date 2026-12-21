@@ -73,6 +73,7 @@ Modelado detallado de entidades, tipos de datos técnicos y esquemas de persiste
 Diseño de los cambios que exigen los [datos reales de la universidad](/RUP/00-requisitos/04-datos-reales/README.md) y las [reglas de planificación](/RUP/00-requisitos/05-reglas-de-planificacion/README.md). Los artefactos anteriores se conservan como referencia.
 
 - [Modelo de datos adaptado](modelo-de-datos-reales/README.md) - Plan de estudios N:M, convocatorias, equivalencias y exámenes en varias aulas; esquema Prisma propuesto y plan de migración.
+- [Algoritmo de generación](algoritmo-de-generacion/README.md) - Algoritmo voraz con ordenación por dificultad, reglas duras y blandas, reparto en varias aulas y vigilantes.
 
 ## Configuración y Estructura del Proyecto
 
