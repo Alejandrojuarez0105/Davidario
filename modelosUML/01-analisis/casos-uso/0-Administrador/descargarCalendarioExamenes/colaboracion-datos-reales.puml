@@ -12,7 +12,7 @@ package descargarCalendarioExamenes as "descargarCalendarioExamenes() — datos 
     rectangle #F2AC4E ExportService
 }
 
-rectangle #CDEBA5 ":Calendario Salida" as CalendarioSalida
+rectangle #CDEBA5 ":Calendario Abierto" as CalendarioSalida
 
 CalendarioAbierto -r-> ConsultarCalendarioView : descargarCalendarioExamenes()
 ConsultarCalendarioView -d-> CalendarioController : generarVersionInterna(convocatoria, formato) : File
@@ -20,5 +20,6 @@ CalendarioController --> ExamenRepository : obtenerPorConvocatoria(convocatoria,
 CalendarioController --> CalendarioInterno : <<create>>
 CalendarioController --> ExportService : exportar(calendarioInterno, formato) : File
 ConsultarCalendarioView ..> CalendarioSalida : <<finalizar>>
+ConsultarCalendarioView ..> CalendarioSalida : <<cancelar>>
 
 @enduml

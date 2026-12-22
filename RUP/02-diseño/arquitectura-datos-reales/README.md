@@ -1,6 +1,6 @@
 # Davidario > Diseño > Arquitectura y secuencias adaptadas a los datos reales
 
-> |[🏠️](/README.md)|[🔍 Análisis](/RUP/01-analisis/README.md)|[📂 Diseño](/RUP/02-diseño/README.md)|[Modelo de datos](/RUP/02-diseño/modelo-de-datos-reales/README.md)|[Algoritmo de generación](/RUP/02-diseño/algoritmo-de-generacion/README.md)|**Arquitectura y secuencias**|
+> |[🏠️](/RUP/README.md)|[🔍 Análisis](/RUP/01-analisis/README.md)|[📂 Diseño](/RUP/02-diseño/README.md)|[Modelo de datos](/RUP/02-diseño/modelo-de-datos-reales/README.md)|[Algoritmo de generación](/RUP/02-diseño/algoritmo-de-generacion/README.md)|**Arquitectura y secuencias**|
 > |-|-|-|-|-|-|
 
 ## información del artefacto
@@ -45,10 +45,10 @@ Mostrar cómo se reparten las responsabilidades de los [análisis adaptados](/RU
 |`POST /asignaturas/importar/previsualizar`, `POST /asignaturas/importar/confirmar`|`asignaturas`|importarAsignaturas (plan de estudios)|
 |`POST /calendario/convocatorias/:id/generar`|`calendario`|generarCalendario|
 |`POST /calendario/convocatorias/:id/confirmar`|`calendario`|confirmar el calendario|
-|`GET /calendario/convocatorias/:id/conflictos`|`calendario`|listarConflictosExamenes|
+|`GET /calendario/convocatorias/:id/conflictos?profesorId`|`calendario`|listarConflictosExamenes (de toda la convocatoria o de un profesor)|
 |`GET /calendario/convocatorias/:id/interno.(csv\|pdf)`|`calendario`|descargarCalendarioExamenes (versión interna)|
 |`GET /calendario/convocatorias/:id/alumnos.pdf`|`calendario`|descargarCalendarioAlumnos|
-|`POST /examenes/:id/validar`, `PATCH /examenes/:id`|`examenes`|editarExamen (validación previa y guardado)|
+|`POST /examenes/:id/validar`, `PATCH /examenes/:id`|`examenes`|editarExamen (validación previa y guardado), resolver un conflicto y asignar vigilantes (asignarProfesorAExamen)|
 
 ## diagramas de secuencia
 

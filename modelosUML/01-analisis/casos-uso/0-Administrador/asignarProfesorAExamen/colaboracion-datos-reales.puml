@@ -1,6 +1,8 @@
 @startuml asignarProfesorAExamen-analisis-datos-reales
 skinparam linetype polyline
 
+rectangle #CDEBA5 ":Profesor Abierto" as ProfesorAbierto
+rectangle #CDEBA5 ":Profesor Examenes Abierto" as ProfesorExamenesAbierto
 rectangle #CDEBA5 ":Examen Abierto" as ExamenAbierto
 
 package asignarProfesorAExamen as "asignarProfesorAExamen() — datos reales" {
@@ -9,18 +11,22 @@ package asignarProfesorAExamen as "asignarProfesorAExamen() — datos reales" {
     rectangle #b5bd68 AsignacionesController
     rectangle #b5bd68 ValidadorDeReglas
     rectangle #F2AC4E ProfesorRepository
+    rectangle #F2AC4E ExamenRepository
     rectangle #F2AC4E AsignacionDeAula
 }
 
-rectangle #CDEBA5 ":Examen Actualizado" as ExamenActualizado
-
+ProfesorAbierto --> AsignarProfesorView : asignarProfesorAExamen()
 ExamenAbierto --> AsignarProfesorView : asignarProfesorAExamen(examen)
+AsignarProfesorView --> AsignacionesController : listarSinVigilante() : AsignacionDeAula[]
+AsignacionesController --> ExamenRepository : obtenerAsignacionesSinVigilante()
 AsignarProfesorView --> AsignacionesController : proponerCandidatos(examen) : Profesor[]
 AsignacionesController --> ProfesorRepository : obtenerConAsignaturas()
 AsignarProfesorView --> AsignacionesController : asignar(asignacionDeAula, profesorId)
 AsignacionesController --> ValidadorDeReglas : profesorDisponible(profesorId, fecha, franja) : Boolean
 AsignacionesController --> AsignacionDeAula : <<update>> vigilante
-AsignarProfesorView ..> ExamenActualizado : <<confirmar>>
-AsignarProfesorView ..> ExamenAbierto : <<cancelar>>
+AsignarProfesorView ..> ProfesorExamenesAbierto : <<confirmar>> actualizarAsignaciones()
+AsignarProfesorView ..> ProfesorExamenesAbierto : <<cancelar>>
+AsignarProfesorView ..> ProfesorAbierto : editarProfesor()
+AsignarProfesorView ..> ExamenAbierto : <<confirmar>> / <<cancelar>>
 
 @enduml

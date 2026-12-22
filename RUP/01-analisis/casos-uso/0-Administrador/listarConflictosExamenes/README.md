@@ -118,13 +118,14 @@ Análisis de colaboración del caso de uso `listarConflictosExamenes()` mediante
 
 > Ampliación de la Entrega 2 (22/12/2026). El análisis anterior se conserva arriba como referencia; esta versión incorpora el [modelo del dominio adaptado](/RUP/00-requisitos/00-modelo-del-dominio/README.md) y las [reglas de planificación](/RUP/00-requisitos/05-reglas-de-planificacion/README.md).
 
-La detección de conflictos pasa a ser **del calendario de una convocatoria**, no solo de un profesor. Reutiliza el mismo `ValidadorDeReglas` que la generación, de modo que un conflicto significa exactamente lo mismo al generar, al editar un examen y al revisarlo. Distingue **conflictos** (reglas duras) de **avisos** (reglas blandas).
+La detección de conflictos conserva la ruta desde la ficha del profesor y se amplía para revisar también **todo el calendario de una convocatoria**. Reutiliza el mismo `ValidadorDeReglas` que la generación, de modo que un conflicto significa exactamente lo mismo al generar, al editar un examen y al revisarlo. Distingue **conflictos** (reglas duras) de **avisos** (reglas blandas).
 
 ### cambios respecto al análisis anterior
 
 |Aspecto|Antes|Ahora|Reglas|
 |-|-|-|-|
-|Ámbito|Exámenes de un profesor|Todos los exámenes de una convocatoria, con filtros por tipo, titulación y curso|—|
+|Ámbito|Exámenes de un profesor|Los de un profesor (como antes) o todos los de una convocatoria, con filtros por tipo, titulación, curso y profesor|—|
+|Entrada y retorno|Desde `:Profesor Abierto`; vuelve con `editarProfesor()`|Se mantiene, y se añade una segunda entrada desde `:Calendario Generado`, que vuelve a ese mismo estado|—|
 |Tipos|Solapamiento de profesor y de aula|Alumnos (grado y curso), aula (aforo y más de dos exámenes), profesor y día libre|RP-05, RP-06, RP-09 a RP-14|
 |Exámenes en varias aulas|No contemplados|Cada asignación de aula se comprueba por separado|RP-07|
 |Gravedad|Única|Conflicto (regla dura) o aviso (regla blanda)|RP-12|
@@ -145,15 +146,17 @@ La detección de conflictos pasa a ser **del calendario de una convocatoria**, n
 - **ListarConflictosView** (Vista, modificada): lista conflictos y avisos de la convocatoria, con filtros y acceso a editar el examen afectado.
 - **ConflictosController** (Control, modificada): obtiene los exámenes de la convocatoria y los evalúa con el validador.
 - **ValidadorDeReglas** (Control, nueva): evalúa las reglas duras y blandas (compartido con la generación y la edición).
+- **ProfesorRepository** (Entidad, sin cambios): localiza al profesor cuando se entra desde su ficha.
 - **ExamenRepository** (Entidad, modificada): proporciona los exámenes de la convocatoria con sus asignaciones de aula y vigilantes.
 - **Conflicto** (Entidad, nueva): regla incumplida, gravedad (conflicto o aviso), exámenes implicados y detalle.
 
 ### secuencia de operaciones adaptada
 
-1. `ListarConflictosView` → `ConflictosController.obtenerConflictos(convocatoriaId, filtros)`.
+1. `ListarConflictosView` → `ConflictosController.obtenerConflictos(convocatoriaId, filtros)`. Desde `:Profesor Abierto`, el filtro es el profesor; desde `:Calendario Generado`, se revisa toda la convocatoria.
 2. `ExamenRepository.obtenerPorConvocatoria()` y `ValidadorDeReglas.evaluarCalendario(examenes)`.
 3. El validador crea un `Conflicto` por cada regla incumplida, con su gravedad y los exámenes implicados.
-4. Desde un conflicto, el administrador puede abrir `editarExamen()` para resolverlo; la edición revalida con el mismo validador.
+4. El administrador resuelve un conflicto con `resolverConflicto()` o, desde el calendario generado, abriendo `editarExamen()`. En ambos casos se revalida con el mismo validador.
+5. **Retorno**: por la ruta del profesor, finalizar hacia `:Profesor Preferencias Abierto` o volver a `:Profesor Abierto` con `editarProfesor()`; por la del calendario, finalizar hacia `:Calendario Generado`.
 
 **Código fuente:** [colaboracion-datos-reales.puml](/modelosUML/01-analisis/casos-uso/0-Administrador/listarConflictosExamenes/colaboracion-datos-reales.puml)
 

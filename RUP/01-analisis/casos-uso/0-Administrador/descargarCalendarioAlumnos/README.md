@@ -1,6 +1,6 @@
 <div align="right">
 
-|[🏠️](/RUP/README.md)|[🔍 Análisis](/RUP/01-analisis/README.md)|[Casos de uso](/RUP/00-requisitos/01-casos-de-uso/1-CasosDeUso/README.md)|**Análisis**|Diseño|Desarrollo|Pruebas|
+|[🏠️](/RUP/README.md)|[ 📊](/images/00-requisitos/01-casos-de-uso/2-DiagramaDeContexto/0-Administrador/DiagramaDeContextoAdministrador.svg)|[Casos de uso](/RUP/00-requisitos/01-casos-de-uso/1-CasosDeUso/README.md)|**Análisis**|Diseño|Desarrollo|Pruebas|
 |-|-|-|-|-|-|-|
 
 </div>
@@ -71,10 +71,11 @@ Análisis de colaboración del caso de uso `descargarCalendarioAlumnos()` median
 
 ### secuencia de operaciones
 
-1. **Inicio**: `:Calendario Consultado` → `DescargarCalendarioAlumnosView.descargarCalendarioAlumnos()` (`<<extend>>` de `consultarCalendario()`).
+1. **Inicio**: `:Calendario Abierto` → `DescargarCalendarioAlumnosView.descargarCalendarioAlumnos()` (`<<extend>>` de `consultarCalendario()`).
 2. **Datos**: `CalendarioController.generarVersionAlumnos()` → `ExamenRepository.obtenerAsignados(convocatoria)`.
 3. **Proyección**: `<<create>>` de `CalendarioAlumnos`, con una fila por titulación y curso y solo los campos públicos.
 4. **Documento**: `GeneradorPDF.generar()` devuelve el archivo, que la vista entrega al administrador.
+5. **Retorno**: finalizar o cancelar hacia `:Calendario Abierto`.
 
 ## correspondencia con requisitos
 

@@ -1,6 +1,6 @@
 <div align="right">
 
-|[🏠️](/RUP/README.md)|[🔍 Análisis](/RUP/01-analisis/README.md)|[Casos de uso](/RUP/00-requisitos/01-casos-de-uso/1-CasosDeUso/README.md)|**Análisis**|Diseño|Desarrollo|Pruebas|
+|[🏠️](/RUP/README.md)|[ 📊](/images/00-requisitos/01-casos-de-uso/2-DiagramaDeContexto/0-Administrador/DiagramaDeContextoAdministrador.svg)|[Casos de uso](/RUP/00-requisitos/01-casos-de-uso/1-CasosDeUso/README.md)|**Análisis**|Diseño|Desarrollo|Pruebas|
 |-|-|-|-|-|-|-|
 
 </div>
@@ -67,7 +67,7 @@ Análisis de colaboración del caso de uso `editarConvocatoria()` mediante el pa
 1. **Inicio**: `:Convocatorias Abierto` → `EditarConvocatoriaView.editarConvocatoria(Convocatoria)`.
 2. **Carga**: `ConvocatoriaController.obtener(id)` → `ConvocatoriaRepository.buscarPorId()`.
 3. **Actualización**: `ConvocatoriaController.actualizar(id, datos)` valida, aplica `<<update>>` sobre `Convocatoria` y guarda.
-4. **Retorno**: finalizar hacia `:Convocatoria Abierta` o cancelar hacia `:Convocatorias Abierto`.
+4. **Retorno**: seguir editando en `:Convocatoria Abierta`, o finalizar (`abrirConvocatorias()`) o cancelar hacia `:Convocatorias Abierto`.
 
 ## correspondencia con requisitos
 

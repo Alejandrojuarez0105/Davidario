@@ -1,6 +1,6 @@
 <div align="right">
 
-|[🏠️](/RUP/README.md)|[🔍 Análisis](/RUP/01-analisis/README.md)|[Casos de uso](/RUP/00-requisitos/01-casos-de-uso/1-CasosDeUso/README.md)|**Análisis**|Diseño|Desarrollo|Pruebas|
+|[🏠️](/RUP/README.md)|[ 📊](/images/00-requisitos/01-casos-de-uso/2-DiagramaDeContexto/0-Administrador/DiagramaDeContextoAdministrador.svg)|[Casos de uso](/RUP/00-requisitos/01-casos-de-uso/1-CasosDeUso/README.md)|**Análisis**|Diseño|Desarrollo|Pruebas|
 |-|-|-|-|-|-|-|
 
 </div>
@@ -67,7 +67,7 @@ Análisis de colaboración del caso de uso `editarEquivalencia()` mediante el pa
 1. **Inicio**: `:Equivalencias Abierto` → `EditarEquivalenciaView.editarEquivalencia(Grupo)`.
 2. **Carga**: `EquivalenciaController.obtener(id)` → `GrupoEquivalenciaRepository.buscarPorId()`.
 3. **Actualización**: `EquivalenciaController.actualizar()` valida, aplica `<<update>>` y guarda.
-4. **Retorno**: finalizar o cancelar.
+4. **Retorno**: seguir editando en `:Equivalencia Abierta`, o finalizar (`abrirEquivalencias()`) o cancelar hacia `:Equivalencias Abierto`.
 
 ## correspondencia con requisitos
 

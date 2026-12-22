@@ -128,6 +128,7 @@ Un examen tiene **uno o varios profesores**: el de la asignatura y un vigilante 
 
 |Aspecto|Antes|Ahora|Reglas|
 |-|-|-|-|
+|Entrada y retorno|Desde `:Profesor Abierto`; vuelve con `editarProfesor()`|Se mantiene, y se añade una segunda entrada desde `:Examen Abierto`, que vuelve a ese mismo estado|—|
 |Cardinalidad|Un profesor por examen|Uno o varios profesores; un vigilante por aula|RP-15|
 |Disponibilidad|Comprobación genérica|El profesor no puede estar en otro examen en la misma fecha y franja|RP-14|
 |Candidatos|Cualquier profesor|Primero los que imparten la asignatura; después, el resto como vigilantes|RP-15|
@@ -147,13 +148,15 @@ Un examen tiene **uno o varios profesores**: el de la asignatura y un vigilante 
 - **AsignarProfesorView** (Vista, modificada): muestra las aulas del examen y permite asignar un profesor a cada una.
 - **AsignacionesController** (Control, modificada): propone candidatos y valida la disponibilidad del profesor en la franja.
 - **ValidadorDeReglas** (Control, nueva): comprueba que el profesor no tiene otro examen en la misma franja.
+- **ExamenRepository** (Entidad, modificada): proporciona las asignaciones de aula sin vigilante.
 - **AsignacionDeAula** (Entidad, nueva): parte del examen en un aula, con su vigilante.
 
 ### secuencia de operaciones adaptada
 
-1. `AsignarProfesorView` → `AsignacionesController.proponerCandidatos(examen)`: primero los profesores de sus asignaturas.
+1. Desde `:Profesor Abierto`, `AsignacionesController.listarSinVigilante()` muestra las aulas pendientes para ese profesor. Desde `:Examen Abierto`, `proponerCandidatos(examen)` muestra primero los profesores de sus asignaturas.
 2. Por cada aula: `asignar(asignacionDeAula, profesorId)`, con `ValidadorDeReglas.profesorDisponible()` para la fecha y franja del examen.
 3. `<<update>>` del vigilante de la `AsignacionDeAula`.
+4. **Retorno**: por la ruta del profesor, confirmar o cancelar hacia `:Profesor Examenes Abierto` y volver a `:Profesor Abierto` con `editarProfesor()`; por la del examen, de vuelta a `:Examen Abierto`.
 
 **Código fuente:** [colaboracion-datos-reales.puml](/modelosUML/01-analisis/casos-uso/0-Administrador/asignarProfesorAExamen/colaboracion-datos-reales.puml)
 

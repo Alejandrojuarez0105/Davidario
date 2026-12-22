@@ -19,7 +19,9 @@ EditarEquivalenciaView --> EquivalenciaController : actualizar(id, nombre, asign
 EquivalenciaController --> GrupoEquivalenciaRepository : buscarPorId(id)
 EquivalenciaController --> GrupoDeEquivalencia : <<update>>
 EquivalenciaController --> GrupoEquivalenciaRepository : guardar(grupo)
-EditarEquivalenciaView ..> EquivalenciaAbierta : <<finalizar>>
+EditarEquivalenciaView ..> EquivalenciaAbierta : <<editar>>
+EditarEquivalenciaView ..> EquivalenciasAbierto : <<finalizar>> abrirEquivalencias()
 EditarEquivalenciaView ..> EquivalenciasAbierto : <<cancelar>>
+EquivalenciaAbierta --> EquivalenciaAbierta : editarEquivalencia()
 
 @enduml

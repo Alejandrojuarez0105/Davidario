@@ -19,7 +19,9 @@ EditarConvocatoriaView --> ConvocatoriaController : actualizar(id, datos) : Conv
 ConvocatoriaController --> ConvocatoriaRepository : buscarPorId(id)
 ConvocatoriaController --> Convocatoria : <<update>>
 ConvocatoriaController --> ConvocatoriaRepository : guardar(convocatoria)
-EditarConvocatoriaView ..> ConvocatoriaAbierta : <<finalizar>>
+EditarConvocatoriaView ..> ConvocatoriaAbierta : <<editar>>
+EditarConvocatoriaView ..> ConvocatoriasAbierto : <<finalizar>> abrirConvocatorias()
 EditarConvocatoriaView ..> ConvocatoriasAbierto : <<cancelar>>
+ConvocatoriaAbierta --> ConvocatoriaAbierta : editarConvocatoria()
 
 @enduml
