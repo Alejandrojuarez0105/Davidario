@@ -12,6 +12,9 @@ state "GRADO_ABIERTO" as EditGrado
 state "ASIGNATURAS_ABIERTO" as ListAsignaturas
 state "ASIGNATURA_ABIERTO" as EditAsignatura
 
+state "EQUIVALENCIAS_ABIERTO" as ListEquivalencias
+state "EQUIVALENCIA_ABIERTA" as EditEquivalencia
+
 state "EXAMENES_ABIERTO" as ListExamenes
 state "EXAMEN_ABIERTO" as EditExamen
 
@@ -26,6 +29,9 @@ state "AULA_ABIERTA" as EditAula
 state "ALUMNOS_ABIERTO" as ListAlumnos
 state "ALUMNO_ABIERTO" as EditAlumno
 
+state "CONVOCATORIAS_ABIERTO" as ListConvocatorias
+state "CONVOCATORIA_ABIERTA" as EditConvocatoria
+
 state "CALENDARIO_GENERADO" as Generacion
 state "CALENDARIO_ABIERTO" as Consulta
 
@@ -36,10 +42,12 @@ Menu --> NoAuth : cerrarSesion()
 
 Menu --> ListGrados : abrirGrados()
 Menu --> ListAsignaturas : abrirAsignaturas()
+Menu --> ListEquivalencias : abrirEquivalencias()
 Menu --> ListExamenes : abrirExamenes()
 Menu --> ListProfesores : abrirProfesores()
 Menu --> ListAulas : abrirAulas()
 Menu --> ListAlumnos : abrirAlumnos()
+Menu --> ListConvocatorias : abrirConvocatorias()
 Menu --> Generacion : generarCalendario()
 Menu --> Consulta : consultarCalendario()
 
@@ -59,11 +67,20 @@ ListAsignaturas --> ListAsignaturas : importarAsignaturas()
 EditAsignatura --> EditAsignatura : editarAsignatura()
 EditAsignatura --> ListAsignaturas : abrirAsignaturas()
 
+ListEquivalencias --> EditEquivalencia : crearEquivalencia()
+ListEquivalencias --> EditEquivalencia : editarEquivalencia()
+ListEquivalencias --> ListEquivalencias : eliminarEquivalencia()
+ListEquivalencias --> ListEquivalencias : importarEquivalencias()
+
+EditEquivalencia --> EditEquivalencia : editarEquivalencia()
+EditEquivalencia --> ListEquivalencias : abrirEquivalencias()
+
 ListExamenes --> EditExamen : crearExamen()
 ListExamenes --> EditExamen : editarExamen()
 ListExamenes --> ListExamenes : eliminarExamen()
 
 EditExamen --> EditExamen : editarExamen()
+EditExamen --> EditExamen : asignarProfesorAExamen()
 EditExamen --> ListExamenes : abrirExamenes()
 
 ListProfesores --> EditProfesor : crearProfesor()
@@ -95,15 +112,27 @@ ListAlumnos --> ListAlumnos : importarAlumnos()
 EditAlumno --> EditAlumno : editarAlumno()
 EditAlumno --> ListAlumnos : abrirAlumnos()
 
+ListConvocatorias --> EditConvocatoria : crearConvocatoria()
+ListConvocatorias --> EditConvocatoria : editarConvocatoria()
+ListConvocatorias --> ListConvocatorias : eliminarConvocatoria()
+
+EditConvocatoria --> EditConvocatoria : editarConvocatoria()
+EditConvocatoria --> ListConvocatorias : abrirConvocatorias()
+
 ListGrados --> Menu : completarGestion()
 ListAsignaturas --> Menu : completarGestion()
+ListEquivalencias --> Menu : completarGestion()
 ListExamenes --> Menu : completarGestion()
 ListProfesores --> Menu : completarGestion()
 ListAulas --> Menu : completarGestion()
 ListAlumnos --> Menu : completarGestion()
+ListConvocatorias --> Menu : completarGestion()
 
+Generacion --> Generacion : listarConflictosExamenes()
+Generacion --> EditExamen : editarExamen()
 Generacion --> Menu : completarProceso()
 Consulta --> Menu : completarConsulta()
 Consulta --> Consulta : descargarCalendarioExamenes()
+Consulta --> Consulta : descargarCalendarioAlumnos()
 
 @enduml

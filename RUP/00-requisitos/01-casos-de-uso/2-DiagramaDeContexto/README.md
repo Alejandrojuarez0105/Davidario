@@ -101,6 +101,8 @@ Se presentan diagramas individuales para:
 | **GRADO_ABIERTO**                 | Formulario de edición de un grado       | Creación o modificación de datos de un grado específico |
 | **ASIGNATURAS_ABIERTO**           | Listado de asignaturas                  | CRUD de asignaturas                                     |
 | **ASIGNATURA_ABIERTO**            | Formulario de edición de una asignatura | Definición de asignaturas y sus propiedades             |
+| **EQUIVALENCIAS_ABIERTO**         | Listado de grupos de equivalencia       | CRUD e importación de equivalencias                     |
+| **EQUIVALENCIA_ABIERTA**          | Formulario de edición de un grupo       | Asignaturas que comparten el mismo examen               |
 | **EXAMENES_ABIERTO**              | Listado de exámenes programados         | CRUD de exámenes                                        |
 | **EXAMEN_ABIERTO**                | Formulario de edición de un examen      | Configuración de detalles de cada examen                |
 | **PROFESORES_ABIERTO**            | Listado de profesores                   | CRUD de profesores                                      |
@@ -111,6 +113,8 @@ Se presentan diagramas individuales para:
 | **AULA_ABIERTA**                  | Formulario de edición de un aula        | Configuración de capacidad y características            |
 | **ALUMNOS_ABIERTO**               | Listado de estudiantes                  | CRUD de alumnos                                         |
 | **ALUMNO_ABIERTO**                | Formulario de edición de un alumno      | Administración de datos de alumnos                      |
+| **CONVOCATORIAS_ABIERTO**         | Listado de convocatorias                | CRUD de convocatorias                                   |
+| **CONVOCATORIA_ABIERTA**          | Formulario de edición de convocatoria   | Fechas, franjas, festivos y ventanas por curso          |
 | **CALENDARIO_GENERADO**           | Calendario creado automáticamente       | Estado tras la generación automática del calendario     |
 | **CALENDARIO_ABIERTO**            | Vista de calendario final               | Consulta, revisión y descarga del calendario generado   |
 
@@ -155,8 +159,18 @@ Se presentan diagramas individuales para:
 - `generarCalendario()`: `SISTEMA_DISPONIBLE` → `CALENDARIO_GENERADO`
 - `consultarCalendario()`: `SISTEMA_DISPONIBLE` → `CALENDARIO_ABIERTO`
 - `descargarCalendarioExamenes()`: Descarga desde `CALENDARIO_ABIERTO`
+- `descargarCalendarioAlumnos()`: Descarga de la versión para alumnos desde `CALENDARIO_ABIERTO`
+- `listarConflictosExamenes()`: Revisión de los conflictos de la convocatoria sin salir de `CALENDARIO_GENERADO`
+- `editarExamen()`: `CALENDARIO_GENERADO` → `EXAMEN_ABIERTO`, para resolver un conflicto
 - `completarProceso()`: Retorno al menú tras generación
 - `completarConsulta()`: Retorno al menú tras consulta
+
+### Conflictos y Vigilancias (Administrador)
+
+- `listarConflictosExamenes()`: `PROFESOR_ABIERTO` → `PROFESOR_PREFERENCIAS_ABIERTO`, con retorno mediante `editarProfesor()`. También se puede ejecutar desde `CALENDARIO_GENERADO`, para toda la convocatoria.
+- `asignarProfesorAExamen()`: `PROFESOR_ABIERTO` → `PROFESOR_EXAMENES_ABIERTO`, con retorno mediante `editarProfesor()`. También se puede ejecutar desde `EXAMEN_ABIERTO`, para asignar los vigilantes de ese examen.
+
+> **Ampliación con los datos reales (Entrega 2, 22/12/2026):** se añaden los estados de equivalencias y convocatorias, `descargarCalendarioAlumnos()` y las segundas entradas de `listarConflictosExamenes()` y `asignarProfesorAExamen()`. Los estados y transiciones anteriores se conservan sin cambios.
 
 ### Funciones del Profesor
 
