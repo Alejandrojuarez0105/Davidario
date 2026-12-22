@@ -119,11 +119,7 @@ Análisis completo de cada caso de uso especificado mediante:
 ## Trazabilidad
 
 ### Casos incorporados con los datos reales (Entrega 2)
-- **Administración de convocatorias**:
-  - [abrirConvocatorias](casos-uso/0-Administrador/abrirConvocatorias/README.md) - Listado y filtrado de convocatorias.
-  - [crearConvocatoria](casos-uso/0-Administrador/crearConvocatoria/README.md) - Alta con fechas, franjas, festivos y ventanas por curso.
-  - [editarConvocatoria](casos-uso/0-Administrador/editarConvocatoria/README.md) - Modificación de una convocatoria.
-  - [eliminarConvocatoria](casos-uso/0-Administrador/eliminarConvocatoria/README.md) - Eliminación de una convocatoria y sus exámenes.
+Siguen el orden y los estados del [diagrama de contexto del Administrador](/RUP/00-requisitos/01-casos-de-uso/2-DiagramaDeContexto/README.md).
 
 - **Administración de equivalencias**:
   - [abrirEquivalencias](casos-uso/0-Administrador/abrirEquivalencias/README.md) - Listado y búsqueda de grupos de equivalencia.
@@ -131,6 +127,12 @@ Análisis completo de cada caso de uso especificado mediante:
   - [crearEquivalencia](casos-uso/0-Administrador/crearEquivalencia/README.md) - Creación manual de un grupo.
   - [editarEquivalencia](casos-uso/0-Administrador/editarEquivalencia/README.md) - Modificación de un grupo.
   - [eliminarEquivalencia](casos-uso/0-Administrador/eliminarEquivalencia/README.md) - Eliminación de un grupo sin eliminar sus asignaturas.
+
+- **Administración de convocatorias**:
+  - [abrirConvocatorias](casos-uso/0-Administrador/abrirConvocatorias/README.md) - Listado y filtrado de convocatorias.
+  - [crearConvocatoria](casos-uso/0-Administrador/crearConvocatoria/README.md) - Alta con fechas, franjas, festivos y ventanas por curso.
+  - [editarConvocatoria](casos-uso/0-Administrador/editarConvocatoria/README.md) - Modificación de una convocatoria.
+  - [eliminarConvocatoria](casos-uso/0-Administrador/eliminarConvocatoria/README.md) - Eliminación de una convocatoria y sus exámenes.
 
 - **Publicación del calendario**:
   - [descargarCalendarioAlumnos](casos-uso/0-Administrador/descargarCalendarioAlumnos/README.md) - Versión para alumnos en PDF, desde los mismos datos que la versión interna.

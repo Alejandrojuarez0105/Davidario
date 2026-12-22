@@ -1,6 +1,6 @@
 # Davidario > Diseño > Algoritmo de generación del calendario
 
-> |[🏠️](/README.md)|[🔍 Análisis](/RUP/01-analisis/README.md)|[📂 Diseño](/RUP/02-diseño/README.md)|[Modelo de datos](/RUP/02-diseño/modelo-de-datos-reales/README.md)|**Algoritmo de generación**|
+> |[🏠️](/RUP/README.md)|[🔍 Análisis](/RUP/01-analisis/README.md)|[📂 Diseño](/RUP/02-diseño/README.md)|[Modelo de datos](/RUP/02-diseño/modelo-de-datos-reales/README.md)|**Algoritmo de generación**|
 > |-|-|-|-|-|
 
 ## información del artefacto

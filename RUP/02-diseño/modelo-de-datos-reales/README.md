@@ -1,6 +1,6 @@
 # Davidario > Diseño > Modelo de datos adaptado a los datos reales
 
-> |[🏠️](/README.md)|[🔍 Análisis](/RUP/01-analisis/README.md)|[📂 Diseño](/RUP/02-diseño/README.md)|**Modelo de datos**|[Algoritmo de generación](/RUP/02-diseño/algoritmo-de-generacion/README.md)|
+> |[🏠️](/RUP/README.md)|[🔍 Análisis](/RUP/01-analisis/README.md)|[📂 Diseño](/RUP/02-diseño/README.md)|**Modelo de datos**|[Algoritmo de generación](/RUP/02-diseño/algoritmo-de-generacion/README.md)|
 > |-|-|-|-|-|
 
 ## información del artefacto
