@@ -119,7 +119,7 @@ Análisis completo de cada caso de uso especificado mediante:
 ## Trazabilidad
 
 ### Casos incorporados con los datos reales (Entrega 2)
-Siguen el orden y los estados del [diagrama de contexto del Administrador](/RUP/00-requisitos/01-casos-de-uso/2-DiagramaDeContexto/README.md).
+Siguen el orden y los estados del [diagrama de contexto del Administrador ampliado con los datos reales](/RUP/00-requisitos/01-casos-de-uso/2-DiagramaDeContexto/README.md#ampliación-con-los-datos-reales-entrega-2).
 
 - **Administración de equivalencias**:
   - [abrirEquivalencias](casos-uso/0-Administrador/abrirEquivalencias/README.md) - Listado y búsqueda de grupos de equivalencia.
