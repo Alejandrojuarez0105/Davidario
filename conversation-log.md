@@ -1367,3 +1367,17 @@ Se detuvieron al inicio dos watchers de backend huérfanos de sesiones previas (
 **Verificación:** los estados de los 18 diagramas MVC existen en el diagrama de contexto; ninguna línea del contexto original se ha perdido; 8 SVG regenerados con PlantUML; 477 enlaces locales comprobados, 0 rotos.
 
 **Decisión:** El diagrama de contexto es la referencia de navegación. Las ampliaciones por los datos reales se añaden como entradas nuevas y no sustituyen las rutas existentes. **Siguientes pasos:** revisión de la Entrega 2, *Pull Request* e inicio de la Entrega 3.
+
+## [22/12/2026 19:36] Sesión 97: Migración de la base de datos a los datos reales (Entrega 3)
+
+**Prompt:** Comenzar la Entrega 3 (Construcción) en la rama `feat/entrega-3-construccion` con el esquema Prisma y la migración, hacer una copia de seguridad y aplicarla a la base de datos local.
+
+**Resultado:**
+1. **Esquema Prisma** ampliado con el modelo de datos de la Entrega 2 y carpeta `prisma/migrations` incorporada al repositorio, con la migración inicial y `20261222190000_datos_reales_ampliacion`.
+2. **Copia de los datos existentes** al modelo nuevo y script `scripts/verificar-migracion-datos-reales.js`, que lista lo que haya que revisar a mano.
+3. **Documentación** en `RUP/03-desarrollo/migracion-datos-reales/`.
+4. **Migración aplicada** a la base de datos local, con copia de seguridad previa fuera del repositorio.
+
+**Verificación:** migración probada en un PostgreSQL temporal (base vacía, base con casos dudosos y copia de la base local); sin diferencias con `schema.prisma`; ningún registro perdido; el usuario comprobó en la aplicación que todo funciona igual que antes.
+
+**Decisión:** La migración se divide en dos fases, porque los módulos actuales todavía usan las columnas antiguas: ahora se amplía y se copian los datos, y las columnas antiguas se eliminarán cuando los módulos estén adaptados. **Siguientes pasos:** módulo de equivalencias (backend, pantallas y páginas de detalle, prototipo y diseño) y, después, convocatorias.
