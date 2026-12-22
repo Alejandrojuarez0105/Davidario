@@ -33,7 +33,6 @@ yarn-error.log*
 # =========================
 # DATABASE / PRISMA
 # =========================
-backend/prisma/migrations/
 backend/prisma/dev.db
 
 # =========================
