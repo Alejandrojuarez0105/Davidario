@@ -242,6 +242,8 @@ Las comprueba `ValidadorDeReglas` en el backend, no la base de datos, porque dep
 
 ## plan de migración
 
+> **Implementación (Entrega 3):** se realiza con `prisma migrate` y en dos fases, para no interrumpir los módulos actuales. Véase la [migración a los datos reales](/RUP/03-desarrollo/migracion-datos-reales/README.md).
+
 No hay carpeta de migraciones (el esquema se aplica con `prisma db push`), así que la migración se hará con un script que conserve los datos de ejemplo:
 
 1. Crear los enumerados y las tablas nuevas, y añadir las columnas nuevas como opcionales.

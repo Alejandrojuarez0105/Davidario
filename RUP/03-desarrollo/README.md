@@ -36,6 +36,10 @@ La implementación se realiza bajo un stack unificado en TypeScript para garanti
 - **API Client**: Axios con Interceptores
 - **Seguridad**: JWT (Passport) + Bcrypt para hashing
 
+## Adaptación a los datos reales (Entrega 3)
+
+- [Migración de la base de datos](/RUP/03-desarrollo/migracion-datos-reales/README.md)
+
 ## Estructura de la Solución
 
 El código fuente se organiza de forma desacoplada para facilitar la mantenibilidad y el despliegue independiente.
