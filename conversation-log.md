@@ -1352,3 +1352,18 @@ Se detuvieron al inicio dos watchers de backend huérfanos de sesiones previas (
 **Verificación:** todos los diagramas se generaron con PlantUML y se revisaron visualmente; 459 enlaces locales (con anclas) de los 25 documentos modificados en la rama comprobados, 0 rotos. Dos afirmaciones del diseño se contrastaron con los datos reales: el par titulación–asignatura tiene un único curso salvo una excepción (AYH073 en GTEL, en 2.º y 3.º), por lo que el curso forma parte de la clave de `PlanDeEstudios`; y unos 36 de los ~190 exámenes del calendario real tienen más alumnos que el aforo a la mitad de sus aulas.
 
 **Decisión:** Se elige un algoritmo **voraz y determinista** en lugar de un solver de restricciones, porque basta para el tamaño del problema y cada examen sin asignar tiene un motivo explicable. Las reglas se concentran en un único `ValidadorDeReglas`, para que un conflicto signifique lo mismo al generar, al editar y al revisar. Se conserva el nombre de la tabla `Grado`, con un campo `tipo`, en lugar de renombrarla a `Titulacion`. Los vigilantes se guardan por aula en `AsignacionAula`. **Respuestas del cliente:** se planifica con los alumnos matriculados y, en algunos exámenes, con una previsión de presentados (`numAlumnos` toma los matriculados por defecto y es editable); la modalidad *Online* se modela como un aula virtual sin límite de aforo. Queda abierto el ajuste de los pesos del coste. **Siguientes pasos (Entrega 3):** migración del esquema, módulos de convocatorias y equivalencias, importación del plan de estudios y nuevo motor de generación con pruebas sobre datos ficticios.
+
+## [22/12/2026 18:40] Sesión 96: Alineación de la Entrega 2 con el diagrama de contexto
+
+**Prompt:** Revisar si los diagramas MVC de la Entrega 2 siguen el diagrama de contexto y la estructura previa del proyecto, y corregir las diferencias encontradas (rutas, estados y barras de navegación).
+
+**Resultado:**
+1. **Diagrama de contexto del Administrador:** añadidos los estados de equivalencias y convocatorias, `descargarCalendarioAlumnos()` y las segundas entradas de `listarConflictosExamenes()` (desde `CALENDARIO_GENERADO`) y `asignarProfesorAExamen()` (desde `EXAMEN_ABIERTO`), además del paso de `CALENDARIO_GENERADO` a `EXAMEN_ABIERTO` con `editarExamen()`. Se conservan todos los estados y transiciones anteriores.
+2. **Rutas recuperadas:** `listarConflictosExamenes` y `asignarProfesorAExamen` (v2.0) vuelven a entrar desde `:Profesor Abierto` y a regresar con `editarProfesor()`.
+3. **Estados corregidos:** `descargarCalendarioExamenes`, `descargarCalendarioAlumnos`, `editarExamen`, `editarConvocatoria` y `editarEquivalencia` usan los estados del contexto y el mismo retorno que los casos originales.
+4. **Navegación:** enlace 📊 al diagrama de contexto en los 10 casos nuevos, enlace de inicio unificado a `/RUP/README.md` en las 3 páginas nuevas de diseño e índice de análisis en el orden del contexto.
+5. **Arquitectura:** los endpoints de conflictos y de edición de exámenes recogen las dos entradas.
+
+**Verificación:** los estados de los 18 diagramas MVC existen en el diagrama de contexto; ninguna línea del contexto original se ha perdido; 8 SVG regenerados con PlantUML; 477 enlaces locales comprobados, 0 rotos.
+
+**Decisión:** El diagrama de contexto es la referencia de navegación. Las ampliaciones por los datos reales se añaden como entradas nuevas y no sustituyen las rutas existentes. **Siguientes pasos:** revisión de la Entrega 2, *Pull Request* e inicio de la Entrega 3.
