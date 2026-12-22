@@ -1,0 +1,34 @@
+@startuml listarConflictosExamenes-analisis-datos-reales
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Profesor Abierto" as ProfesorAbierto
+rectangle #CDEBA5 ":Profesor Preferencias Abierto" as ProfesorPreferenciasAbierto
+rectangle #CDEBA5 ":Calendario Generado" as CalendarioGenerado
+
+package listarConflictosExamenes as "listarConflictosExamenes() — datos reales" {
+
+    rectangle #629EF9 ListarConflictosView
+    rectangle #b5bd68 ConflictosController
+    rectangle #b5bd68 ValidadorDeReglas
+    rectangle #F2AC4E ProfesorRepository
+    rectangle #F2AC4E ExamenRepository
+    rectangle #F2AC4E Conflicto
+}
+
+rectangle #CDEBA5 ":Collaboration EditarExamen" as EditarExamen
+
+ProfesorAbierto --> ListarConflictosView : listarConflictosExamenes(profesorId)
+CalendarioGenerado --> ListarConflictosView : listarConflictosExamenes(convocatoriaId)
+ListarConflictosView --> ConflictosController : obtenerConflictos(convocatoriaId, filtros) : Conflicto[]
+ConflictosController --> ProfesorRepository : buscarPorId(profesorId)
+ConflictosController --> ExamenRepository : obtenerPorConvocatoria(convocatoriaId)
+ConflictosController --> ValidadorDeReglas : evaluarCalendario(examenes) : Conflicto[]
+ValidadorDeReglas --> Conflicto : <<create>>
+ListarConflictosView --> ConflictosController : resolverConflicto(conflicto, cambios)
+ConflictosController --> ExamenRepository : actualizarExamen(examen)
+ListarConflictosView ..> ProfesorPreferenciasAbierto : <<finalizar>>
+ListarConflictosView ..> ProfesorAbierto : editarProfesor()
+ListarConflictosView ..> EditarExamen : editarExamen(examen)
+ListarConflictosView ..> CalendarioGenerado : <<finalizar>>
+
+@enduml

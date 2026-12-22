@@ -1,0 +1,34 @@
+@startuml secuencia-editarExamen
+title editarExamen() — edición validada con las reglas
+skinparam shadowing false
+skinparam responseMessageBelowArrow true
+
+actor Administrador
+participant "EditarExamenView\n(React)" as UI
+participant "ExamenesController" as C
+participant "ExamenesService" as S
+participant "ValidadorDeReglas\n(planificacion)" as V
+participant "PrismaService" as P
+
+Administrador -> UI : cambia fecha, franja, aulas o vigilantes
+UI -> C : POST /examenes/:id/validar (cambios)
+C -> S : validar(id, cambios)
+S -> P : examen.findMany({ where: convocatoria, include: asignaturas, aulas })
+S -> V : evaluar(examenModificado, restoDelCalendario)
+V --> S : Evaluacion (conflictos[], avisos[])
+S --> C : Evaluacion
+C --> UI : 200 OK
+UI --> Administrador : muestra conflictos y avisos
+
+alt sin conflictos (avisos aceptados)
+  Administrador -> UI : Guardar
+  UI -> C : PATCH /examenes/:id
+  C -> S : actualizar(id, cambios)
+  S -> V : evaluar(...) (se repite en servidor)
+  S -> P : $transaction: examen.update,\nasignacionAula.deleteMany + createMany
+  S --> C : ExamenDto
+  C --> UI : 200 OK
+else hay conflictos
+  C --> UI : 409 Conflict (conflictos[])
+end
+@enduml

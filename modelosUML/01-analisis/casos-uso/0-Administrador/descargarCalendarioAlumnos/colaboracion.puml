@@ -1,0 +1,24 @@
+@startuml descargarCalendarioAlumnos-analisis
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Calendario Abierto" as CalendarioAbierto
+
+package descargarCalendarioAlumnos as "descargarCalendarioAlumnos()" {
+
+    rectangle #629EF9 DescargarCalendarioAlumnosView
+    rectangle #b5bd68 CalendarioController
+    rectangle #F2AC4E ExamenRepository
+    rectangle #F2AC4E CalendarioAlumnos
+    rectangle #F2AC4E GeneradorPDF
+}
+
+
+CalendarioAbierto -r-> DescargarCalendarioAlumnosView : descargarCalendarioAlumnos()
+DescargarCalendarioAlumnosView -d-> CalendarioController : generarVersionAlumnos(convocatoria, filtros) : Archivo
+CalendarioController -r-> ExamenRepository : obtenerAsignados(convocatoria)
+CalendarioController --> CalendarioAlumnos : <<create>>
+CalendarioController --> GeneradorPDF : generar(calendarioAlumnos) : Archivo
+DescargarCalendarioAlumnosView ..> CalendarioAbierto : <<finalizar>> entregarArchivo()
+DescargarCalendarioAlumnosView ..> CalendarioAbierto : <<cancelar>>
+
+@enduml

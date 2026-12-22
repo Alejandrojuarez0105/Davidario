@@ -1,0 +1,29 @@
+@startuml importarAsignaturas-analisis-datos-reales
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Asignaturas Abierto" as AsignaturasAbierto
+
+package importarAsignaturas as "importarAsignaturas() — datos reales" {
+
+    rectangle #629EF9 ImportarAsignaturasView
+    rectangle #b5bd68 AsignaturaController
+    rectangle #F2AC4E TitulacionRepository
+    rectangle #F2AC4E AsignaturaRepository
+    rectangle #F2AC4E PlanDeEstudiosRepository
+    rectangle #F2AC4E ImportResult
+}
+
+
+AsignaturasAbierto -r-> ImportarAsignaturasView : importarAsignaturas()
+ImportarAsignaturasView -d-> AsignaturaController : obtenerFormatoRequerido()
+ImportarAsignaturasView -d-> AsignaturaController : previsualizar(archivo) : ImportResult
+AsignaturaController --> TitulacionRepository : existe(codigoTitulacion) : Boolean
+AsignaturaController --> AsignaturaRepository : buscarPorCodigoONombreNormalizado(clave)
+AsignaturaController --> ImportResult : <<create>>
+ImportarAsignaturasView -d-> AsignaturaController : confirmar(importResult)
+AsignaturaController --> AsignaturaRepository : guardarNuevas(asignaturas)
+AsignaturaController --> PlanDeEstudiosRepository : guardarLote(vinculos)
+ImportarAsignaturasView ..> AsignaturasAbierto : mostrarResultado(importResult)
+ImportarAsignaturasView ..> AsignaturasAbierto : cancelarImportacion()
+
+@enduml

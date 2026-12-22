@@ -1,0 +1,35 @@
+@startuml secuencia-importarPlanDeEstudios
+title importarAsignaturas() — importación del plan de estudios
+skinparam shadowing false
+skinparam responseMessageBelowArrow true
+
+actor Administrador
+participant "ImportarAsignaturasView\n(React)" as UI
+participant "AsignaturasController" as C
+participant "AsignaturasService" as S
+participant "LectorDeFicheros\n(importacion)" as L
+participant "Normalizador\n(importacion)" as N
+participant "PrismaService" as P
+
+Administrador -> UI : selecciona el fichero
+UI -> C : POST /asignaturas/importar/previsualizar (multipart)
+C -> S : previsualizar(archivo)
+S -> L : leerFilas(archivo, columnasPlanDeEstudios)
+L --> S : filas[] (titulación, curso, semestre, tipo, código, nombre, créditos)
+S -> P : grado.findMany() · asignatura.findMany()
+loop por cada fila
+  S -> N : normalizar(nombre)
+  S -> S : resolver por código o nombreNormalizado\nclasificar: asignatura nueva, vínculo nuevo, duplicado o error
+end
+S --> C : ImportPreviewDto (resumen + filas con estado)
+C --> UI : 200 OK
+UI --> Administrador : vista previa
+
+Administrador -> UI : confirma
+UI -> C : POST /asignaturas/importar/confirmar (previewId)
+C -> S : confirmar(previewId)
+S -> P : $transaction: asignatura.createMany(nuevas),\nplanDeEstudios.createMany(vinculos, skipDuplicates)
+S --> C : ImportResultDto
+C --> UI : 200 OK
+UI --> Administrador : resultado (altas, vínculos, errores)
+@enduml

@@ -1,0 +1,38 @@
+@startuml flujoIncidencias
+title Flujo de datos: incidencias del profesorado
+
+|Profesor|
+start
+:Consultar su calendario;
+:Comunicar una incidencia
+sobre un examen;
+|Sistema|
+:Registrar la incidencia
+(estado PENDIENTE);
+|Administrador|
+:Revisar la incidencia
+(estado REVISADA);
+if (¿Requiere cambiar el examen?) then (sí)
+  :Editar el examen
+  (fecha, franja, aulas o vigilantes);
+  |Sistema|
+  :Revalidar las reglas
+  del calendario;
+  |Administrador|
+endif
+if (¿Se resuelve?) then (sí)
+  :Aplicar la solución
+  con un mensaje de respuesta;
+  |Sistema|
+  :Estado RESUELTA,
+  fecha de resolución;
+else (no)
+  |Administrador|
+  :Omitir con un mensaje;
+  |Sistema|
+  :Estado OMITIDA;
+endif
+|Profesor|
+:Consultar la respuesta;
+stop
+@enduml

@@ -1,0 +1,26 @@
+@startuml crearAsignatura-analisis-datos-reales
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Asignaturas Abierto" as AsignaturasAbierto
+
+package crearAsignatura as "crearAsignatura() — datos reales" {
+
+    rectangle #629EF9 CrearAsignaturaView
+    rectangle #b5bd68 AsignaturaController
+    rectangle #F2AC4E AsignaturaRepository
+    rectangle #F2AC4E Asignatura
+    rectangle #F2AC4E PlanDeEstudios
+}
+
+rectangle #CDEBA5 ":Asignatura Abierta" as AsignaturaAbierta
+
+AsignaturasAbierto --> CrearAsignaturaView : crearAsignatura()
+CrearAsignaturaView --> AsignaturaController : crear(codigo, nombre, creditos, planes) : Asignatura
+AsignaturaController --> AsignaturaRepository : existe(codigo, nombreNormalizado) : Boolean
+AsignaturaController --> Asignatura : <<create>>
+AsignaturaController --> PlanDeEstudios : <<create>> por titulación
+AsignaturaController --> AsignaturaRepository : guardar(asignatura, planes)
+CrearAsignaturaView ..> AsignaturaAbierta : <<finalizar>> editarAsignatura(asignaturaNueva)
+CrearAsignaturaView ..> AsignaturasAbierto : <<cancelar>>
+
+@enduml

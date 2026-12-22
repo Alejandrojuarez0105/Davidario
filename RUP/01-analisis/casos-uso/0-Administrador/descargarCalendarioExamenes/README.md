@@ -101,6 +101,45 @@ Análisis de colaboración del caso de uso `descargarCalendarioExamenes()` media
 
 **Código fuente:** [colaboracion.puml](../../../../../modelosUML/01-analisis/casos-uso/0-Administrador/descargarCalendarioExamenes/colaboracion.puml)
 
+## adaptación a los datos reales (v2.0)
+
+> Ampliación de la Entrega 2 (22/12/2026). El análisis anterior se conserva arriba como referencia; esta versión incorpora el [modelo del dominio adaptado](/RUP/00-requisitos/00-modelo-del-dominio/README.md) y las [reglas de planificación](/RUP/00-requisitos/05-reglas-de-planificacion/README.md).
+
+La descarga existente pasa a ser la **versión interna** del calendario. Se genera a partir de los mismos exámenes que la versión para alumnos, e incluye todos los campos internos: aulas, profesores, alumnos y fechas de publicación y revisión.
+
+### cambios respecto al análisis anterior
+
+|Aspecto|Antes|Ahora|Reglas|
+|-|-|-|-|
+|Versión|Única|Versión interna (la de alumnos es `descargarCalendarioAlumnos()`)|RP-20, RP-21|
+|Contenido|Fecha, hora, código, asignatura, profesor y aula|Además: tipo, varias aulas, vigilantes, alumnos, publicación y revisión|RP-21, RP-23|
+|Ámbito|Periodo de fechas|Convocatoria; el profesor obtiene solo sus exámenes y vigilancias|RP-01|
+
+### diagrama de colaboración adaptado
+
+<div align=center>
+
+|![Análisis adaptado: descargarCalendarioExamenes()](/images/01-analisis/casos-uso/0-Administrador/descargarCalendarioExamenes/descargarCalendarioExamenes-analisis-datos-reales.svg)|
+|-|
+|**Disciplina**: Análisis RUP<br>**Enfoque**: Diagrama de colaboración MVC adaptado a los datos reales|
+
+</div>
+
+### clases nuevas o modificadas
+
+- **ConsultarCalendarioView** (Vista, modificada): elige la convocatoria y el formato (CSV o PDF).
+- **CalendarioController** (Control, modificada): obtiene los exámenes de la convocatoria según el actor y solicita la exportación.
+- **ExamenRepository** (Entidad, modificada): proporciona los exámenes con sus asignaciones de aula y vigilantes.
+- **CalendarioInterno** (Entidad, nueva): proyección completa del calendario (RP-21).
+
+### secuencia de operaciones adaptada
+
+1. `ConsultarCalendarioView` → `CalendarioController.generarVersionInterna(convocatoria, formato)`.
+2. `ExamenRepository.obtenerPorConvocatoria()` según el actor (el profesor, solo sus exámenes).
+3. `<<create>>` de `CalendarioInterno` y `ExportService.exportar()`.
+
+**Código fuente:** [colaboracion-datos-reales.puml](/modelosUML/01-analisis/casos-uso/0-Administrador/descargarCalendarioExamenes/colaboracion-datos-reales.puml)
+
 ## referencias
 
 - [Especificación detallada: descargarCalendarioExamenes()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/descargarCalendarioExamenes/descargarCalendarioExamenes.md)

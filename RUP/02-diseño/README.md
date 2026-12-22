@@ -68,6 +68,14 @@ Modelado detallado de entidades, tipos de datos técnicos y esquemas de persiste
 
 </div>
 
+## Adaptación a los datos reales (Entrega 2)
+
+Diseño de los cambios que exigen los [datos reales de la universidad](/RUP/00-requisitos/04-datos-reales/README.md) y las [reglas de planificación](/RUP/00-requisitos/05-reglas-de-planificacion/README.md). Los artefactos anteriores se conservan como referencia.
+
+- [Modelo de datos adaptado](modelo-de-datos-reales/README.md) - Plan de estudios N:M, convocatorias, equivalencias y exámenes en varias aulas; esquema Prisma propuesto y plan de migración.
+- [Algoritmo de generación](algoritmo-de-generacion/README.md) - Algoritmo voraz con ordenación por dificultad, reglas duras y blandas, reparto en varias aulas y vigilantes.
+- [Arquitectura y secuencias](arquitectura-datos-reales/README.md) - Módulos nuevos (`convocatorias`, `equivalencias`, `calendario`, `planificacion`, `importacion`), endpoints y diagramas de secuencia de generar, importar, editar y publicar.
+
 ## Configuración y Estructura del Proyecto
 
 Definición de la estructura de directorios, configuraciones técnicas iniciales y esquema de base de datos para materializar la arquitectura en código ejecutable.

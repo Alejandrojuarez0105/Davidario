@@ -173,3 +173,36 @@ Se presentan diagramas individuales para:
 - `completarConsulta()`: Retorno al menú tras consulta
 
 ---
+
+## Ampliación con los datos reales (Entrega 2)
+
+> Añadida el 22/12/2026. El diagrama del Administrador de arriba se conserva como referencia; esta versión mantiene todos sus estados y transiciones y añade los que necesitan los datos reales. Los diagramas del Profesor y del Alumno no cambian.
+
+<div align=center>
+
+**Diagrama de contexto – Administrador (datos reales)**
+
+|       ![](/images/00-requisitos/01-casos-de-uso/2-DiagramaDeContexto/0-Administrador/DiagramaDeContextoAdministradorDatosReales.svg)        |
+| :--------------------------------------------------------------------------------------------------------------------: |
+| [Código fuente](/modelosUML/00-requisitos/01-casos-de-uso/2-DiagramaDeContexto/0-Administrador/DiagramaDeContextoAdministradorDatosReales.puml) |
+
+</div>
+
+### Estados añadidos
+
+| Estado | Descripción | Función Principal |
+| --- | --- | --- |
+| **EQUIVALENCIAS_ABIERTO** | Listado de grupos de equivalencia | CRUD e importación de equivalencias |
+| **EQUIVALENCIA_ABIERTA** | Formulario de edición de un grupo | Asignaturas que comparten el mismo examen |
+| **CONVOCATORIAS_ABIERTO** | Listado de convocatorias | CRUD de convocatorias |
+| **CONVOCATORIA_ABIERTA** | Formulario de edición de una convocatoria | Fechas, franjas, festivos y ventanas por curso |
+
+### Transiciones añadidas
+
+- **Equivalencias y convocatorias**: siguen el mismo patrón que el resto de entidades (`abrir`, `crear`, `editar`, `eliminar` y `completarGestion()`); las equivalencias también se importan.
+- `descargarCalendarioAlumnos()`: descarga de la versión para alumnos desde `CALENDARIO_ABIERTO`.
+- `listarConflictosExamenes()`: además de la ruta desde `PROFESOR_ABIERTO`, se puede ejecutar desde `CALENDARIO_GENERADO` para toda la convocatoria.
+- `editarExamen()`: `CALENDARIO_GENERADO` → `EXAMEN_ABIERTO`, para resolver un conflicto.
+- `asignarProfesorAExamen()`: además de la ruta desde `PROFESOR_ABIERTO`, se puede ejecutar desde `EXAMEN_ABIERTO` para asignar los vigilantes de ese examen.
+
+---

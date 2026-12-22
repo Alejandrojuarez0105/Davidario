@@ -1,0 +1,27 @@
+@startuml crearEquivalencia-analisis
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Equivalencias Abierto" as EquivalenciasAbierto
+
+package crearEquivalencia as "crearEquivalencia()" {
+
+    rectangle #629EF9 CrearEquivalenciaView
+    rectangle #b5bd68 EquivalenciaController
+    rectangle #F2AC4E AsignaturaRepository
+    rectangle #F2AC4E GrupoEquivalenciaRepository
+    rectangle #F2AC4E GrupoDeEquivalencia
+}
+
+rectangle #CDEBA5 ":Equivalencia Abierta" as EquivalenciaAbierta
+
+EquivalenciasAbierto --> CrearEquivalenciaView : crearEquivalencia()
+CrearEquivalenciaView --> EquivalenciaController : buscarAsignaturas(criterio)
+EquivalenciaController --> AsignaturaRepository : buscarPorCriterio(criterio)
+CrearEquivalenciaView --> EquivalenciaController : crear(nombre, asignaturas) : GrupoDeEquivalencia
+EquivalenciaController --> GrupoEquivalenciaRepository : perteneceAGrupo(asignaturas) : Boolean
+EquivalenciaController --> GrupoDeEquivalencia : <<create>>
+EquivalenciaController --> GrupoEquivalenciaRepository : guardar(grupo)
+CrearEquivalenciaView ..> EquivalenciaAbierta : <<finalizar>> editarEquivalencia(grupoNuevo)
+CrearEquivalenciaView ..> EquivalenciasAbierto : <<cancelar>>
+
+@enduml

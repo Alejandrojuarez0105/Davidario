@@ -1,0 +1,25 @@
+@startuml descargarCalendarioExamenes-analisis-datos-reales
+skinparam linetype polyline
+
+rectangle #CDEBA5 ":Calendario Abierto" as CalendarioAbierto
+
+package descargarCalendarioExamenes as "descargarCalendarioExamenes() — datos reales" {
+
+    rectangle #629EF9 ConsultarCalendarioView
+    rectangle #b5bd68 CalendarioController
+    rectangle #F2AC4E ExamenRepository
+    rectangle #F2AC4E CalendarioInterno
+    rectangle #F2AC4E ExportService
+}
+
+rectangle #CDEBA5 ":Calendario Abierto" as CalendarioSalida
+
+CalendarioAbierto -r-> ConsultarCalendarioView : descargarCalendarioExamenes()
+ConsultarCalendarioView -d-> CalendarioController : generarVersionInterna(convocatoria, formato) : File
+CalendarioController --> ExamenRepository : obtenerPorConvocatoria(convocatoria, actor)
+CalendarioController --> CalendarioInterno : <<create>>
+CalendarioController --> ExportService : exportar(calendarioInterno, formato) : File
+ConsultarCalendarioView ..> CalendarioSalida : <<finalizar>>
+ConsultarCalendarioView ..> CalendarioSalida : <<cancelar>>
+
+@enduml

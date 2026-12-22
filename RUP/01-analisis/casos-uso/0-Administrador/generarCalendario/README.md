@@ -112,6 +112,57 @@ Análisis de colaboración del caso de uso `generarCalendario()` mediante el pat
 
 **Código fuente:** [colaboracion.puml](../../../../../modelosUML/01-analisis/casos-uso/0-Administrador/generarCalendario/colaboracion.puml)
 
+## adaptación a los datos reales (v2.0)
+
+> Ampliación de la Entrega 2 (22/12/2026). El análisis anterior se conserva arriba como referencia; esta versión incorpora el [modelo del dominio adaptado](/RUP/00-requisitos/00-modelo-del-dominio/README.md) y las [reglas de planificación](/RUP/00-requisitos/05-reglas-de-planificacion/README.md).
+
+La generación pasa a trabajar **por convocatoria** y sobre **exámenes construidos** a partir del plan de estudios y de las equivalencias: un único examen por asignatura compartida o grupo de equivalencia. Cada examen se coloca solo en huecos que cumplen las reglas duras, se reparte en una o varias aulas (pudiendo compartirlas con otro examen intercalado) y recibe sus vigilantes. Las reglas blandas generan avisos, y los exámenes sin hueco quedan sin asignar con su motivo.
+
+### cambios respecto al análisis anterior
+
+|Aspecto|Antes|Ahora|Reglas|
+|-|-|-|-|
+|Parámetros|Fecha de inicio y fin y franjas sueltas|Una `Convocatoria` (semestre, fechas, franjas, festivos y ventanas por curso)|RP-01 a RP-04|
+|Exámenes de partida|Exámenes ya creados, uno por asignatura|Construidos por el sistema: uno por asignatura compartida o grupo de equivalencia del semestre|RP-16, RP-17|
+|Restricción de alumnos|Solo separación por grado y año|Reglas por grado y curso con distinción entre obligatorias y optativas|RP-09 a RP-12|
+|Aulas|Una por examen, a capacidad completa|Varias aulas por examen, aforo de examen a la mitad e intercalado de dos exámenes|RP-05 a RP-08|
+|Profesores|Uno por examen|Profesor de la asignatura más un vigilante por aula adicional|RP-14, RP-15|
+|Resultado|Asignados y no asignados|Asignados, avisos (reglas blandas) y sin asignar con su motivo|RP-12|
+
+### diagrama de colaboración adaptado
+
+<div align=center>
+
+|![Análisis adaptado: generarCalendario()](/images/01-analisis/casos-uso/0-Administrador/generarCalendario/generarCalendario-analisis-datos-reales.svg)|
+|-|
+|**Disciplina**: Análisis RUP<br>**Enfoque**: Diagrama de colaboración MVC adaptado a los datos reales|
+
+</div>
+
+### clases nuevas o modificadas
+
+- **GenerarCalendarioView** (Vista, modificada): selecciona la convocatoria y presenta asignados, avisos y sin asignar.
+- **CalendarioController** (Control, modificada): orquesta la generación de la convocatoria y delega en el motor.
+- **MotorDeGeneracion** (Control, nueva): construye y ordena los exámenes, busca huecos que cumplan las reglas duras, reparte aulas y asigna vigilantes.
+- **ValidadorDeReglas** (Control, nueva): evalúa las reglas duras y blandas de un examen en una fecha, franja y conjunto de aulas; lo reutilizan la generación, la edición y la detección de conflictos.
+- **ConvocatoriaRepository** (Entidad, nueva): proporciona la convocatoria con sus franjas y ventanas.
+- **PlanDeEstudiosRepository** (Entidad, nueva): proporciona las asignaturas del semestre con sus titulaciones, cursos y tipos.
+- **GrupoEquivalenciaRepository** (Entidad, nueva): proporciona los grupos de equivalencia.
+- **MatriculaRepository** (Entidad, nueva): proporciona el número de alumnos por asignatura.
+- **Examen** (Entidad, modificada): examen de la convocatoria con sus asignaturas, franja, asignaciones de aula y vigilantes.
+- **GeneracionResult** (Entidad, modificada): balance de la generación: asignados, avisos y sin asignar con su motivo.
+
+### secuencia de operaciones adaptada
+
+1. `GenerarCalendarioView` → `CalendarioController.generar(convocatoriaId)` → `ConvocatoriaRepository.buscarPorId()`.
+2. `MotorDeGeneracion.ejecutar(convocatoria)` carga el plan de estudios del semestre, las equivalencias, las matrículas, las aulas y los profesores.
+3. **Construcción**: agrupa asignaturas compartidas y equivalentes en exámenes, calcula sus alumnos y los grupos de grado y curso afectados, y los ordena de más difícil a más fácil.
+4. **Asignación**: para cada examen recorre días y franjas de su ventana; `ValidadorDeReglas.evaluar()` descarta los huecos que incumplen una regla dura y señala las blandas.
+5. **Aulas y vigilantes**: reparte los alumnos en aulas (prefiriendo aulas compartidas y pocas aulas) y asigna profesor y vigilantes.
+6. **Resultado**: `GeneracionResult` con asignados, avisos y sin asignar; revisión de conflictos y confirmación del calendario.
+
+**Código fuente:** [colaboracion-datos-reales.puml](/modelosUML/01-analisis/casos-uso/0-Administrador/generarCalendario/colaboracion-datos-reales.puml)
+
 ## referencias
 
 - [Especificación detallada: generarCalendario()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/generarCalendario/generarCalendario.md)

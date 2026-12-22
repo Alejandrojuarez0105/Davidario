@@ -96,6 +96,43 @@ Análisis de colaboración del caso de uso `crearAsignatura()` mediante el patr�
 
 **Código fuente:** [colaboracion.puml](../../../../../modelosUML/01-analisis/casos-uso/0-Administrador/crearAsignatura/colaboracion.puml)
 
+## adaptación a los datos reales (v2.0)
+
+> Ampliación de la Entrega 2 (22/12/2026). El análisis anterior se conserva arriba como referencia; esta versión incorpora el [modelo del dominio adaptado](/RUP/00-requisitos/00-modelo-del-dominio/README.md) y las [reglas de planificación](/RUP/00-requisitos/05-reglas-de-planificacion/README.md).
+
+La creación manual sigue el mismo modelo que la importación: la asignatura se crea una vez y se vincula a **una o varias titulaciones**, con su curso, semestre y tipo en cada una.
+
+### cambios respecto al análisis anterior
+
+|Aspecto|Antes|Ahora|Reglas|
+|-|-|-|-|
+|Titulación|Un único grado obligatorio|Una o varias titulaciones, cada una con curso, semestre y tipo|RP-16|
+|Duplicados|Solo por código|Por código y por nombre normalizado|RP-19|
+
+### diagrama de colaboración adaptado
+
+<div align=center>
+
+|![Análisis adaptado: crearAsignatura()](/images/01-analisis/casos-uso/0-Administrador/crearAsignatura/crearAsignatura-analisis-datos-reales.svg)|
+|-|
+|**Disciplina**: Análisis RUP<br>**Enfoque**: Diagrama de colaboración MVC adaptado a los datos reales|
+
+</div>
+
+### clases nuevas o modificadas
+
+- **CrearAsignaturaView** (Vista, modificada): permite añadir varias filas de plan de estudios (titulación, curso, semestre y tipo).
+- **AsignaturaController** (Control, modificada): valida que no exista la asignatura por código ni por nombre normalizado y crea sus vínculos.
+- **PlanDeEstudios** (Entidad, nueva): vínculo con cada titulación, con curso, semestre y tipo.
+
+### secuencia de operaciones adaptada
+
+1. `CrearAsignaturaView` → `AsignaturaController.crear(codigo, nombre, creditos, planes)`.
+2. Validación de duplicados por código y nombre normalizado.
+3. `<<create>>` de `Asignatura` y de un `PlanDeEstudios` por titulación; guardado conjunto.
+
+**Código fuente:** [colaboracion-datos-reales.puml](/modelosUML/01-analisis/casos-uso/0-Administrador/crearAsignatura/colaboracion-datos-reales.puml)
+
 ## referencias
 
 - [Especificación detallada: crearAsignatura()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/crearAsignatura/crearAsignatura.md)
