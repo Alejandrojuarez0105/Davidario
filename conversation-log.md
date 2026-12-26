@@ -1421,3 +1421,27 @@ Se detuvieron al inicio dos watchers de backend huérfanos de sesiones previas (
 - **Criterios para la importación:** el código `CSJ046` repetido en dos asignaturas es un error del fichero, por lo que se avisará sin fusionarlas; cuando una asignatura cambie de nombre según la titulación, se mostrará el de cada una, lo que exige ampliar el modelo de datos. De momento no hay festivos en la convocatoria de enero de 2027.
 
 **Siguientes pasos:** importación del plan de estudios y de las equivalencias desde Excel, con la ampliación del modelo para los nombres por titulación; después, motor de generación, pantallas restantes y segunda fase de la migración.
+
+## [26/12/2026 21:17] Sesión 100: Importación de datos con vista previa (Entrega 3)
+
+**Prompt:** Continuar la Entrega 3 con el bloque de importación: cargar grados, asignaturas, aulas, profesores, alumnos y equivalencias desde Excel, CSV o texto, mantener la creación manual y probar a fondo todos los caminos. Corregir las incidencias encontradas al cargar los datos reales.
+
+**Resultado:**
+1. **Backend:** módulo `importacion`, común a los seis tipos, con tres operaciones: consultar el formato, previsualizar y confirmar. Lee `.xlsx`, `.csv`, `.txt` y texto pegado, y reconoce el calendario de la universidad. Sustituye a los *endpoints* de importación anteriores.
+2. **Vista previa:** muestra lo nuevo, lo que cambia y los errores con sus filas antes de guardar. Las filas con errores no se importan, repetir un fichero no duplica datos y, si los datos cambian entre la revisión y la confirmación, se pide revisar de nuevo.
+3. **Asignaturas en varias titulaciones:** cada una con su curso, semestre, tipo y nombre propio, tanto al importar como en el formulario de creación y edición. Al eliminar un grado se conservan las asignaturas que comparte con otros.
+4. **Migraciones:** `20261226213000_nombre_por_titulacion` y `20261226220000_restricciones_aula_y_creditos`, aplicadas a la base de datos local con copia de seguridad previa.
+5. **Frontend:** pantalla de importación común a los seis tipos y nueva pantalla para las equivalencias. Los buscadores ignoran los acentos y, en profesores y alumnos, el dominio del correo.
+6. **Documentación:** nuevo caso de uso `importarEquivalencias()`, adaptación de las cinco importaciones existentes y de los casos afectados, modelo de datos, arquitectura, índices y totales.
+7. **Carga de datos reales** en la base local: 18 titulaciones, 28 aulas, 173 asignaturas con 387 vínculos del plan de estudios y 124 profesores. Ni los ficheros ni los datos se incorporan al repositorio.
+
+**Verificación:** 377 comprobaciones de la API (formatos, permisos, ficheros dañados, errores de datos, operaciones simultáneas, 5.000 alumnos y gestión manual) y 24 de las pantallas en Chrome, sobre bases de datos temporales; repetidas las de equivalencias, convocatorias y franjas; 28 búsquedas comprobadas en las seis pantallas con buscador adaptado; 833 enlaces locales, 0 rotos. Tras la carga, se compararon los datos guardados con los ficheros, sin diferencias.
+
+**Decisión:**
+- La importación solo añade o actualiza; nunca elimina. Los exámenes no se importan: se crean a mano o con el generador.
+- **Códigos corregidos:** `CSJ047` para «Producción e Industria Audiovisual» (pendiente de comunicarlo a Ordenación Académica), `CSJ124` para «Dirección Artística» e `IYA046` para «Diseño e Innovación Alimentaria». «Ciberinteligencia» queda fuera hasta que tenga código.
+- Los créditos (6) y los correos de los profesores siguen siendo provisionales. Los profesores se importan sin asignaturas, porque el calendario mezcla docentes y vigilantes.
+- No hay un listado de alumnos: el motor usará el número de alumnos que el calendario indica para cada examen y turno. Un 0 significa que ya están contados en otra titulación.
+- Las equivalencias las gestionará Ordenación Académica.
+
+**Siguientes pasos:** motor de generación y sus pruebas, con la carga del número de alumnos por examen; después, pantallas restantes y segunda fase de la migración.
