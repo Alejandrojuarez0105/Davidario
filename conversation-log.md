@@ -1401,3 +1401,23 @@ Se detuvieron al inicio dos watchers de backend huérfanos de sesiones previas (
 - **Pendiente de consultar a Ordenación Académica:** el código `CSJ046` corresponde a dos asignaturas distintas («Análisis de la Conducta Deportiva» y «Producción e Industria Audiovisual»), y algunas asignaturas cambian de nombre según la titulación con el mismo código («Matemáticas» y «Matemáticas I»). El modelo admite un único nombre por código, por lo que debe resolverse antes de la importación.
 
 **Siguientes pasos:** módulo de convocatorias (backend, pantallas y documentación); después, importación, motor de generación y segunda fase de la migración. Queda por corregir la falta de `tsconfig.json` en el frontend, que impide usar `npm run build`.
+
+## [26/12/2026 20:49] Sesión 99: Gestión de convocatorias (Entrega 3)
+
+**Prompt:** Continuar la Entrega 3 con el bloque de convocatorias, con el mismo esquema que equivalencias: backend, pantallas de abrir, crear, editar y eliminar, y documentación de los casos de uso. Corregir las incidencias encontradas al probarlo con los datos reales.
+
+**Resultado:**
+1. **Backend:** módulo `convocatorias` con listado, consulta, creación, edición (`PATCH`) y eliminación. Cada convocatoria reúne curso académico, semestre, fechas, franjas, festivos y fechas propias por curso, con la opción de exigir o no el día libre.
+2. **Validación en el servidor:** fechas acordes con el curso académico, festivos y fechas propias dentro del periodo, una sola convocatoria por curso académico y semestre, y ningún solape de fechas entre convocatorias.
+3. **Frontend:** cuatro pantallas con un formulario común, que propone las cuatro franjas habituales, filtros por curso académico y semestre, y acceso desde el panel del Administrador. `mensajeDeError` pasa a `core/errores.ts`, compartido con equivalencias.
+4. **Exámenes:** crear y editar examen ofrecen las franjas de la convocatoria que incluye la fecha elegida (`useFranjas`), en lugar de cuatro horas fijas. Al editar se conserva la hora especial que ya tuviera el examen.
+5. **Documentación de los cuatro casos de uso:** detalle, prototipo, diseño y desarrollo, con sus diagramas; índices y totales actualizados.
+
+**Verificación:** 45 comprobaciones de la API (permisos, validación, solapes y operaciones simultáneas) y 29 de las pantallas en Chrome, sobre una base de datos temporal con datos ficticios; repetidas las de equivalencias tras mover el código compartido; 730 enlaces locales comprobados, 0 rotos. La prueba del usuario con los datos reales detectó dos incidencias, ya corregidas: las franjas añadidas no aparecían en los exámenes y se admitían dos semestres con las mismas fechas.
+
+**Decisión:**
+- Al editar una convocatoria con calendario, vuelve a borrador y queda pendiente de regenerar, con aviso previo. Una convocatoria confirmada no se puede eliminar.
+- El generador actual todavía no usa las franjas ni las fechas de la convocatoria, y los exámenes creados a mano aún no se asocian a ella. Ambos cambios corresponden a los bloques del motor de generación y de las pantallas de exámenes.
+- **Criterios para la importación:** el código `CSJ046` repetido en dos asignaturas es un error del fichero, por lo que se avisará sin fusionarlas; cuando una asignatura cambie de nombre según la titulación, se mostrará el de cada una, lo que exige ampliar el modelo de datos. De momento no hay festivos en la convocatoria de enero de 2027.
+
+**Siguientes pasos:** importación del plan de estudios y de las equivalencias desde Excel, con la ampliación del modelo para los nombres por titulación; después, motor de generación, pantallas restantes y segunda fase de la migración.
