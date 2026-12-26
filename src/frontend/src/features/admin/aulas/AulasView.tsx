@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { coincide } from '../../../core/texto';
 import { useAulas } from '../../../hooks/useAulas';
 
 const AulasView: React.FC = () => {
@@ -39,11 +40,7 @@ const AulasView: React.FC = () => {
     }
   };
 
-  const aulasFiltradas = aulas.filter(aula => 
-    aula.codigo.toLowerCase().includes(busqueda.toLowerCase()) || 
-    aula.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
-    aula.ubicacion.toLowerCase().includes(busqueda.toLowerCase())
-  );
+  const aulasFiltradas = aulas.filter((aula) => coincide(busqueda, aula.codigo, aula.nombre, aula.ubicacion));
 
   return (
     <div style={{ 

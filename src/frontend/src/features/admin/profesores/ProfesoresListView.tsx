@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { coincide, correoParaBuscar } from '../../../core/texto';
 import { useProfesores } from '../../../hooks/useProfesores';
 import { Profesor } from '../../../services/profesores.service';
 
@@ -44,15 +45,15 @@ const ProfesoresListView: React.FC = () => {
 
   const getCodigo = (profesor: Profesor) => profesor.codigo ?? '';
 
-  const profesoresFiltrados = profesores.filter(profesor => {
-    const nombreCompleto = `${profesor.usuario?.nombre || ''} ${profesor.usuario?.apellido || ''}`.toLowerCase();
-    const email = (profesor.usuario?.email || '').toLowerCase();
-    const depto = (profesor.departamento || '').toLowerCase();
-    const codigo = getCodigo(profesor).toLowerCase();
-    const query = busqueda.toLowerCase();
-
-    return nombreCompleto.includes(query) || email.includes(query) || depto.includes(query) || codigo.includes(query);
-  });
+  const profesoresFiltrados = profesores.filter((profesor) =>
+    coincide(
+      busqueda,
+      `${profesor.usuario?.nombre ?? ''} ${profesor.usuario?.apellido ?? ''}`,
+      correoParaBuscar(profesor.usuario?.email, busqueda),
+      profesor.departamento,
+      getCodigo(profesor),
+    )
+  );
 
   return (
     <div style={{ 

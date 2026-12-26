@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { coincide } from '../../../core/texto';
 import { useGrados } from '../../../hooks/useGrados';
 import { gradosService } from '../../../services/grados.service';
 
@@ -40,10 +41,7 @@ const GradosView: React.FC = () => {
     navigate('/admin/grados/eliminar', { state: { degrees: degreesToDelete } });
   };
 
-  const gradosFiltrados = grados.filter(grado => 
-    grado.codigo.toLowerCase().includes(busqueda.toLowerCase()) || 
-    grado.nombre.toLowerCase().includes(busqueda.toLowerCase())
-  );
+  const gradosFiltrados = grados.filter((grado) => coincide(busqueda, grado.codigo, grado.nombre));
 
   return (
     <div style={{ 

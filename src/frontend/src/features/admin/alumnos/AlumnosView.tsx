@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { coincide, correoParaBuscar } from '../../../core/texto';
 import { useAlumnos } from '../../../hooks/useAlumnos';
 
 const AlumnosView: React.FC = () => {
@@ -43,14 +44,14 @@ const AlumnosView: React.FC = () => {
     }
   };
 
-  const alumnosFiltrados = alumnos.filter(alumno => {
-    const nombreCompleto = `${alumno.usuario?.nombre || ''} ${alumno.usuario?.apellido || ''}`.toLowerCase();
-    const matricula = (alumno.matricula || '').toLowerCase();
-    const email = (alumno.usuario?.email || '').toLowerCase();
-    const query = busqueda.toLowerCase();
-
-    return nombreCompleto.includes(query) || matricula.includes(query) || email.includes(query);
-  });
+  const alumnosFiltrados = alumnos.filter((alumno) =>
+    coincide(
+      busqueda,
+      `${alumno.usuario?.nombre ?? ''} ${alumno.usuario?.apellido ?? ''}`,
+      correoParaBuscar(alumno.usuario?.email, busqueda),
+      alumno.matricula,
+    )
+  );
 
   // Helper function to mock course for display consistency with the prototype
   const getCurso = (matricula: string) => {

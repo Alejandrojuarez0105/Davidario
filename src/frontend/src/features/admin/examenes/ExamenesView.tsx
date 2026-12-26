@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { coincide } from '../../../core/texto';
 import { useExamenes } from '../../../hooks/useExamenes';
 import { Asignatura, asignaturasService } from '../../../services/asignaturas.service';
 
@@ -62,11 +63,8 @@ const ExamenesView: React.FC = () => {
     e.profesor ? `${e.profesor.usuario.nombre} ${e.profesor.usuario.apellido}` : '';
   const codigoAula = (e: typeof examenes[number]) => e.aula?.codigo || '';
 
-  const examenesFiltrados = examenes.filter(examen =>
-    examen.codigo.toLowerCase().includes(busqueda.toLowerCase()) ||
-    examen.asignatura.toLowerCase().includes(busqueda.toLowerCase()) ||
-    nombreProfesor(examen).toLowerCase().includes(busqueda.toLowerCase()) ||
-    codigoAula(examen).toLowerCase().includes(busqueda.toLowerCase())
+  const examenesFiltrados = examenes.filter((examen) =>
+    coincide(busqueda, examen.codigo, examen.asignatura, nombreProfesor(examen), codigoAula(examen))
   );
 
   const formatearFecha = (fechaStr: string) => {

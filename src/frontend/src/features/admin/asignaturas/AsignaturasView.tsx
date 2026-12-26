@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { normalizar } from '../../../core/texto';
+import { coincide } from '../../../core/texto';
 import { useAsignaturas } from '../../../hooks/useAsignaturas';
 
 const AsignaturasView: React.FC = () => {
@@ -40,11 +40,8 @@ const AsignaturasView: React.FC = () => {
     navigate('/admin/asignaturas/eliminar', { state: { subjects: subjectsToDelete } });
   };
 
-  const buscado = normalizar(busqueda);
   const asignaturasFiltradas = asignaturas.filter((asig) =>
-    [asig.codigo, asig.nombre, ...asig.planes.flatMap((p) => [p.grado.codigo, p.nombre ?? ''])].some((t) =>
-      normalizar(t).includes(buscado)
-    )
+    coincide(busqueda, asig.codigo, asig.nombre, ...asig.planes.flatMap((p) => [p.grado.codigo, p.nombre]))
   );
 
   return (
