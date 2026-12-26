@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { equivalenciasService, GrupoEquivalencia, mensajeDeError } from '../../../services/equivalencias.service';
+import { mensajeDeError } from '../../../core/errores';
+import { equivalenciasService, GrupoEquivalencia } from '../../../services/equivalencias.service';
 import FormularioEquivalencia, { botonFormulario, validarEquivalencia } from './FormularioEquivalencia';
 
 const EditarEquivalenciaView: React.FC = () => {

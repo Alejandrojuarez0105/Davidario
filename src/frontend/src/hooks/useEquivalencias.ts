@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { equivalenciasService, GrupoEquivalencia, mensajeDeError } from '../services/equivalencias.service';
+import { mensajeDeError } from '../core/errores';
+import { equivalenciasService, GrupoEquivalencia } from '../services/equivalencias.service';
 
 export const useEquivalencias = () => {
   const [grupos, setGrupos] = useState<GrupoEquivalencia[]>([]);

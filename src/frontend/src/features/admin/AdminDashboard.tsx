@@ -118,6 +118,8 @@ const AdminDashboard: React.FC = () => {
       navigate('/admin/asignaturas');
     } else if (modulo === 'equivalencias') {
       navigate('/admin/equivalencias');
+    } else if (modulo === 'convocatorias') {
+      navigate('/admin/convocatorias');
     } else if (modulo === 'examenes') {
       navigate('/admin/examenes');
     } else if (modulo === 'aulas') {
@@ -281,6 +283,7 @@ const AdminDashboard: React.FC = () => {
             { id: 'profesores', icon: '👨‍🏫', name: 'Profesores' },
             { id: 'aulas', icon: '🏛️', name: 'Aulas' },
             { id: 'alumnos', icon: '👨‍🎓', name: 'Alumnos' },
+            { id: 'convocatorias', icon: '🗓️', name: 'Convocatorias' },
             { id: 'examenes', icon: '📝', name: 'Exámenes' },
             { id: 'calendario', icon: '📅', name: 'Calendario' },
             { id: 'incidencias', icon: '🔧', name: 'Incidencias' }

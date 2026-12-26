@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { AsignaturaSeleccionable, coincide, equivalenciasService, mensajeDeError } from '../../../services/equivalencias.service';
+import { mensajeDeError } from '../../../core/errores';
+import { AsignaturaSeleccionable, coincide, equivalenciasService } from '../../../services/equivalencias.service';
 
 const MAX_RESULTADOS = 50;
 

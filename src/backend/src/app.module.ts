@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from './modules/auth/auth.module';
 import { GradosModule } from './modules/grados/grados.module';
 import { AsignaturasModule } from './modules/asignaturas/asignaturas.module';
+import { ConvocatoriasModule } from './modules/convocatorias/convocatorias.module';
 import { EquivalenciasModule } from './modules/equivalencias/equivalencias.module';
 import { ExamenesModule } from './modules/examenes/examenes.module';
 import { AulasModule } from './modules/aulas/aulas.module';
@@ -13,7 +14,7 @@ import { AlumnoModule } from './modules/alumno/alumno.module';
 import { PrismaService } from './common/prisma.service';
 
 @Module({
-  imports: [AuthModule, GradosModule, AsignaturasModule, EquivalenciasModule, ExamenesModule, AulasModule, AlumnosModule, ProfesoresModule, ProfesorModule, IncidenciasModule, AlumnoModule],
+  imports: [AuthModule, GradosModule, AsignaturasModule, EquivalenciasModule, ConvocatoriasModule, ExamenesModule, AulasModule, AlumnosModule, ProfesoresModule, ProfesorModule, IncidenciasModule, AlumnoModule],
   controllers: [],
   providers: [PrismaService],
 })
