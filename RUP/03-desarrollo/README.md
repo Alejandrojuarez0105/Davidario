@@ -81,6 +81,7 @@ A continuación se detallan las especificaciones de implementación por actor y 
 - [crearEquivalencia](casos-uso/0-Administrador/crearEquivalencia/README.md) - Implementación de la creación manual de un grupo.
 - [editarEquivalencia](casos-uso/0-Administrador/editarEquivalencia/README.md) - Implementación de la edición de un grupo.
 - [eliminarEquivalencia](casos-uso/0-Administrador/eliminarEquivalencia/README.md) - Implementación de la eliminación de grupos sin eliminar sus asignaturas.
+- [importarEquivalencias](casos-uso/0-Administrador/importarEquivalencias/README.md) - Implementación de la importación desde Excel, CSV o texto.
 
 #### Gestión de Convocatorias
 - [abrirConvocatorias](casos-uso/0-Administrador/abrirConvocatorias/README.md) - Implementación del listado y los filtros de convocatorias.

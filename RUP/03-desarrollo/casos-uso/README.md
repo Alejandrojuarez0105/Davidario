@@ -44,6 +44,7 @@ Esta carpeta centraliza los informes técnicos de implementación para cada caso
 - [crearEquivalencia](0-Administrador/crearEquivalencia/README.md) - Implementación de la creación manual de un grupo.
 - [editarEquivalencia](0-Administrador/editarEquivalencia/README.md) - Implementación de la edición de un grupo.
 - [eliminarEquivalencia](0-Administrador/eliminarEquivalencia/README.md) - Implementación de la eliminación de grupos sin eliminar sus asignaturas.
+- [importarEquivalencias](0-Administrador/importarEquivalencias/README.md) - Implementación de la importación desde Excel, CSV o texto.
 
 #### Gestión de Convocatorias
 - [abrirConvocatorias](0-Administrador/abrirConvocatorias/README.md) - Implementación del listado y los filtros de convocatorias.

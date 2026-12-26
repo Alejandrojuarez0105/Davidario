@@ -12,6 +12,15 @@ Implementación de la funcionalidad de registro de nuevas asignaturas académica
 ## Estado
 ✅ **Completado** - Iteración 1
 
+## Adaptación a los datos reales (Entrega 3)
+
+Esta sección sustituye a lo descrito más abajo sobre los datos de la asignatura.
+
+- **Varias titulaciones**: el formulario pide el curso, el semestre, el tipo y, si es distinto, el nombre en cada grado.
+- **Endpoint**: `POST /asignaturas` recibe `{ codigo, nombre, creditos, planes: [{ gradoId, curso, semestre, tipo, nombre }] }`. Responde 400 si algún dato no es válido y 409 si el código o el nombre ya existen.
+- **Créditos**: de 1 a 30.
+- **Código**: [asignatura.dto.ts](/src/backend/src/modules/asignaturas/dto/asignatura.dto.ts) · [FormularioAsignatura.tsx](/src/frontend/src/features/admin/asignaturas/FormularioAsignatura.tsx), común con `editarAsignatura()`
+
 ## Backend
 
 ### Endpoints

@@ -1,0 +1,48 @@
+@startuml secuencia-diseño
+skinparam shadowing false
+skinparam responseMessageBelowArrow true
+
+actor Administrador
+participant "ImportarEquivalenciasView\n(ImportarDatos, React)" as UI <<Component>>
+participant "importacionService\n(Axios)" as F <<Service>>
+participant "ImportacionController\n(NestJS)" as C <<Controller>>
+participant "ImportacionService\n(NestJS)" as Sv <<Service>>
+participant "lector-de-ficheros\ntabla" as L
+participant "EquivalenciasImportador" as I
+database "PostgreSQL" as DB
+
+== Vista previa ==
+Administrador -> UI : Elige un fichero o pega el texto
+Administrador -> UI : Pulsa "Revisar datos"
+UI -> F : previsualizar(tipo, fichero, actualizar)
+F -> C : POST /equivalencias/importar/previsualizar (multipart)
+C -> Sv : previsualizar()
+Sv -> L : leerFichero() y buscarTabla()
+L --> Sv : Filas con sus valores
+Sv -> I : analizar(tx, tabla)
+I -> DB : SELECT asignaturas y grupos
+I -> I : Busca cada asignatura por código\no por nombre normalizado
+I --> Sv : Elementos con su estado, detalle y avisos
+Sv --> UI : 200 OK: resumen, elementos y huella
+UI --> Administrador : Vista previa (no se ha guardado nada)
+
+== Confirmación ==
+Administrador -> UI : Pulsa "Importar"
+UI -> F : confirmar(tipo, fichero, actualizar, huella)
+F -> C : POST /equivalencias/importar/confirmar (multipart)
+C -> Sv : confirmar()
+Sv -> DB : BEGIN y bloqueo de importación
+Sv -> I : analizar(tx, tabla)
+note right: Con los datos de este momento
+alt La huella coincide
+    Sv -> I : guardar(tx, nuevos y actualizados)
+    I -> DB : INSERT grupos y\nUPDATE "Asignatura"
+    Sv -> DB : COMMIT
+    Sv --> UI : 200 OK: resumen
+    UI --> Administrador : Resultado y vuelta al listado
+else Los datos han cambiado desde la vista previa
+    Sv -> DB : ROLLBACK
+    Sv --> UI : 409 Conflict
+    UI --> Administrador : Pide revisar de nuevo
+end
+@enduml

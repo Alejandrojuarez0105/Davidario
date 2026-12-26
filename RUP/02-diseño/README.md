@@ -123,6 +123,7 @@ El diseño detallado de cada caso de uso se organiza en subcarpetas por actor de
 - [crearEquivalencia](casos-uso/0-Administrador/crearEquivalencia/README.md) - Diseño de registro.
 - [editarEquivalencia](casos-uso/0-Administrador/editarEquivalencia/README.md) - Diseño de modificación.
 - [eliminarEquivalencia](casos-uso/0-Administrador/eliminarEquivalencia/README.md) - Diseño de borrado.
+- [importarEquivalencias](casos-uso/0-Administrador/importarEquivalencias/README.md) - Diseño de la carga desde fichero con vista previa.
 
 #### Gestión de Convocatorias
 - [abrirConvocatorias](casos-uso/0-Administrador/abrirConvocatorias/README.md) - Diseño de vista de listado.

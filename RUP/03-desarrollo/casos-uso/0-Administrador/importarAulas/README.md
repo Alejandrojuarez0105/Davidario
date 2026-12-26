@@ -12,6 +12,18 @@ Implementación de la funcionalidad de carga masiva de aulas mediante archivos C
 ## Estado
 ✅ **Completado** - Iteración 1
 
+## Adaptación a los datos reales (Entrega 3)
+
+Esta sección sustituye a lo descrito más abajo sobre el formato, los endpoints y el flujo.
+
+- **Formatos**: Excel (`.xlsx`), CSV y texto (`.txt`), o pegar el texto. Se reconocen el separador, la codificación y la fila de títulos.
+- **Vista previa**: `POST /aulas/importar/previsualizar` muestra lo nuevo, lo que cambia y los errores con sus filas, sin guardar.
+- **Confirmación**: `POST /aulas/importar/confirmar` guarda en una sola transacción. Los errores no se importan y repetir el fichero no duplica datos.
+- **Columnas**: `CÓDIGO` y `CAPACIDAD` obligatorias; `NOMBRE` y `UBICACIÓN` opcionales. La capacidad es la total: el aforo de examen se calcula (RP-05).
+- **Calendario de exámenes**: también se admite. Como no trae la capacidad, se ponen 48 plazas y se avisa.
+- **Online** se guarda como aula virtual, sin límite de aforo.
+- **Código**: [importacion.service.ts](/src/backend/src/modules/importacion/importacion.service.ts) · [aulas.importador.ts](/src/backend/src/modules/importacion/importadores/aulas.importador.ts) · [ImportarDatos.tsx](/src/frontend/src/features/admin/importacion/ImportarDatos.tsx) · [VistaPrevia.tsx](/src/frontend/src/features/admin/importacion/VistaPrevia.tsx)
+
 ## Backend
 
 ### Endpoints

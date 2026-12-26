@@ -32,6 +32,10 @@ Interacción técnica entre las capas de presentación, lógica de negocio y per
 
 </div>
 
+## adaptación a los datos reales (entrega 3)
+
+Desde la Entrega 3, las seis importaciones comparten el módulo `importacion`, con vista previa y confirmación en una transacción. La secuencia actual está en la [arquitectura de los datos reales](/RUP/02-diseño/arquitectura-datos-reales/README.md#importarasignaturas--plan-de-estudios); la anterior se conserva como historia del diseño.
+
 ## especificación de componentes
 
 ### frontend (react)

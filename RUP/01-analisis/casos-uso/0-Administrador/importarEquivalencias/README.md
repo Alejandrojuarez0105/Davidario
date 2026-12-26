@@ -1,7 +1,7 @@
 <div align="right">
 
-|[🏠️](/RUP/README.md)|[ 📊](/images/00-requisitos/01-casos-de-uso/2-DiagramaDeContexto/0-Administrador/DiagramaDeContextoAdministradorDatosReales.svg)|[Casos de uso](/RUP/00-requisitos/01-casos-de-uso/1-CasosDeUso/README.md)|**Análisis**|Diseño|Desarrollo|Pruebas|
-|-|-|-|-|-|-|-|
+|[🏠️](/RUP/README.md)|[ 📊](/images/00-requisitos/01-casos-de-uso/2-DiagramaDeContexto/0-Administrador/DiagramaDeContextoAdministradorDatosReales.svg)|[Casos de uso](/RUP/00-requisitos/01-casos-de-uso/1-CasosDeUso/README.md)|[Detalle](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/importarEquivalencias/importarEquivalencias.md)|**Análisis**|[Diseño](/RUP/02-diseño/casos-uso/0-Administrador/importarEquivalencias/README.md)|[Desarrollo](/RUP/03-desarrollo/casos-uso/0-Administrador/importarEquivalencias/README.md)|Pruebas|
+|-|-|-|-|-|-|-|-|
 
 </div>
 

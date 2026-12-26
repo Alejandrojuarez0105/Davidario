@@ -31,8 +31,8 @@ Mostrar cómo se reparten las responsabilidades de los [análisis adaptados](/RU
 1. **Módulo `planificacion` sin acceso a la base de datos.** `MotorDeGeneracion`, `ValidadorDeReglas` y `RepartidorDeAulas` reciben los datos ya cargados y devuelven resultados. Así se pueden probar con datos ficticios, sin base de datos, y el algoritmo no depende de Prisma.
 2. **Un único validador.** La generación, la creación y edición de exámenes, la asignación de profesores y la lista de conflictos usan `ValidadorDeReglas`. Un conflicto significa lo mismo en todas las pantallas, y una regla nueva se añade en un solo sitio.
 3. **Módulo `calendario` separado de `examenes`.** `examenes` mantiene el CRUD de exámenes; `calendario` agrupa lo que trabaja con la convocatoria completa: generar, confirmar, listar conflictos y descargar las dos versiones. Hoy la generación vive dentro de `examenes.service.ts`.
-4. **Módulo `importacion` compartido.** La lectura de Excel o CSV y la normalización de nombres (RP-19) las usan tanto el plan de estudios como las equivalencias.
-5. **Vista previa antes de importar.** Las importaciones se hacen en dos pasos (`previsualizar` y `confirmar`), y el segundo guarda en una única transacción.
+4. **Módulo `importacion` compartido.** Lee Excel, CSV y texto, y normaliza los nombres (RP-19) para las seis importaciones: grados, asignaturas, aulas, profesores, alumnos y equivalencias. Cada una solo define sus columnas, su análisis y su guardado (`Importador`).
+5. **Vista previa antes de importar.** Las importaciones se hacen en dos pasos (`previsualizar` y `confirmar`), y el segundo guarda en una única transacción. El servidor no conserva la vista previa: al confirmar se envía otra vez el fichero con la `huella` de lo revisado y, si el resultado ya no es el mismo, se responde 409.
 6. **Seguridad sin cambios.** Las rutas nuevas usan `@Roles('Admin')` y `JwtRolesGuard`. Profesores y alumnos solo acceden a la consulta, filtrada por su rol.
 
 ### endpoints nuevos o modificados
@@ -41,8 +41,7 @@ Mostrar cómo se reparten las responsabilidades de los [análisis adaptados](/RU
 |-|-|-|
 |`GET/POST /convocatorias`, `GET/PATCH/DELETE /convocatorias/:id`|`convocatorias`|abrir, crear, editar y eliminar convocatoria|
 |`GET/POST /equivalencias`, `GET/PATCH/DELETE /equivalencias/:id`, `GET /equivalencias/asignaturas`|`equivalencias`|abrir, crear, editar y eliminar equivalencia|
-|`POST /equivalencias/importar/previsualizar`, `POST /equivalencias/importar/confirmar`|`equivalencias`|importarEquivalencias|
-|`POST /asignaturas/importar/previsualizar`, `POST /asignaturas/importar/confirmar`|`asignaturas`|importarAsignaturas (plan de estudios)|
+|`GET /:tipo/importar/formato`, `POST /:tipo/importar/previsualizar`, `POST /:tipo/importar/confirmar`|`importacion`|importarGrados, importarAsignaturas, importarAulas, importarProfesores, importarAlumnos e importarEquivalencias|
 |`POST /calendario/convocatorias/:id/generar`|`calendario`|generarCalendario|
 |`POST /calendario/convocatorias/:id/confirmar`|`calendario`|confirmar el calendario|
 |`GET /calendario/convocatorias/:id/conflictos?profesorId`|`calendario`|listarConflictosExamenes (de toda la convocatoria o de un profesor)|
@@ -66,7 +65,7 @@ Carga los datos de la convocatoria, delega en el motor (sin base de datos) y gua
 
 ### importarAsignaturas() — plan de estudios
 
-Lee el fichero, normaliza los nombres, distingue asignaturas nuevas de vínculos nuevos y guarda todo en una transacción tras la confirmación. La importación de equivalencias sigue el mismo esquema.
+Lee el fichero, normaliza los nombres, distingue asignaturas nuevas de vínculos nuevos y guarda todo en una transacción tras la confirmación. Las demás importaciones siguen el mismo esquema.
 
 <div align=center>
 

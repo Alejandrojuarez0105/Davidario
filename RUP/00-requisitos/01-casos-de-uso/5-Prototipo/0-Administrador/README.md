@@ -532,5 +532,17 @@
 
 ---
 
-**Total: 42 prototipos para el Administrador**
+## importarEquivalencias()
+
+<div align=center>
+	
+|![](/images/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/importarEquivalencias/importarEquivalencias.png)
+|:-:
+|[.md de importarEquivalencias](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/importarEquivalencias/importarEquivalencias.md)
+
+</div>
+
+---
+
+**Total: 43 prototipos para el Administrador**
 

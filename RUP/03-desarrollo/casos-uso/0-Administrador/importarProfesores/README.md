@@ -12,6 +12,18 @@ Implementación de la funcionalidad de carga masiva de profesores mediante archi
 ## Estado
 ✅ **Completado** - Iteración 1
 
+## Adaptación a los datos reales (Entrega 3)
+
+Esta sección sustituye a lo descrito más abajo sobre el formato, los endpoints y el flujo.
+
+- **Formatos**: Excel (`.xlsx`), CSV y texto (`.txt`), o pegar el texto. Se reconocen el separador, la codificación y la fila de títulos.
+- **Vista previa**: `POST /profesores/importar/previsualizar` muestra lo nuevo, lo que cambia y los errores con sus filas, sin guardar.
+- **Confirmación**: `POST /profesores/importar/confirmar` guarda en una sola transacción. Los errores no se importan y repetir el fichero no duplica datos.
+- **Columnas**: `NOMBRE` y `CORREO` obligatorias; `CÓDIGO`, `APELLIDOS`, `DEPARTAMENTO` y `ASIGNATURAS` opcionales.
+- **Reconocimiento**: por código, por correo o por nombre completo. Si falta el código, se asigna el siguiente.
+- **Calendario de exámenes**: también se admite. Los correos son provisionales y no se asignan asignaturas, porque la columna mezcla profesores y vigilantes.
+- **Código**: [importacion.service.ts](/src/backend/src/modules/importacion/importacion.service.ts) · [profesores.importador.ts](/src/backend/src/modules/importacion/importadores/profesores.importador.ts) · [ImportarDatos.tsx](/src/frontend/src/features/admin/importacion/ImportarDatos.tsx) · [VistaPrevia.tsx](/src/frontend/src/features/admin/importacion/VistaPrevia.tsx)
+
 ## Backend
 
 ### Endpoints

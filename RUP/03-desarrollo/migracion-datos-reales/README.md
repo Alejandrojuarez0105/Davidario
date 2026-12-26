@@ -43,6 +43,13 @@ En la fase 2 se eliminan `Asignatura.gradoId`, `Asignatura.anio`, `Examen.asigna
 
 Lo que no se puede resolver no se inventa: lo lista el script de verificación, para revisarlo a mano.
 
+## migraciones posteriores
+
+|Migración|Qué hace|
+|-|-|
+|`20261226213000_nombre_por_titulacion`|Añade `PlanDeEstudios.nombre`: el nombre de la asignatura en una titulación, si es distinto|
+|`20261226220000_restricciones_aula_y_creditos`|Unifica las restricciones de capacidad y créditos, que solo tenían las bases anteriores a las migraciones, y permite capacidad 0 en un aula virtual|
+
 ## aplicación
 
 Desde `src/backend`, con el backend parado. Se usa `prisma migrate` en lugar de `prisma db push`, que crearía las tablas **sin copiar los datos**.

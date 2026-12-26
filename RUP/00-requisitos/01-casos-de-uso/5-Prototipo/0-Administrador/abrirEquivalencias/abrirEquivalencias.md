@@ -24,5 +24,3 @@
 </div>
 
 Captura de la pantalla implementada, con datos ficticios.
-
-`importarEquivalencias()` se añadirá a esta pantalla con el bloque de importación.

@@ -12,6 +12,11 @@ Implementación de la funcionalidad de borrado de grados académicos. El Adminis
 ## Estado
 ✅ **Completado** - Iteración 2 (Ajuste visual según prototipo)
 
+## Adaptación a los datos reales (Entrega 3)
+
+- **Asignaturas compartidas**: al eliminar un grado se conservan las que también se imparten en otro.
+- **Grado con alumnos**: no se puede eliminar; se responde 409 con el número de alumnos.
+
 ## Backend
 
 ### Endpoints

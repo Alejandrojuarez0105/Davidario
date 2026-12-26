@@ -68,9 +68,9 @@ Los casos de uso del Administrador están orientados a la **administración comp
 
 **Ubicación de los diagramas**:
 
-[README](/RUP/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/README.md) con el detallado de los 42 casos de uso del actor **Administrador**
+[README](/RUP/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/README.md) con el detallado de los 43 casos de uso del actor **Administrador**
 
-**Casos de uso detallados (42):**
+**Casos de uso detallados (43):**
 
 - `abrirAlumnos()`, `abrirAsignaturas()`, `abrirAulas()`, `abrirExamenes()`, `abrirGrados()`, `abrirProfesores()`
 - `crearAlumno()`, `crearAsignatura()`, `crearAula()`, `crearExamen()`, `crearGrado()`, `crearProfesor()`
@@ -78,7 +78,7 @@ Los casos de uso del Administrador están orientados a la **administración comp
 - `eliminarAlumno()`, `eliminarAsignatura()`, `eliminarAula()`, `eliminarExamen()`, `eliminarGrado()`, `eliminarProfesor()`
 - `importarAlumnos()`, `importarAsignaturas()`, `importarAulas()`, `importarGrados()`, `importarProfesores()`
 - `asignarProfesorAExamen()`, `consultarCalendario()`, `descargarCalendarioExamenes()`, `generarCalendario()`, `listarConflictosExamenes()`
-- `abrirEquivalencias()`, `crearEquivalencia()`, `editarEquivalencia()`, `eliminarEquivalencia()`
+- `abrirEquivalencias()`, `crearEquivalencia()`, `editarEquivalencia()`, `eliminarEquivalencia()`, `importarEquivalencias()`
 - `abrirConvocatorias()`, `crearConvocatoria()`, `editarConvocatoria()`, `eliminarConvocatoria()`
 
 ---
@@ -118,10 +118,10 @@ Los casos de uso del Alumno se centran exclusivamente en la **consulta y descarg
 
 | Actor             | Cantidad de Casos de Uso | Total  |
 | ----------------- | ------------------------ | ------ |
-| **Administrador** | 42 casos                 | 42     |
+| **Administrador** | 43 casos                 | 43     |
 | **Profesor**      | 3 casos                  | 3      |
 | **Alumno**        | 2 casos                  | 2      |
-| **TOTAL**         | **47 casos de uso**      | **47** |
+| **TOTAL**         | **48 casos de uso**      | **48** |
 
 ---
 
@@ -135,7 +135,7 @@ Los casos de uso del Alumno se centran exclusivamente en la **consulta y descarg
 │   ├── abrirAlumnos/
 │   │   ├── abrirAlumnos.puml
 │   │   └── abrirAlumnos.svg
-│   └── ... (41 carpetas más)
+│   └── ... (42 carpetas más)
 ├── 1-Profesor/
 │   ├── README.md
 │   ├── consultarCalendario/

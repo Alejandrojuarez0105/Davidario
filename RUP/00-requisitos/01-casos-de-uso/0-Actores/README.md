@@ -97,6 +97,7 @@ Perfecto, aquí tienes la versión corregida con todos los cambios que hemos rea
 | | | [crearEquivalencia()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/crearEquivalencia/crearEquivalencia.md) |
 | | | [editarEquivalencia()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/editarEquivalencia/editarEquivalencia.md) |
 | | | [eliminarEquivalencia()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarEquivalencia/eliminarEquivalencia.md) |
+| | | [importarEquivalencias()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/importarEquivalencias/importarEquivalencias.md) |
 | | | [abrirConvocatorias()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirConvocatorias/abrirConvocatorias.md) |
 | | | [crearConvocatoria()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/crearConvocatoria/crearConvocatoria.md) |
 | | | [editarConvocatoria()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/editarConvocatoria/editarConvocatoria.md) |
@@ -133,9 +134,9 @@ Perfecto, aquí tienes la versión corregida con todos los cambios que hemos rea
 
 ## Totales por actor:
 
-- **Administrador:** 42 prototipos
+- **Administrador:** 43 prototipos
 - **Profesor:** 3 prototipos
 - **Alumno:** 2 prototipos
-- **TOTAL:** 47 prototipos
+- **TOTAL:** 48 prototipos
 
 _Sumar 2 de iniciar/cerrar sesión_

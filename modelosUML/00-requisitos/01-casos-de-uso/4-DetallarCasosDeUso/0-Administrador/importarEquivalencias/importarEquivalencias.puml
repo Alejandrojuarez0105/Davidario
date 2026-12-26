@@ -1,0 +1,61 @@
+@startuml importarEquivalencias
+
+skinparam linetype polyline
+
+state importarEquivalencias as "importarEquivalencias()" {
+
+state " " as SeleccionandoFichero
+state " " as RevisandoVistaPrevia
+
+[*] -[#green]-> SeleccionandoFichero
+note on link
+<b>Administrador</b> solicita importar equivalencias
+end note
+
+SeleccionandoFichero -[#green]-> RevisandoVistaPrevia
+note on link
+<b>Sistema</b> presenta interfaz de importación
+• Muestra el formato requerido y permite descargar una plantilla
+• Permite seleccionar un fichero Excel, CSV o de texto
+• Permite pegar el texto
+<b>Administrador</b> introduce los datos y solicita revisarlos
+end note
+
+RevisandoVistaPrevia -[#red]-> SeleccionandoFichero
+note on link
+<b>Sistema</b> presenta que el fichero no se puede leer
+<b>Administrador</b> corrige los datos
+end note
+
+RevisandoVistaPrevia -[#green]-> [*]
+note on link
+<b>Sistema</b> presenta la vista previa
+• Grupos nuevos, actualizados y sin cambios
+• Errores y avisos, con sus filas
+<b>Administrador</b> solicita confirmar
+<b>Sistema</b> guarda los grupos correctos y presenta el resultado
+end note
+
+SeleccionandoFichero -[#red]-> [*]
+note on link
+<b>Administrador</b> solicita cancelar importación
+end note
+
+RevisandoVistaPrevia -[#red]-> [*]
+note on link
+<b>Administrador</b> solicita cancelar importación
+<b>Sistema</b> descarta la vista previa
+end note
+}
+
+importarEquivalencias -[#green]-> EQUIVALENCIAS_ABIERTO
+note on link
+abrirEquivalencias()
+end note
+
+importarEquivalencias -[#red]-> EQUIVALENCIAS_ABIERTO
+note on link
+cancelar importación
+end note
+
+@enduml

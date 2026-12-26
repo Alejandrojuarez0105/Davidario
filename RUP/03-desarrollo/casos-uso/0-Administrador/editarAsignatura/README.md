@@ -12,6 +12,14 @@ Implementación de la funcionalidad de edición y actualización de asignaturas 
 ## Estado
 ✅ **Completado** - Iteración 1
 
+## Adaptación a los datos reales (Entrega 3)
+
+Esta sección sustituye a lo descrito más abajo sobre los datos de la asignatura.
+
+- **Varias titulaciones**: se pueden añadir, cambiar y quitar los grados en los que se imparte, con el mismo formulario que `crearAsignatura()`.
+- **Endpoint**: `PUT /asignaturas/:id` recibe `{ nombre, creditos, planes }`. `planes` es la lista completa: los grados que faltan dejan de impartirla.
+- **Código**: [asignatura.dto.ts](/src/backend/src/modules/asignaturas/dto/asignatura.dto.ts) · [FormularioAsignatura.tsx](/src/frontend/src/features/admin/asignaturas/FormularioAsignatura.tsx)
+
 ## Backend
 
 ### Endpoints

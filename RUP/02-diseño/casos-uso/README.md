@@ -43,6 +43,7 @@ Esta carpeta contiene el diseño detallado de los casos de uso, transformando la
 - [crearEquivalencia](0-Administrador/crearEquivalencia/README.md) - Diseño de registro.
 - [editarEquivalencia](0-Administrador/editarEquivalencia/README.md) - Diseño de modificación.
 - [eliminarEquivalencia](0-Administrador/eliminarEquivalencia/README.md) - Diseño de borrado.
+- [importarEquivalencias](0-Administrador/importarEquivalencias/README.md) - Diseño de la carga desde fichero con vista previa.
 
 #### Gestión de Convocatorias
 - [abrirConvocatorias](0-Administrador/abrirConvocatorias/README.md) - Diseño de vista de listado.

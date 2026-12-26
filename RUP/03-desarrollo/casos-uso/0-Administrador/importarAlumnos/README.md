@@ -12,6 +12,18 @@ Implementación de la funcionalidad de carga masiva de alumnos mediante archivos
 ## Estado
 ✅ **Completado** - Iteración 1
 
+## Adaptación a los datos reales (Entrega 3)
+
+Esta sección sustituye a lo descrito más abajo sobre el formato, los endpoints y el flujo.
+
+- **Formatos**: Excel (`.xlsx`), CSV y texto (`.txt`), o pegar el texto. Se reconocen el separador, la codificación y la fila de títulos.
+- **Vista previa**: `POST /alumnos/importar/previsualizar` muestra lo nuevo, lo que cambia y los errores con sus filas, sin guardar.
+- **Confirmación**: `POST /alumnos/importar/confirmar` guarda en una sola transacción. Los errores no se importan y repetir el fichero no duplica datos.
+- **Columnas**: `MATRÍCULA`, `NOMBRE`, `CORREO` y `GRADO` obligatorias; `APELLIDOS`, `CURSO` y `ASIGNATURAS` opcionales.
+- **Grado desconocido**: es un error. Antes se asignaba otro grado sin avisar.
+- **Matrícula**: `ASIGNATURAS` matricula al alumno. Las matrículas que ya tenía se conservan.
+- **Código**: [importacion.service.ts](/src/backend/src/modules/importacion/importacion.service.ts) · [alumnos.importador.ts](/src/backend/src/modules/importacion/importadores/alumnos.importador.ts) · [ImportarDatos.tsx](/src/frontend/src/features/admin/importacion/ImportarDatos.tsx) · [VistaPrevia.tsx](/src/frontend/src/features/admin/importacion/VistaPrevia.tsx)
+
 ## Backend
 
 ### Endpoints

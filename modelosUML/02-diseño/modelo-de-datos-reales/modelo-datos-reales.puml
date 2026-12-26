@@ -28,6 +28,7 @@ entity PlanDeEstudios <<nueva>> #CDEBA5 {
   --
   * semestre : smallint
   * tipo : TipoAsignatura
+  nombre : varchar(150)
 }
 
 entity Asignatura <<modificada>> #FFF2B3 {

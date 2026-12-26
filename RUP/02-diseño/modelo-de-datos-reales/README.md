@@ -36,7 +36,7 @@ Este documento es de **diseño**: el esquema Prisma actual (`src/backend/prisma/
 |`Aula`|Añade `virtual`|Exámenes en modalidad *Online*, sin aula física|—|
 |`Grado`|Añade `tipo` (grado, máster o movilidad) y `facultad`|Hay 16 grados, un máster y un programa de movilidad; GERA no tiene facultad|—|
 |`Asignatura`|Pierde `gradoId` y `anio`; añade `nombreNormalizado` y `grupoEquivalenciaId`|Una asignatura se imparte en varias titulaciones; nombres escritos de varias formas; equivalencias|RP-16, RP-17, RP-19|
-|`PlanDeEstudios`|**Nueva**: vínculo titulación–asignatura con `curso`, `semestre` y `tipo`|El curso, el semestre y el tipo dependen de la titulación (p. ej., Inglés III es OB u OP según el grado)|RP-01, RP-09 a RP-12|
+|`PlanDeEstudios`|**Nueva**: vínculo titulación–asignatura con `curso`, `semestre`, `tipo` y, si es distinto, el `nombre` en esa titulación|El curso, el semestre y el tipo dependen de la titulación (p. ej., Inglés III es OB u OP según el grado)|RP-01, RP-09 a RP-12|
 |`GrupoEquivalencia`|**Nueva**|Asignaturas equivalentes que se examinan juntas|RP-17, RP-18|
 |`Convocatoria`|**Nueva**: curso académico, semestre, fechas, festivos y estado|Parámetros de la generación, hasta ahora sueltos|RP-01, RP-02|
 |`FranjaHoraria`|**Nueva**|Franjas configurables por convocatoria|RP-03|
@@ -56,7 +56,7 @@ Este documento es de **diseño**: el esquema Prisma actual (`src/backend/prisma/
 7. **`Examen.estado`** (`SIN_ASIGNAR`, `ASIGNADO`, `CONFIRMADO`) y **`motivoSinAsignar`** guardan el resultado de la generación (exámenes sin hueco y su motivo), que hoy solo vive en la respuesta de la API.
 8. **`nombreNormalizado`** se calcula al guardar (sin acentos, minúsculas y espacios simples) y tiene índice, para resolver las asignaturas al importar el plan de estudios y las equivalencias (RP-19).
 9. **Los festivos se guardan como `date[]`** en la convocatoria: son pocos, solo se leen con ella y no tienen atributos propios.
-10. **La modalidad *Online* es un aula virtual** (confirmado por el cliente): un registro de `Aula` que el reparto excluye y que no tiene límite de aforo. Para distinguirla basta un campo `Aula.virtual Boolean @default(false)`.
+10. **La modalidad *Online* es un aula virtual** (confirmado por el cliente): un registro de `Aula` que el reparto excluye y que no tiene límite de aforo. Para distinguirla basta un campo `Aula.virtual Boolean @default(false)`. Es la única que puede tener capacidad 0.
 
 ## esquema Prisma propuesto
 
@@ -127,6 +127,7 @@ model PlanDeEstudios {
   curso        Int            @db.SmallInt
   semestre     Int            @db.SmallInt
   tipo         TipoAsignatura @default(OBLIGATORIA)
+  nombre       String?        @db.VarChar(150) // Vacío: el de la asignatura
 
   @@id([gradoId, asignaturaId, curso])
   @@index([asignaturaId])

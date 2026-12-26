@@ -12,6 +12,18 @@ Implementación de la funcionalidad de carga masiva de asignaturas académicas m
 ## Estado
 ✅ **Completado** - Iteración 1
 
+## Adaptación a los datos reales (Entrega 3)
+
+Esta sección sustituye a lo descrito más abajo sobre el formato, los endpoints y el flujo.
+
+- **Formatos**: Excel (`.xlsx`), CSV y texto (`.txt`), o pegar el texto. Se reconocen el separador, la codificación y la fila de títulos.
+- **Vista previa**: `POST /asignaturas/importar/previsualizar` muestra lo nuevo, lo que cambia y los errores con sus filas, sin guardar.
+- **Confirmación**: `POST /asignaturas/importar/confirmar` guarda en una sola transacción. Los errores no se importan y repetir el fichero no duplica datos.
+- **Columnas**: `GRADO`, `CURSO`, `SEMESTRE`, `CÓDIGO` y `ASIGNATURA` obligatorias; `TIPO` y `CRÉDITOS` opcionales. Admite el calendario de exámenes.
+- **Asignaturas compartidas**: una fila por titulación y una sola asignatura guardada (RP-16), con el nombre propio de cada titulación si es distinto.
+- **Códigos equivocados**: si un código corresponde a dos asignaturas y una de ellas figura también con otro código, se marca como error y no se mezclan.
+- **Código**: [importacion.service.ts](/src/backend/src/modules/importacion/importacion.service.ts) · [asignaturas.importador.ts](/src/backend/src/modules/importacion/importadores/asignaturas.importador.ts) · [ImportarDatos.tsx](/src/frontend/src/features/admin/importacion/ImportarDatos.tsx) · [VistaPrevia.tsx](/src/frontend/src/features/admin/importacion/VistaPrevia.tsx)
+
 ## Backend
 
 ### Endpoints

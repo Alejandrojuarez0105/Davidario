@@ -4,32 +4,46 @@ skinparam shadowing false
 skinparam responseMessageBelowArrow true
 
 actor Administrador
-participant "ImportarAsignaturasView\n(React)" as UI
-participant "AsignaturasController" as C
-participant "AsignaturasService" as S
-participant "LectorDeFicheros\n(importacion)" as L
-participant "Normalizador\n(importacion)" as N
-participant "PrismaService" as P
+participant "ImportarAsignaturasView\n(ImportarDatos, React)" as UI <<Component>>
+participant "importacionService\n(Axios)" as F <<Service>>
+participant "ImportacionController\n(NestJS)" as C <<Controller>>
+participant "ImportacionService\n(NestJS)" as Sv <<Service>>
+participant "lector-de-ficheros\ntabla" as L
+participant "AsignaturasImportador" as I
+database "PostgreSQL" as DB
 
-Administrador -> UI : selecciona el fichero
-UI -> C : POST /asignaturas/importar/previsualizar (multipart)
-C -> S : previsualizar(archivo)
-S -> L : leerFilas(archivo, columnasPlanDeEstudios)
-L --> S : filas[] (titulación, curso, semestre, tipo, código, nombre, créditos)
-S -> P : grado.findMany() · asignatura.findMany()
-loop por cada fila
-  S -> N : normalizar(nombre)
-  S -> S : resolver por código o nombreNormalizado\nclasificar: asignatura nueva, vínculo nuevo, duplicado o error
+== Vista previa ==
+Administrador -> UI : Elige un fichero o pega el texto
+Administrador -> UI : Pulsa "Revisar datos"
+UI -> F : previsualizar(tipo, fichero, actualizar)
+F -> C : POST /asignaturas/importar/previsualizar (multipart)
+C -> Sv : previsualizar()
+Sv -> L : leerFichero() y buscarTabla()
+L --> Sv : Filas con sus valores
+Sv -> I : analizar(tx, tabla)
+I -> DB : SELECT grados, asignaturas y planes
+I -> I : Agrupa por código, detecta códigos equivocados\ny separa el nombre de cada titulación
+I --> Sv : Elementos con su estado, detalle y avisos
+Sv --> UI : 200 OK: resumen, elementos y huella
+UI --> Administrador : Vista previa (no se ha guardado nada)
+
+== Confirmación ==
+Administrador -> UI : Pulsa "Importar"
+UI -> F : confirmar(tipo, fichero, actualizar, huella)
+F -> C : POST /asignaturas/importar/confirmar (multipart)
+C -> Sv : confirmar()
+Sv -> DB : BEGIN y bloqueo de importación
+Sv -> I : analizar(tx, tabla)
+note right: Con los datos de este momento
+alt La huella coincide
+    Sv -> I : guardar(tx, nuevos y actualizados)
+    I -> DB : INSERT asignaturas e\nINSERT o UPDATE de planes
+    Sv -> DB : COMMIT
+    Sv --> UI : 200 OK: resumen
+    UI --> Administrador : Resultado y vuelta al listado
+else Los datos han cambiado desde la vista previa
+    Sv -> DB : ROLLBACK
+    Sv --> UI : 409 Conflict
+    UI --> Administrador : Pide revisar de nuevo
 end
-S --> C : ImportPreviewDto (resumen + filas con estado)
-C --> UI : 200 OK
-UI --> Administrador : vista previa
-
-Administrador -> UI : confirma
-UI -> C : POST /asignaturas/importar/confirmar (previewId)
-C -> S : confirmar(previewId)
-S -> P : $transaction: asignatura.createMany(nuevas),\nplanDeEstudios.createMany(vinculos, skipDuplicates)
-S --> C : ImportResultDto
-C --> UI : 200 OK
-UI --> Administrador : resultado (altas, vínculos, errores)
 @enduml
