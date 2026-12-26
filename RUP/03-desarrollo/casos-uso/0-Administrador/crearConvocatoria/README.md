@@ -31,6 +31,7 @@ Alta de una convocatoria con los parámetros que necesita la generación del cal
 
 - **Validación en dos niveles**: el DTO comprueba el formato de cada campo y `validar()`, las reglas entre campos: fin posterior al inicio, fechas dentro del curso académico, y festivos y ventanas dentro de la convocatoria.
 - **Una convocatoria por curso académico y semestre**: la garantiza la clave única de la base de datos, también con altas simultáneas.
+- **Sin fechas solapadas**: dos convocatorias no pueden coincidir en el tiempo. Si ocurre, se responde 409 indicando con cuál coincide.
 - **El curso académico se crea la primera vez que se usa**, sin una pantalla propia.
 - **Destino**: al crear se pasa a `CONVOCATORIA_ABIERTA`, según el diagrama de contexto.
 

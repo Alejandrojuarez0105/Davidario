@@ -55,6 +55,7 @@ Actualiza los campos de un examen existente en PostgreSQL.
 #### EditarExamenView Component
 - Campos de solo lectura para el Código del examen.
 - Selectores dinámicos para Asignatura, Hora, Aula y Profesor.
+- **Horas según la convocatoria** (`useFranjas`): se ofrecen las franjas de la convocatoria que incluye la fecha elegida o, si no hay ninguna, las cuatro habituales (RP-03). La hora actual del examen siempre se conserva como opción.
 - Mecanismo de confirmación antes de guardar los cambios.
 - Opción de "Continuar editando" para validaciones intermedias.
 

@@ -4,6 +4,7 @@ import { examenesService, Examen } from '../../../services/examenes.service';
 import { asignaturasService, Asignatura } from '../../../services/asignaturas.service';
 import { profesoresService, Profesor } from '../../../services/profesores.service';
 import { Aula, getAulas } from '../../../services/aulas.service';
+import { useFranjas } from '../../../hooks/useFranjas';
 
 const EditarExamenView: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -60,6 +61,16 @@ const EditarExamenView: React.FC = () => {
     };
     fetchData();
   }, [id, navigate]);
+
+  const franjas = useFranjas(formData.fecha);
+  // Un examen puede tener una hora especial: la suya se conserva como opción.
+  const horas = examenOriginal ? [...new Set([...franjas, examenOriginal.hora])].sort() : franjas;
+
+  // Al cambiar la fecha puede cambiar la convocatoria y, con ella, las franjas.
+  const horaDisponible = !examenOriginal || !formData.hora || horas.includes(formData.hora);
+  useEffect(() => {
+    if (!horaDisponible) setFormData(prev => ({ ...prev, hora: '' }));
+  }, [horaDisponible]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { id, value } = e.target;
@@ -212,10 +223,10 @@ const EditarExamenView: React.FC = () => {
               onChange={handleChange}
               style={{ width: '100%', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
             >
-              <option value="08:30">08:30</option>
-              <option value="11:30">11:30</option>
-              <option value="14:30">14:30</option>
-              <option value="17:30">17:30</option>
+              <option value="">-- Seleccionar hora --</option>
+              {horas.map(h => (
+                <option key={h} value={h}>{h}</option>
+              ))}
             </select>
           </div>
         </div>

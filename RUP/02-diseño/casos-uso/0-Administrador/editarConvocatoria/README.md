@@ -54,6 +54,7 @@ Todas las rutas exigen el rol `Admin` (`JwtRolesGuard`).
 ### decisiones de diseño
 
 - **Calendario pendiente de regenerar**: al guardar cambios, la convocatoria vuelve al estado `BORRADOR`. Los exámenes se conservan hasta la siguiente generación.
+- **Sin fechas solapadas**: tampoco al editar puede coincidir con otra convocatoria (409).
 - **Se valida el resultado completo**: los campos enviados se combinan con los guardados. Por ejemplo, no se puede acortar el periodo si deja fuera un festivo.
 - **Bloqueo de la fila** durante la edición, para que dos cambios simultáneos no mezclen sus franjas o ventanas.
 

@@ -49,6 +49,7 @@ Crea un nuevo registro de examen en la base de datos PostgreSQL.
 
 #### CrearExamenView Component
 - Formulario con selects para Asignatura (cargada dinámicamente desde el sistema), Hora, Aula y Profesor.
+- **Horas según la convocatoria** (`useFranjas`): se ofrecen las franjas de la convocatoria que incluye la fecha elegida o, si no hay ninguna, las cuatro habituales (RP-03).
 - Uso de `useNavigate` para retornar al listado tras el éxito.
 - Protocolo de confirmación previa a la persistencia mediante `window.confirm`.
 

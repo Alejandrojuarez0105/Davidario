@@ -36,6 +36,7 @@ export class ConvocatoriasService {
   async create(dto: CrearConvocatoriaDto) {
     this.validar(dto);
     return this.enTransaccion(async (tx) => {
+      await this.comprobarSolape(tx, dto);
       const convocatoria = await tx.convocatoria.create({
         data: {
           ...(await this.datosPropios(tx, dto)),
@@ -63,6 +64,7 @@ export class ConvocatoriasService {
         ventanas: dto.ventanas ?? actual.ventanas,
       };
       this.validar(datos);
+      await this.comprobarSolape(tx, datos, id);
 
       const convocatoria = await tx.convocatoria.update({
         where: { id },
@@ -119,6 +121,29 @@ export class ConvocatoriasService {
       }
     }
     if (errores.length > 0) throw new BadRequestException(errores);
+  }
+
+  // Dos convocatorias no pueden coincidir en el tiempo. La del mismo curso y
+  // semestre se deja a la clave única, que da un mensaje más claro.
+  private async comprobarSolape(tx: Prisma.TransactionClient, datos: CrearConvocatoriaDto, id?: string) {
+    // Hasta el fin de la transacción, para que dos altas simultáneas no se solapen.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('convocatorias'))`;
+    const otra = await tx.convocatoria.findFirst({
+      where: {
+        id: { not: id },
+        fechaInicio: { lte: aFecha(datos.fechaFin) },
+        fechaFin: { gte: aFecha(datos.fechaInicio) },
+        NOT: { semestre: datos.semestre, cursoAcademico: { nombre: datos.cursoAcademico } },
+      },
+      include: INCLUDE,
+    });
+    if (otra) {
+      const legible = (fecha: Date) => aTexto(fecha).split('-').reverse().join('/');
+      throw new ConflictException(
+        `Las fechas coinciden con la convocatoria ${otra.cursoAcademico.nombre}, ${otra.semestre}.º semestre ` +
+          `(del ${legible(otra.fechaInicio)} al ${legible(otra.fechaFin)}).`,
+      );
+    }
   }
 
   private async enTransaccion<T>(operacion: (tx: Prisma.TransactionClient) => Promise<T>) {

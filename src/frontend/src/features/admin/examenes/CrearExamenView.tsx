@@ -4,6 +4,7 @@ import { examenesService } from '../../../services/examenes.service';
 import { asignaturasService, Asignatura } from '../../../services/asignaturas.service';
 import { profesoresService, Profesor } from '../../../services/profesores.service';
 import { Aula, getAulas } from '../../../services/aulas.service';
+import { useFranjas } from '../../../hooks/useFranjas';
 
 const CrearExamenView: React.FC = () => {
   const navigate = useNavigate();
@@ -40,6 +41,14 @@ const CrearExamenView: React.FC = () => {
       }
     })();
   }, []);
+
+  const horas = useFranjas(formData.fecha);
+
+  // Al cambiar la fecha puede cambiar la convocatoria y, con ella, las franjas.
+  const horaDisponible = !formData.hora || horas.includes(formData.hora);
+  useEffect(() => {
+    if (!horaDisponible) setFormData(prev => ({ ...prev, hora: '' }));
+  }, [horaDisponible]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { id, value } = e.target;
@@ -174,10 +183,9 @@ const CrearExamenView: React.FC = () => {
               style={{ width: '100%', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
             >
               <option value="">-- Seleccionar hora --</option>
-              <option value="08:30">08:30</option>
-              <option value="11:30">11:30</option>
-              <option value="14:30">14:30</option>
-              <option value="17:30">17:30</option>
+              {horas.map(h => (
+                <option key={h} value={h}>{h}</option>
+              ))}
             </select>
           </div>
         </div>
