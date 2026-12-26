@@ -1381,3 +1381,23 @@ Se detuvieron al inicio dos watchers de backend huérfanos de sesiones previas (
 **Verificación:** migración probada en un PostgreSQL temporal (base vacía, base con casos dudosos y copia de la base local); sin diferencias con `schema.prisma`; ningún registro perdido; el usuario comprobó en la aplicación que todo funciona igual que antes.
 
 **Decisión:** La migración se divide en dos fases, porque los módulos actuales todavía usan las columnas antiguas: ahora se amplía y se copian los datos, y las columnas antiguas se eliminarán cuando los módulos estén adaptados. **Siguientes pasos:** módulo de equivalencias (backend, pantallas y páginas de detalle, prototipo y diseño) y, después, convocatorias.
+
+## [26/12/2026 20:15] Sesión 98: Gestión de equivalencias y carga de datos reales en la base local (Entrega 3)
+
+**Prompt:** Continuar la Entrega 3 con el bloque de equivalencias: backend, pantallas de abrir, crear, editar y eliminar, y documentación de los casos de uso. Sustituir los datos de ejemplo de la base de datos local por cinco asignaturas reales del calendario de enero de 2027 y preparar una guía para probar cada función.
+
+**Resultado:**
+1. **Backend:** módulo `equivalencias` con listado, consulta, creación, edición (`PATCH`) y eliminación de grupos, además de `GET /equivalencias/asignaturas`, que indica el grupo al que ya pertenece cada asignatura. Los datos se validan con DTO.
+2. **Frontend:** pantallas de abrir, crear, editar y eliminar equivalencias, con un formulario común y buscador sin distinguir acentos, y acceso desde el panel del Administrador.
+3. **Documentación de los cuatro casos de uso:** detalle, prototipo, diseño y desarrollo, con sus diagramas; índices, totales y tabla de endpoints actualizados. Los prototipos son capturas de las pantallas implementadas con datos ficticios.
+4. **Base de datos local:** los datos de ejemplo se sustituyen por cinco asignaturas del calendario de enero de 2027 (`IYA003`, `IYA009`, `IYA011`, `IYA025` y `CDS001`), con sus 8 titulaciones, 16 vínculos del plan de estudios, 11 aulas, 14 profesores y la convocatoria 2026-2027 en borrador. Se conserva la cuenta de administrador y se hizo una copia de seguridad previa. Ni los datos ni la copia se incorporan al repositorio.
+
+**Verificación:** 27 comprobaciones de la API (permisos, validación, asignaturas ocupadas y altas simultáneas) y 18 de las pantallas en Chrome, sobre una base de datos temporal con datos ficticios; 717 enlaces locales comprobados, 0 rotos. El usuario siguió la guía de pruebas en la aplicación con los datos reales y confirmó que todo funciona como se describe.
+
+**Decisión:**
+- Al crear un grupo se pasa a su edición, como indica el diagrama de contexto. Una asignatura pertenece como mucho a un grupo, y al eliminar el grupo las asignaturas se conservan.
+- `importarEquivalencias()` se deja para el bloque de importación; hasta entonces, el listado no muestra ese botón.
+- Se empieza a trabajar con pocos datos reales. Los créditos (6) y los correos de los profesores son provisionales, porque no figuran en los ficheros. No se cargan alumnos ni exámenes.
+- **Pendiente de consultar a Ordenación Académica:** el código `CSJ046` corresponde a dos asignaturas distintas («Análisis de la Conducta Deportiva» y «Producción e Industria Audiovisual»), y algunas asignaturas cambian de nombre según la titulación con el mismo código («Matemáticas» y «Matemáticas I»). El modelo admite un único nombre por código, por lo que debe resolverse antes de la importación.
+
+**Siguientes pasos:** módulo de convocatorias (backend, pantallas y documentación); después, importación, motor de generación y segunda fase de la migración. Queda por corregir la falta de `tsconfig.json` en el frontend, que impide usar `npm run build`.
