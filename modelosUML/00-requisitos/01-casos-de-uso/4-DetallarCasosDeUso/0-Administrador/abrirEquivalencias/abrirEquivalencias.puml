@@ -1,0 +1,63 @@
+@startuml abrirEquivalencias
+
+skinparam linetype polyline
+
+state abrirEquivalencias as "abrirEquivalencias()" {
+
+state " " as MostrandoLista
+state " " as FiltrandoLista
+
+[*] -[#green]-> MostrandoLista
+note on link
+<b>Administrador</b> solicita abrir equivalencias
+end note
+
+MostrandoLista -[#green]-> FiltrandoLista
+note on link
+<b>Sistema</b> presenta lista de grupos de equivalencia
+• Nombre y asignaturas (código, nombre y titulaciones) de cada grupo
+• Permite solicitar filtrar lista por asignatura
+• Permite solicitar crear equivalencia
+• Permite solicitar editar equivalencia
+• Permite solicitar eliminar equivalencia
+• Permite solicitar importar equivalencias
+end note
+
+FiltrandoLista -[#green]-> FiltrandoLista
+note on link
+<b>Administrador</b> solicita filtrar lista
+<b>Sistema</b> presenta lista filtrada
+end note
+
+FiltrandoLista -[#green]-> [*]
+note on link
+<b>Administrador</b> solicita una de las opciones
+end note
+}
+
+abrirEquivalencias -[#green]-> EQUIVALENCIA_ABIERTA
+note on link
+editarEquivalencia()
+end note
+
+abrirEquivalencias -[#green]-> EQUIVALENCIA_ABIERTA
+note on link
+crearEquivalencia()
+end note
+
+abrirEquivalencias -[#green]-> EQUIVALENCIAS_ABIERTO
+note on link
+eliminarEquivalencia()
+end note
+
+abrirEquivalencias -[#green]-> EQUIVALENCIAS_ABIERTO
+note on link
+importarEquivalencias()
+end note
+
+abrirEquivalencias -[#green]-> SISTEMA_DISPONIBLE
+note on link
+completarGestion()
+end note
+
+@enduml

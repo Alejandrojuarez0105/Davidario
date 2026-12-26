@@ -68,9 +68,9 @@ Los casos de uso del Administrador están orientados a la **administración comp
 
 **Ubicación de los diagramas**:
 
-[README](/RUP/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/README.md) con el detallado de los 34 casos de uso del actor **Administrador**
+[README](/RUP/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/README.md) con el detallado de los 38 casos de uso del actor **Administrador**
 
-**Casos de uso detallados (34):**
+**Casos de uso detallados (38):**
 
 - `abrirAlumnos()`, `abrirAsignaturas()`, `abrirAulas()`, `abrirExamenes()`, `abrirGrados()`, `abrirProfesores()`
 - `crearAlumno()`, `crearAsignatura()`, `crearAula()`, `crearExamen()`, `crearGrado()`, `crearProfesor()`
@@ -78,6 +78,7 @@ Los casos de uso del Administrador están orientados a la **administración comp
 - `eliminarAlumno()`, `eliminarAsignatura()`, `eliminarAula()`, `eliminarExamen()`, `eliminarGrado()`, `eliminarProfesor()`
 - `importarAlumnos()`, `importarAsignaturas()`, `importarAulas()`, `importarGrados()`, `importarProfesores()`
 - `asignarProfesorAExamen()`, `consultarCalendario()`, `descargarCalendarioExamenes()`, `generarCalendario()`, `listarConflictosExamenes()`
+- `abrirEquivalencias()`, `crearEquivalencia()`, `editarEquivalencia()`, `eliminarEquivalencia()`
 
 ---
 
@@ -116,10 +117,10 @@ Los casos de uso del Alumno se centran exclusivamente en la **consulta y descarg
 
 | Actor             | Cantidad de Casos de Uso | Total  |
 | ----------------- | ------------------------ | ------ |
-| **Administrador** | 34 casos                 | 34     |
+| **Administrador** | 38 casos                 | 38     |
 | **Profesor**      | 3 casos                  | 3      |
 | **Alumno**        | 2 casos                  | 2      |
-| **TOTAL**         | **39 casos de uso**      | **39** |
+| **TOTAL**         | **43 casos de uso**      | **43** |
 
 ---
 
@@ -133,7 +134,7 @@ Los casos de uso del Alumno se centran exclusivamente en la **consulta y descarg
 │   ├── abrirAlumnos/
 │   │   ├── abrirAlumnos.puml
 │   │   └── abrirAlumnos.svg
-│   └── ... (34 carpetas más)
+│   └── ... (37 carpetas más)
 ├── 1-Profesor/
 │   ├── README.md
 │   ├── consultarCalendario/

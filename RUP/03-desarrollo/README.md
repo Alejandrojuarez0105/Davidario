@@ -76,6 +76,12 @@ A continuación se detallan las especificaciones de implementación por actor y 
 - [crearAsignatura](casos-uso/0-Administrador/crearAsignatura/README.md) - Implementación del alta de nuevas asignaturas vinculadas a grados.
 - [editarAsignatura](casos-uso/0-Administrador/editarAsignatura/README.md) - Implementación de la edición de asignaturas existentes.
 
+#### Gestión de Equivalencias
+- [abrirEquivalencias](casos-uso/0-Administrador/abrirEquivalencias/README.md) - Implementación del listado y la búsqueda de grupos.
+- [crearEquivalencia](casos-uso/0-Administrador/crearEquivalencia/README.md) - Implementación de la creación manual de un grupo.
+- [editarEquivalencia](casos-uso/0-Administrador/editarEquivalencia/README.md) - Implementación de la edición de un grupo.
+- [eliminarEquivalencia](casos-uso/0-Administrador/eliminarEquivalencia/README.md) - Implementación de la eliminación de grupos sin eliminar sus asignaturas.
+
 #### Gestión de Exámenes
 - [abrirExamenes](casos-uso/0-Administrador/abrirExamenes/README.md) - Implementación de la visualización del listado de exámenes.
 - [eliminarExamen](casos-uso/0-Administrador/eliminarExamen/README.md) - Implementación del borrado seguro de registros de exámenes.

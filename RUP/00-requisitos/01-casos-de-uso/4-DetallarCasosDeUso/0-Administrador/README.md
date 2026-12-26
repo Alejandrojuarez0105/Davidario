@@ -422,5 +422,53 @@
 
 ---
 
-**Total: 34 casos de uso detallados para el Administrador**
+## abrirEquivalencias()
+
+<div align=center>
+	
+|![](/images/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/abrirEquivalencias/abrirEquivalencias.svg)
+|:-:
+|[Código fuente](/modelosUML/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/abrirEquivalencias/abrirEquivalencias.puml)
+
+</div>
+
+---
+
+## crearEquivalencia()
+
+<div align=center>
+	
+|![](/images/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/crearEquivalencia/crearEquivalencia.svg)
+|:-:
+|[Código fuente](/modelosUML/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/crearEquivalencia/crearEquivalencia.puml)
+
+</div>
+
+---
+
+## editarEquivalencia()
+
+<div align=center>
+	
+|![](/images/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/editarEquivalencia/editarEquivalencia.svg)
+|:-:
+|[Código fuente](/modelosUML/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/editarEquivalencia/editarEquivalencia.puml)
+
+</div>
+
+---
+
+## eliminarEquivalencia()
+
+<div align=center>
+	
+|![](/images/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/eliminarEquivalencia/eliminarEquivalencia.svg)
+|:-:
+|[Código fuente](/modelosUML/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/eliminarEquivalencia/eliminarEquivalencia.puml)
+
+</div>
+
+---
+
+**Total: 38 casos de uso detallados para el Administrador**
 

@@ -1,0 +1,29 @@
+@startuml secuencia-diseño
+skinparam shadowing false
+
+actor Administrador
+participant "EquivalenciasView\n(React)" as UI <<Component>>
+participant "useEquivalencias\n(Hook)" as Hook <<Hook>>
+participant "equivalenciasService\n(Axios)" as FService <<Service>>
+participant "EquivalenciasController\n(NestJS)" as Controller <<Controller>>
+participant "EquivalenciasService\n(NestJS)" as BService <<Service>>
+database "PostgreSQL" as DB
+
+Administrador -> UI : Accede a las equivalencias
+UI -> Hook : useEquivalencias()
+Hook -> FService : findAll()
+FService -> Controller : GET /equivalencias
+Controller -> BService : findAll()
+BService -> DB : SELECT grupos con asignaturas y titulaciones
+DB --> BService : Grupos
+BService --> Controller : Lista de grupos
+Controller --> FService : 200 OK
+FService --> Hook : GrupoEquivalencia[]
+Hook --> UI : grupos, loading, error
+UI --> Administrador : Muestra la tabla de grupos
+
+== Búsqueda ==
+Administrador -> UI : Escribe un código o nombre
+UI -> UI : coincide(asignatura, criterio)
+UI --> Administrador : Muestra los grupos con esa asignatura
+@enduml

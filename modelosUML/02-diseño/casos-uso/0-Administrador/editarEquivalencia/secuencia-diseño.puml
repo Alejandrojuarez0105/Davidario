@@ -1,0 +1,57 @@
+@startuml secuencia-diseño
+skinparam shadowing false
+
+actor Administrador
+participant "EditarEquivalenciaView\n(React)" as UI <<Component>>
+participant "FormularioEquivalencia\n(React)" as Form <<Component>>
+participant "equivalenciasService\n(Axios)" as FService <<Service>>
+participant "EquivalenciasController\n(NestJS)" as Controller <<Controller>>
+participant "EquivalenciasService\n(NestJS)" as BService <<Service>>
+database "PostgreSQL" as DB
+
+== Carga de datos ==
+Administrador -> UI : Accede a editar equivalencia
+UI -> FService : findOne(id)
+FService -> Controller : GET /equivalencias/:id
+Controller -> BService : findOne(id)
+BService -> DB : SELECT grupo con asignaturas
+DB --> BService : Grupo
+BService --> Controller : Grupo con asignaturas
+Controller --> FService : 200 OK
+FService --> UI : Grupo
+UI -> Form : Presenta el nombre y las asignaturas
+Form -> FService : findAsignaturas()
+FService -> Controller : GET /equivalencias/asignaturas
+Controller -> BService : findAsignaturas()
+BService -> DB : SELECT asignaturas con titulaciones y grupo
+DB --> BService : Asignaturas
+BService --> Controller : Lista
+Controller --> FService : 200 OK
+FService --> Form : Asignaturas seleccionables
+
+== Edición ==
+Administrador -> Form : Cambia el nombre, añade o quita asignaturas
+Administrador -> UI : Pulsa "Guardar y salir" o "Guardar y continuar"
+UI -> UI : validarEquivalencia()
+UI -> FService : update(id, { nombre, asignaturaIds })
+FService -> Controller : PATCH /equivalencias/:id
+Controller -> Controller : Valida ActualizarEquivalenciaDto
+Controller -> BService : update(id, dto)
+BService -> DB : BEGIN
+BService -> DB : UPDATE "GrupoEquivalencia" SET nombre
+BService -> DB : Desvincula las asignaturas quitadas
+BService -> DB : UPDATE "Asignatura" SET "grupoEquivalenciaId" = :id\nWHERE id IN (...) AND (sin grupo OR en este grupo)
+alt Todas las asignaturas vinculadas
+    BService -> DB : COMMIT
+    BService --> Controller : Grupo con asignaturas
+    Controller --> FService : 200 OK
+    FService --> UI : Grupo
+    UI --> Administrador : Vuelve al listado o sigue editando
+else Alguna está en otro grupo o no existe
+    BService -> DB : ROLLBACK
+    BService --> Controller : ConflictException / BadRequestException
+    Controller --> FService : 409 Conflict / 400 Bad Request
+    FService --> UI : Error
+    UI --> Administrador : Muestra el motivo
+end
+@enduml

@@ -40,7 +40,7 @@ Mostrar cómo se reparten las responsabilidades de los [análisis adaptados](/RU
 |Método y ruta|Módulo|Caso de uso|
 |-|-|-|
 |`GET/POST /convocatorias`, `GET/PATCH/DELETE /convocatorias/:id`|`convocatorias`|abrir, crear, editar y eliminar convocatoria|
-|`GET/POST /equivalencias`, `PATCH/DELETE /equivalencias/:id`|`equivalencias`|abrir, crear, editar y eliminar equivalencia|
+|`GET/POST /equivalencias`, `GET/PATCH/DELETE /equivalencias/:id`, `GET /equivalencias/asignaturas`|`equivalencias`|abrir, crear, editar y eliminar equivalencia|
 |`POST /equivalencias/importar/previsualizar`, `POST /equivalencias/importar/confirmar`|`equivalencias`|importarEquivalencias|
 |`POST /asignaturas/importar/previsualizar`, `POST /asignaturas/importar/confirmar`|`asignaturas`|importarAsignaturas (plan de estudios)|
 |`POST /calendario/convocatorias/:id/generar`|`calendario`|generarCalendario|

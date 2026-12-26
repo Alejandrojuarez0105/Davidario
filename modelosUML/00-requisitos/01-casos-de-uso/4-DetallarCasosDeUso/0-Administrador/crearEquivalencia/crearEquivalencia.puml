@@ -1,0 +1,57 @@
+@startuml crearEquivalencia
+
+skinparam linetype polyline
+
+state crearEquivalencia as "crearEquivalencia()" {
+
+state " " as MostrandoFormulario
+state " " as ValidandoDatos
+
+[*] -[#green]-> MostrandoFormulario
+note on link
+<b>Administrador</b> solicita crear equivalencia
+end note
+
+MostrandoFormulario -[#green]-> MostrandoFormulario
+note on link
+<b>Administrador</b> busca asignaturas por código o nombre
+<b>Sistema</b> presenta las que coinciden
+• Permite añadir y quitar asignaturas
+• Indica las que ya están en otro grupo
+end note
+
+MostrandoFormulario -[#green]-> ValidandoDatos
+note on link
+<b>Administrador</b> introduce el nombre y solicita crear
+<b>Sistema</b> comprueba los datos
+• Al menos dos asignaturas
+• Ninguna en otro grupo
+end note
+
+ValidandoDatos -[#red]-> MostrandoFormulario
+note on link
+<b>Sistema</b> presenta los errores
+end note
+
+ValidandoDatos -[#green]-> [*]
+note on link
+<b>Sistema</b> guarda el nuevo grupo
+end note
+
+MostrandoFormulario -[#red]-> [*]
+note on link
+<b>Administrador</b> solicita cancelar creación
+end note
+}
+
+crearEquivalencia -[#green]-> EQUIVALENCIA_ABIERTA
+note on link
+editarEquivalencia()
+end note
+
+crearEquivalencia -[#red]-> EQUIVALENCIAS_ABIERTO
+note on link
+cancelar creación
+end note
+
+@enduml

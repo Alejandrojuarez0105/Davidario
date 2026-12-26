@@ -1,0 +1,46 @@
+@startuml eliminarEquivalencia
+
+skinparam linetype polyline
+
+state eliminarEquivalencia as "eliminarEquivalencia()" {
+
+state " " as MostrandoConfirmacion
+state " " as ConfirmandoEliminacion
+
+[*] -[#green]-> MostrandoConfirmacion
+note on link
+<b>Administrador</b> solicita eliminar equivalencia
+end note
+
+MostrandoConfirmacion -[#green]-> ConfirmandoEliminacion
+note on link
+<b>Sistema</b> presenta confirmación de eliminación
+• Muestra el grupo y sus asignaturas
+• Advierte de que se examinarán por separado
+• Permite solicitar confirmar eliminación
+• Permite solicitar cancelar eliminación
+end note
+
+ConfirmandoEliminacion -[#green]-> [*]
+note on link
+<b>Administrador</b> solicita confirmar eliminación
+<b>Sistema</b> elimina el grupo y conserva las asignaturas
+end note
+
+ConfirmandoEliminacion -[#red]-> [*]
+note on link
+<b>Administrador</b> solicita cancelar eliminación
+end note
+}
+
+eliminarEquivalencia -[#green]-> EQUIVALENCIAS_ABIERTO
+note on link
+abrirEquivalencias()
+end note
+
+eliminarEquivalencia -[#red]-> EQUIVALENCIAS_ABIERTO
+note on link
+cancelar eliminación
+end note
+
+@enduml

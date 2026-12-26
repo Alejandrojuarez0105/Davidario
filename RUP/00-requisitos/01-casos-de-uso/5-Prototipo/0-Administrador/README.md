@@ -436,5 +436,53 @@
 
 ---
 
-**Total: 34 prototipos para el Administrador**
+## abrirEquivalencias()
+
+<div align=center>
+	
+|![](/images/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirEquivalencias/abrirEquivalencias.png)
+|:-:
+|[.md de abrirEquivalencias](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirEquivalencias/abrirEquivalencias.md)
+
+</div>
+
+---
+
+## crearEquivalencia()
+
+<div align=center>
+	
+|![](/images/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/crearEquivalencia/crearEquivalencia.png)
+|:-:
+|[.md de crearEquivalencia](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/crearEquivalencia/crearEquivalencia.md)
+
+</div>
+
+---
+
+## editarEquivalencia()
+
+<div align=center>
+	
+|![](/images/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/editarEquivalencia/editarEquivalencia.png)
+|:-:
+|[.md de editarEquivalencia](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/editarEquivalencia/editarEquivalencia.md)
+
+</div>
+
+---
+
+## eliminarEquivalencia()
+
+<div align=center>
+	
+|![](/images/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarEquivalencia/eliminarEquivalencia.png)
+|:-:
+|[.md de eliminarEquivalencia](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarEquivalencia/eliminarEquivalencia.md)
+
+</div>
+
+---
+
+**Total: 38 prototipos para el Administrador**
 

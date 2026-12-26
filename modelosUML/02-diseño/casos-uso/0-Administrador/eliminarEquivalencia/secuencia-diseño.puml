@@ -1,0 +1,26 @@
+@startuml secuencia-diseño
+skinparam shadowing false
+
+actor Administrador
+participant "EliminarEquivalenciaView\n(React)" as UI <<Component>>
+participant "equivalenciasService\n(Axios)" as FService <<Service>>
+participant "EquivalenciasController\n(NestJS)" as Controller <<Controller>>
+participant "EquivalenciasService\n(NestJS)" as BService <<Service>>
+database "PostgreSQL" as DB
+
+Administrador -> UI : Accede con los grupos seleccionados
+UI --> Administrador : Muestra los grupos y el efecto en los exámenes
+Administrador -> UI : Confirma la eliminación
+loop Por cada grupo
+    UI -> FService : remove(id)
+    FService -> Controller : DELETE /equivalencias/:id
+    Controller -> BService : remove(id)
+    BService -> DB : DELETE FROM "GrupoEquivalencia" WHERE id = :id
+    DB -> DB : SET NULL en "Asignatura"."grupoEquivalenciaId"
+    DB --> BService : Filas eliminadas
+    BService --> Controller : Correcto, o 404 si no existía
+    Controller --> FService : 204 No Content / 404 Not Found
+    FService --> UI : Resultado
+end
+UI --> Administrador : Informa del resultado y vuelve al listado
+@enduml

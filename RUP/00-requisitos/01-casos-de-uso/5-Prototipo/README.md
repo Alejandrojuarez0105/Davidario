@@ -69,9 +69,9 @@ Los prototipos del Administrador cubren la **administración completa del sistem
 
 **Ubicación de los prototipos**:
 
-[README](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/README.md) con los 34 prototipos del actor **Administrador**
+[README](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/README.md) con los 38 prototipos del actor **Administrador**
 
-**Prototipos desarrollados (34):**
+**Prototipos desarrollados (38):**
 
 - `abrirAlumnos()`, `abrirAsignaturas()`, `abrirAulas()`, `abrirExamenes()`, `abrirGrados()`, `abrirProfesores()`
 - `crearAlumno()`, `crearAsignatura()`, `crearAula()`, `crearExamen()`, `crearGrado()`, `crearProfesor()`
@@ -79,6 +79,7 @@ Los prototipos del Administrador cubren la **administración completa del sistem
 - `eliminarAlumno()`, `eliminarAsignatura()`, `eliminarAula()`, `eliminarExamen()`, `eliminarGrado()`, `eliminarProfesor()`
 - `importarAlumnos()`, `importarAsignaturas()`, `importarAulas()`, `importarGrados()`, `importarProfesores()`
 - `asignarProfesorAExamen()`, `consultarCalendario()`, `descargarCalendarioExamenes()`, `generarCalendario()`, `listarConflictosExamenes()`
+- `abrirEquivalencias()`, `crearEquivalencia()`, `editarEquivalencia()`, `eliminarEquivalencia()`
 
 ---
 
@@ -117,10 +118,10 @@ Los prototipos del Alumno se centran exclusivamente en la **consulta y descarga 
 
 | Actor             | Cantidad de Prototipos | Total  |
 | ----------------- | ---------------------- | ------ |
-| **Administrador** | 34 prototipos          | 34     |
+| **Administrador** | 38 prototipos          | 38     |
 | **Profesor**      | 3 prototipos           | 3      |
 | **Alumno**        | 2 prototipos           | 2      |
-| **TOTAL**         | **39 prototipos**      | **39** |
+| **TOTAL**         | **43 prototipos**      | **43** |
 
 ## Estructura de Archivos
 

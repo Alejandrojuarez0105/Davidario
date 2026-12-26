@@ -118,6 +118,12 @@ El diseño detallado de cada caso de uso se organiza en subcarpetas por actor de
 - [crearAlumno](casos-uso/0-Administrador/crearAlumno/README.md) - Diseño de registro.
 - [editarAlumno](casos-uso/0-Administrador/editarAlumno/README.md) - Diseño de modificación.
 
+#### Gestión de Equivalencias
+- [abrirEquivalencias](casos-uso/0-Administrador/abrirEquivalencias/README.md) - Diseño de vista de listado.
+- [crearEquivalencia](casos-uso/0-Administrador/crearEquivalencia/README.md) - Diseño de registro.
+- [editarEquivalencia](casos-uso/0-Administrador/editarEquivalencia/README.md) - Diseño de modificación.
+- [eliminarEquivalencia](casos-uso/0-Administrador/eliminarEquivalencia/README.md) - Diseño de borrado.
+
 #### Gestión de Profesores
 - [abrirProfesores](casos-uso/0-Administrador/abrirProfesores/README.md) - Diseño de vista de listado.
 - [importarProfesores](casos-uso/0-Administrador/importarProfesores/README.md) - Diseño de carga masiva.

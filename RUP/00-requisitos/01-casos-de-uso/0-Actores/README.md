@@ -93,6 +93,10 @@ Perfecto, aquí tienes la versión corregida con todos los cambios que hemos rea
 |                                                                                                                             |                                                                                                                                                     | [eliminarProfesor()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarProfesor/eliminarProfesor.md)       |
 |                                                                                                                             |                                                                                                                                                     | [eliminarAula()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarAula/eliminarAula.md)                   |
 |                                                                                                                             |                                                                                                                                                     | [eliminarAlumno()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarAlumno/eliminarAlumno.md)             |
+| | | [abrirEquivalencias()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirEquivalencias/abrirEquivalencias.md) |
+| | | [crearEquivalencia()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/crearEquivalencia/crearEquivalencia.md) |
+| | | [editarEquivalencia()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/editarEquivalencia/editarEquivalencia.md) |
+| | | [eliminarEquivalencia()](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarEquivalencia/eliminarEquivalencia.md) |
 
 ---
 
@@ -125,9 +129,9 @@ Perfecto, aquí tienes la versión corregida con todos los cambios que hemos rea
 
 ## Totales por actor:
 
-- **Administrador:** 34 prototipos
+- **Administrador:** 38 prototipos
 - **Profesor:** 3 prototipos
 - **Alumno:** 2 prototipos
-- **TOTAL:** 39 prototipos
+- **TOTAL:** 43 prototipos
 
 _Sumar 2 de iniciar/cerrar sesión_

@@ -1,0 +1,62 @@
+@startuml editarEquivalencia
+
+skinparam linetype polyline
+
+state editarEquivalencia as "editarEquivalencia()" {
+
+state " " as EditandoDatos
+state " " as ValidandoDatos
+
+[*] -[#green]-> EditandoDatos
+note on link
+<b>Administrador</b> solicita editar equivalencia
+end note
+
+EditandoDatos -[#green]-> ValidandoDatos
+note on link
+<b>Sistema</b> presenta el nombre y las asignaturas del grupo
+• Permite cambiar el nombre
+• Permite añadir y quitar asignaturas
+<b>Administrador</b> solicita guardar
+end note
+
+ValidandoDatos -[#green]-> EditandoDatos
+note on link
+<b>Sistema</b> guarda los cambios
+<b>Administrador</b> continúa editando
+end note
+
+ValidandoDatos -[#red]-> EditandoDatos
+note on link
+<b>Sistema</b> presenta los errores
+end note
+
+ValidandoDatos -[#green]-> [*]
+note on link
+<b>Sistema</b> guarda los cambios
+<b>Administrador</b> sale de la edición
+end note
+
+EditandoDatos -[#red]-> [*]
+note on link
+<b>Administrador</b> solicita cancelar edición
+<b>Sistema</b> descarta los cambios
+end note
+}
+
+editarEquivalencia -[#green]-> EQUIVALENCIA_ABIERTA
+note on link
+editarEquivalencia()
+end note
+
+editarEquivalencia -[#green]-> EQUIVALENCIAS_ABIERTO
+note on link
+abrirEquivalencias()
+end note
+
+editarEquivalencia -[#red]-> EQUIVALENCIAS_ABIERTO
+note on link
+cancelar edición
+end note
+
+@enduml

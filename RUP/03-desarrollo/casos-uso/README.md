@@ -39,6 +39,12 @@ Esta carpeta centraliza los informes técnicos de implementación para cada caso
 - [crearAsignatura](0-Administrador/crearAsignatura/README.md) - Implementación del registro de nuevas asignaturas.
 - [editarAsignatura](0-Administrador/editarAsignatura/README.md) - Implementación de la edición de asignaturas existentes.
 
+#### Gestión de Equivalencias
+- [abrirEquivalencias](0-Administrador/abrirEquivalencias/README.md) - Implementación del listado y la búsqueda de grupos.
+- [crearEquivalencia](0-Administrador/crearEquivalencia/README.md) - Implementación de la creación manual de un grupo.
+- [editarEquivalencia](0-Administrador/editarEquivalencia/README.md) - Implementación de la edición de un grupo.
+- [eliminarEquivalencia](0-Administrador/eliminarEquivalencia/README.md) - Implementación de la eliminación de grupos sin eliminar sus asignaturas.
+
 #### Gestión de Exámenes
 - [abrirExamenes](0-Administrador/abrirExamenes/README.md) - Implementación de la vista de listado de exámenes.
 - [eliminarExamen](0-Administrador/eliminarExamen/README.md) - Implementación de la funcionalidad de borrado seguro.

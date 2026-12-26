@@ -38,6 +38,12 @@ Esta carpeta contiene el diseño detallado de los casos de uso, transformando la
 - [crearAsignatura](0-Administrador/crearAsignatura/README.md) - Diseño de registro.
 - [editarAsignatura](0-Administrador/editarAsignatura/README.md) - Diseño de modificación.
 
+#### Gestión de Equivalencias
+- [abrirEquivalencias](0-Administrador/abrirEquivalencias/README.md) - Diseño de vista de listado.
+- [crearEquivalencia](0-Administrador/crearEquivalencia/README.md) - Diseño de registro.
+- [editarEquivalencia](0-Administrador/editarEquivalencia/README.md) - Diseño de modificación.
+- [eliminarEquivalencia](0-Administrador/eliminarEquivalencia/README.md) - Diseño de borrado.
+
 #### Gestión de Exámenes
 - [abrirExamenes](0-Administrador/abrirExamenes/README.md) - Diseño de vista de listado.
 - [crearExamen](0-Administrador/crearExamen/README.md) - Diseño de registro.
