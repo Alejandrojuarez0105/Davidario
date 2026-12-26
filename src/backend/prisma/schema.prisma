@@ -115,6 +115,8 @@ model PlanDeEstudios {
   curso        Int            @db.SmallInt
   semestre     Int            @db.SmallInt
   tipo         TipoAsignatura @default(OBLIGATORIA)
+  // Nombre en esta titulación, si es distinto del de la asignatura
+  nombre       String?        @db.VarChar(150)
 
   @@id([gradoId, asignaturaId, curso])
   @@index([asignaturaId])

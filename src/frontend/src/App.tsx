@@ -21,6 +21,7 @@ import ConvocatoriasView from './features/admin/convocatorias/ConvocatoriasView'
 import CrearConvocatoriaView from './features/admin/convocatorias/CrearConvocatoriaView';
 import EditarConvocatoriaView from './features/admin/convocatorias/EditarConvocatoriaView';
 import EliminarConvocatoriaView from './features/admin/convocatorias/EliminarConvocatoriaView';
+import ImportarEquivalenciasView from './features/admin/equivalencias/ImportarEquivalenciasView';
 import CrearEquivalenciaView from './features/admin/equivalencias/CrearEquivalenciaView';
 import EditarEquivalenciaView from './features/admin/equivalencias/EditarEquivalenciaView';
 import EliminarEquivalenciaView from './features/admin/equivalencias/EliminarEquivalenciaView';
@@ -86,6 +87,7 @@ const App: React.FC = () => {
           <Route path="/admin/asignaturas/editar/:id" element={<EditarAsignaturaView />} />
           <Route path="/admin/equivalencias" element={<EquivalenciasView />} />
           <Route path="/admin/equivalencias/eliminar" element={<EliminarEquivalenciaView />} />
+          <Route path="/admin/equivalencias/importar" element={<ImportarEquivalenciasView />} />
           <Route path="/admin/equivalencias/crear" element={<CrearEquivalenciaView />} />
           <Route path="/admin/equivalencias/editar/:id" element={<EditarEquivalenciaView />} />
           <Route path="/admin/convocatorias" element={<ConvocatoriasView />} />

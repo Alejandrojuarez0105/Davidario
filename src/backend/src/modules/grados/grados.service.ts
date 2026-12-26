@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma.service';
 
 @Injectable()
@@ -67,43 +67,6 @@ export class GradosService {
     });
   }
 
-  async createMany(data: any[]) {
-    const results = {
-      success: 0,
-      failed: 0,
-      errors: [],
-    };
-
-    for (const item of data) {
-      try {
-        // Validate uniqueness of code
-        const existing = await this.prisma.grado.findUnique({
-          where: { codigo: item.codigo },
-        });
-
-        if (existing) {
-          results.failed++;
-          results.errors.push(`El código ${item.codigo} ya existe.`);
-          continue;
-        }
-
-        await this.prisma.grado.create({
-          data: {
-            codigo: item.codigo,
-            nombre: item.nombre,
-            descripcion: item.descripcion,
-          },
-        });
-        results.success++;
-      } catch (err) {
-        results.failed++;
-        results.errors.push(`Error en ${item.codigo}: ${err.message}`);
-      }
-    }
-
-    return results;
-  }
-
   async remove(id: string) {
     // Check if degree exists
     const grado = await this.prisma.grado.findUnique({
@@ -114,9 +77,23 @@ export class GradosService {
       return null;
     }
 
-    // Delete the degree (cascade delete will handle associated items if configured in Prisma)
-    return this.prisma.grado.delete({
-      where: { id },
+    const alumnos = await this.prisma.alumno.count({ where: { gradoId: id } });
+    if (alumnos > 0) {
+      throw new ConflictException(`No se puede eliminar ${grado.codigo}: tiene ${alumnos} alumno(s).`);
+    }
+
+    // Fase 1: borrar el grado arrastra las asignaturas que lo tienen como principal.
+    // Las que también se imparten en otro grado pasan antes a ese.
+    return this.prisma.$transaction(async (tx) => {
+      const compartidas = await tx.asignatura.findMany({
+        where: { gradoId: id, planes: { some: { gradoId: { not: id } } } },
+        select: { id: true, planes: { where: { gradoId: { not: id } }, orderBy: { tipo: 'asc' }, take: 1 } },
+      });
+      for (const { id: asignaturaId, planes } of compartidas) {
+        const [{ gradoId, curso }] = planes;
+        await tx.asignatura.update({ where: { id: asignaturaId }, data: { gradoId, anio: curso } });
+      }
+      return tx.grado.delete({ where: { id } });
     });
   }
 }

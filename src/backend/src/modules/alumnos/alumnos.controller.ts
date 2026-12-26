@@ -33,12 +33,6 @@ export class AlumnosController {
     }
   }
 
-  @Post('import')
-  @HttpCode(HttpStatus.OK)
-  async import(@Body() data: any[]) {
-    return this.alumnosService.importAlumnos(data);
-  }
-
   @Put(':id')
   async update(@Param('id') id: string, @Body() data: any) {
     try {

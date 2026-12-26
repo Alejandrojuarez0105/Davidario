@@ -33,12 +33,6 @@ export class AulasController {
     }
   }
 
-  @Post('import')
-  @HttpCode(HttpStatus.OK)
-  async import(@Body() data: any[]) {
-    return this.aulasService.createMany(data);
-  }
-
   @Put(':id')
   async update(@Param('id') id: string, @Body() data: any) {
     try {

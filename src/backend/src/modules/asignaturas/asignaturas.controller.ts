@@ -1,19 +1,20 @@
-import { UseGuards,
+import {
   Body,
-  ConflictException,
   Controller,
   Delete,
   Get,
   HttpCode,
   HttpStatus,
-  NotFoundException,
   Param,
+  ParseUUIDPipe,
   Post,
   Put,
+  UseGuards,
 } from '@nestjs/common';
 import { JwtRolesGuard } from '../../common/jwt-roles.guard';
 import { Roles } from '../../common/roles.decorator';
 import { AsignaturasService } from './asignaturas.service';
+import { ActualizarAsignaturaDto, CrearAsignaturaDto } from './dto/asignatura.dto';
 
 @UseGuards(JwtRolesGuard)
 @Roles('Admin')
@@ -27,49 +28,24 @@ export class AsignaturasController {
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string) {
-    const asignatura = await this.asignaturasService.findOne(id);
-    if (!asignatura) {
-      throw new NotFoundException(`Asignatura con ID ${id} no encontrada`);
-    }
-    return asignatura;
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
+    return this.asignaturasService.findOne(id);
   }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async create(@Body() data: any) {
-    try {
-      return await this.asignaturasService.create(data);
-    } catch (err) {
-      throw new ConflictException(err.message);
-    }
-  }
-
-  @Post('import')
-  @HttpCode(HttpStatus.OK)
-  async import(@Body() data: any[]) {
-    return this.asignaturasService.createMany(data);
+  create(@Body() dto: CrearAsignaturaDto) {
+    return this.asignaturasService.create(dto);
   }
 
   @Put(':id')
-  async update(@Param('id') id: string, @Body() data: any) {
-    try {
-      return await this.asignaturasService.update(id, data);
-    } catch (err) {
-      if (err.message.includes('no encontrada')) {
-        throw new NotFoundException(err.message);
-      }
-      throw new ConflictException(err.message);
-    }
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ActualizarAsignaturaDto) {
+    return this.asignaturasService.update(id, dto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param('id') id: string) {
-    const result = await this.asignaturasService.remove(id);
-    if (!result) {
-      throw new NotFoundException(`Asignatura con ID ${id} no encontrada`);
-    }
-    return result;
+  remove(@Param('id', ParseUUIDPipe) id: string) {
+    return this.asignaturasService.remove(id);
   }
 }

@@ -42,16 +42,7 @@ const ProfesoresListView: React.FC = () => {
     }
   };
 
-  // Helper to generate a deterministic PROxxx code based on the uuid
-  const getCodigo = (profesor: Profesor) => {
-    const digits = profesor.id.replace(/\D/g, '');
-    if (digits.length > 0) {
-      const num = parseInt(digits.slice(-3)) || 1;
-      return `PRO${String(num % 1000).padStart(3, '0')}`;
-    }
-    const chars = profesor.id.replace(/[^a-zA-Z0-9]/g, '');
-    return `PRO${chars.slice(0, 3).toUpperCase()}`;
-  };
+  const getCodigo = (profesor: Profesor) => profesor.codigo ?? '';
 
   const profesoresFiltrados = profesores.filter(profesor => {
     const nombreCompleto = `${profesor.usuario?.nombre || ''} ${profesor.usuario?.apellido || ''}`.toLowerCase();

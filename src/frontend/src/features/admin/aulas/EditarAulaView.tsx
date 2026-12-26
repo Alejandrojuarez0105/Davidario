@@ -57,8 +57,8 @@ const EditarAulaView: React.FC = () => {
 
     const { nombre, capacidad, ubicacion } = formData;
 
-    if (!nombre.trim() || !ubicacion.trim()) {
-      alert('❌ El nombre y la ubicación son obligatorios.');
+    if (!nombre.trim()) {
+      alert('❌ El nombre es obligatorio.');
       return;
     }
 
@@ -67,7 +67,7 @@ const EditarAulaView: React.FC = () => {
       return;
     }
 
-    if (capacidad < 1) {
+    if (capacidad < 1 && !aulaOriginal.virtual) {
       alert('❌ La capacidad del aula debe ser al menos 1.');
       return;
     }

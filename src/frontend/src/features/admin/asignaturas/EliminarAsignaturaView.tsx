@@ -93,7 +93,7 @@ const EliminarAsignaturaView: React.FC = () => {
                 <strong>Créditos:</strong> {asig.creditos}
               </div>
               <div style={{ marginBottom: '5px', fontSize: '15px' }}>
-                <strong>Grado:</strong> {asig.grado.nombre}
+                <strong>Grados:</strong> {[...new Set<string>(asig.planes.map((p: any) => p.grado.codigo))].join(', ')}
               </div>
             </div>
           ))}

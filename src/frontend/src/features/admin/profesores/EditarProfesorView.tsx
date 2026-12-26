@@ -132,7 +132,7 @@ const EditarProfesorView: React.FC = () => {
       return;
     }
 
-    if (!departamento) {
+    if (!departamento && profesorOriginal.departamento) {
       alert('❌ Debe seleccionar un departamento.');
       return;
     }
@@ -281,7 +281,7 @@ const EditarProfesorView: React.FC = () => {
             style={{ width: '100%', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white', cursor: 'pointer' }}
           >
             <option value="">-- Seleccionar departamento --</option>
-            {DEPARTAMENTOS.map(dep => (
+            {[...new Set([...DEPARTAMENTOS, profesorOriginal?.departamento].filter((d): d is string => !!d))].map(dep => (
               <option key={dep} value={dep}>{dep}</option>
             ))}
           </select>

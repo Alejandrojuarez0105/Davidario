@@ -577,7 +577,7 @@ export class ExamenesService {
     const asignaturas = await this.prisma.asignatura.findMany({
       select: { id: true, nombre: true, codigo: true, gradoId: true, anio: true },
     });
-    const aulas = await this.prisma.aula.findMany({ orderBy: { capacidad: 'asc' } });
+    const aulas = await this.prisma.aula.findMany({ where: { virtual: false }, orderBy: { capacidad: 'asc' } });
     const profAsig = await this.prisma.profesorAsignatura.findMany({
       select: { profesorId: true, asignaturaId: true },
     });

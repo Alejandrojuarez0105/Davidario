@@ -9,12 +9,13 @@ import { AulasModule } from './modules/aulas/aulas.module';
 import { AlumnosModule } from './modules/alumnos/alumnos.module';
 import { ProfesoresModule } from './modules/profesores/profesores.module';
 import { ProfesorModule } from './modules/profesor/profesor.module';
+import { ImportacionModule } from './modules/importacion/importacion.module';
 import { IncidenciasModule } from './modules/incidencias/incidencias.module';
 import { AlumnoModule } from './modules/alumno/alumno.module';
 import { PrismaService } from './common/prisma.service';
 
 @Module({
-  imports: [AuthModule, GradosModule, AsignaturasModule, EquivalenciasModule, ConvocatoriasModule, ExamenesModule, AulasModule, AlumnosModule, ProfesoresModule, ProfesorModule, IncidenciasModule, AlumnoModule],
+  imports: [AuthModule, GradosModule, AsignaturasModule, EquivalenciasModule, ConvocatoriasModule, ImportacionModule, ExamenesModule, AulasModule, AlumnosModule, ProfesoresModule, ProfesorModule, IncidenciasModule, AlumnoModule],
   controllers: [],
   providers: [PrismaService],
 })

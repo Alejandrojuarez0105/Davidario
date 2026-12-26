@@ -1,5 +1,24 @@
 import api from '../core/api';
 
+export type TipoAsignatura = 'OBLIGATORIA' | 'OPTATIVA';
+
+// Vínculo de la asignatura con un grado
+export interface Plan {
+  gradoId: string;
+  curso: number;
+  semestre: number;
+  tipo: TipoAsignatura;
+  // Nombre en ese grado, si es distinto
+  nombre: string | null;
+}
+
+export interface DatosAsignatura {
+  codigo: string;
+  nombre: string;
+  creditos: number;
+  planes: Plan[];
+}
+
 export interface Asignatura {
   id: string;
   codigo: string;
@@ -11,6 +30,7 @@ export interface Asignatura {
     codigo: string;
     nombre: string;
   };
+  planes: (Plan & { grado: { codigo: string; nombre: string } })[];
   fechaCreacion: string;
 }
 
@@ -25,22 +45,17 @@ export const asignaturasService = {
     return response.data;
   },
 
-  async create(data: any): Promise<Asignatura> {
+  async create(data: DatosAsignatura): Promise<Asignatura> {
     const response = await api.post('/asignaturas', data);
     return response.data;
   },
 
-  async update(id: string, data: any): Promise<Asignatura> {
+  async update(id: string, data: Omit<DatosAsignatura, 'codigo'>): Promise<Asignatura> {
     const response = await api.put(`/asignaturas/${id}`, data);
     return response.data;
   },
 
   async remove(id: string): Promise<void> {
     await api.delete(`/asignaturas/${id}`);
-  },
-
-  async importAsignaturas(data: any[]): Promise<any> {
-    const response = await api.post('/asignaturas/import', data);
-    return response.data;
   },
 };

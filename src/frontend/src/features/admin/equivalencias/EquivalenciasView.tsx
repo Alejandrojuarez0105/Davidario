@@ -112,6 +112,9 @@ const EquivalenciasView: React.FC = () => {
           <button onClick={() => navigate('/admin/equivalencias/crear')} style={{ ...boton, background: '#28a745', color: 'white' }}>
             ➕ Crear nuevo
           </button>
+          <button onClick={() => navigate('/admin/equivalencias/importar')} style={{ ...boton, background: '#2d89ef', color: 'white' }}>
+            📎 Importar equivalencias
+          </button>
           <button onClick={handleEliminar} style={{ ...boton, background: '#dc3545', color: 'white' }}>
             🗑️ Eliminar seleccionado
           </button>

@@ -9,7 +9,7 @@ const SELECT_ASIGNATURA = {
   codigo: true,
   nombre: true,
   grado: { select: { codigo: true } },
-  planes: { select: { grado: { select: { codigo: true } } } },
+  planes: { select: { nombre: true, grado: { select: { codigo: true } } } },
 } satisfies Prisma.AsignaturaSelect;
 
 const INCLUDE_ASIGNATURAS = {
@@ -129,6 +129,7 @@ export class EquivalenciasService {
       id: asignatura.id,
       codigo: asignatura.codigo,
       nombre: asignatura.nombre,
+      otrosNombres: [...new Set(asignatura.planes.map((plan) => plan.nombre).filter(Boolean))].sort(),
       titulaciones: codigos.length > 0 ? [...new Set(codigos)].sort() : [asignatura.grado.codigo],
     };
   }

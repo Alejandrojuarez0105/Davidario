@@ -33,12 +33,6 @@ export class ProfesoresController {
     }
   }
 
-  @Post('import')
-  @HttpCode(HttpStatus.OK)
-  async import(@Body() data: any[]) {
-    return this.profesoresService.importProfesores(data);
-  }
-
   @Put(':id')
   async update(@Param('id') id: string, @Body() data: any) {
     try {

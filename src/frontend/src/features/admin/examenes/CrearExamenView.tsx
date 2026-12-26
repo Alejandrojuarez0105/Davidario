@@ -158,7 +158,7 @@ const CrearExamenView: React.FC = () => {
           >
             <option value="">{loadingCatalogos ? '-- Cargando... --' : '-- Seleccionar asignatura --'}</option>
             {asignaturas.map(asig => (
-              <option key={asig.id} value={asig.nombre}>{asig.nombre}</option>
+              <option key={asig.id} value={asig.nombre}>{asig.codigo} - {asig.nombre}</option>
             ))}
           </select>
         </div>

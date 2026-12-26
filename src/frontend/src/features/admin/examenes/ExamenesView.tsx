@@ -164,7 +164,7 @@ const ExamenesView: React.FC = () => {
         </table>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '15px', marginBottom: '25px' }}>
-          <span style={{ fontSize: '16px', fontWeight: 'bold' }}>🔍 BÚSCAR:</span>
+          <span style={{ fontSize: '16px', fontWeight: 'bold' }}>🔍 BUSCAR:</span>
           <input 
             type="text" 
             value={busqueda}

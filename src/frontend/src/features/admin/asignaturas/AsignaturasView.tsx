@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { normalizar } from '../../../core/texto';
 import { useAsignaturas } from '../../../hooks/useAsignaturas';
 
 const AsignaturasView: React.FC = () => {
@@ -39,9 +40,11 @@ const AsignaturasView: React.FC = () => {
     navigate('/admin/asignaturas/eliminar', { state: { subjects: subjectsToDelete } });
   };
 
-  const asignaturasFiltradas = asignaturas.filter(asig => 
-    asig.codigo.toLowerCase().includes(busqueda.toLowerCase()) || 
-    asig.nombre.toLowerCase().includes(busqueda.toLowerCase())
+  const buscado = normalizar(busqueda);
+  const asignaturasFiltradas = asignaturas.filter((asig) =>
+    [asig.codigo, asig.nombre, ...asig.planes.flatMap((p) => [p.grado.codigo, p.nombre ?? ''])].some((t) =>
+      normalizar(t).includes(buscado)
+    )
   );
 
   return (
@@ -73,16 +76,15 @@ const AsignaturasView: React.FC = () => {
               <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', textAlign: 'left' }}>CÓDIGO</th>
               <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', textAlign: 'left' }}>NOMBRE</th>
               <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', width: '80px' }}>CRÉDITOS</th>
-              <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', width: '60px' }}>AÑO</th>
-              <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', width: '80px' }}>GRADO</th>
+              <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', width: '45%', textAlign: 'left' }}>GRADOS</th>
               <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', width: '100px', textAlign: 'left' }}>ACCIÓN</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: '20px' }}>Cargando asignaturas...</td></tr>
+              <tr><td colSpan={6} style={{ textAlign: 'center', padding: '20px' }}>Cargando asignaturas...</td></tr>
             ) : asignaturasFiltradas.length === 0 ? (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: '20px' }}>No hay asignaturas disponibles</td></tr>
+              <tr><td colSpan={6} style={{ textAlign: 'center', padding: '20px' }}>No hay asignaturas disponibles</td></tr>
             ) : (
               asignaturasFiltradas.map((asig) => (
                 <tr 
@@ -102,8 +104,14 @@ const AsignaturasView: React.FC = () => {
                   <td style={{ padding: '12px 10px' }}><strong>{asig.codigo}</strong></td>
                   <td style={{ padding: '12px 10px' }}>{asig.nombre}</td>
                   <td style={{ padding: '12px 10px' }}>{asig.creditos}</td>
-                  <td style={{ padding: '12px 10px' }}>{asig.anio}º</td>
-                  <td style={{ padding: '12px 10px' }}>{asig.grado.codigo}</td>
+                  <td style={{ padding: '12px 10px', fontSize: '14px' }}>
+                    {asig.planes.map((p) => (
+                      <div key={`${p.gradoId}${p.curso}`}>
+                        <strong>{p.grado.codigo}</strong> {p.curso}.º · {p.semestre}.º sem.{p.tipo === 'OPTATIVA' && ' · optativa'}
+                        {p.nombre && ` · «${p.nombre}»`}
+                      </div>
+                    ))}
+                  </td>
                   <td style={{ padding: '12px 10px' }}>
                     <button 
                       onClick={() => navigate(`/admin/asignaturas/editar/${asig.id}`)}
@@ -119,12 +127,12 @@ const AsignaturasView: React.FC = () => {
         </table>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '15px', marginBottom: '25px' }}>
-          <span style={{ fontSize: '16px', fontWeight: 'bold' }}>🔍 BÚSCAR:</span>
+          <span style={{ fontSize: '16px', fontWeight: 'bold' }}>🔍 BUSCAR:</span>
           <input 
             type="text" 
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Código o nombre..." 
+            placeholder="Código, nombre o grado..." 
             style={{ padding: '8px 12px', fontFamily: 'inherit', fontSize: '14px', border: '1px solid #bdbdbd', background: 'white', width: '250px' }} 
           />
           <button style={{ background: '#2d89ef', color: 'white', border: 'none', padding: '8px 20px', fontFamily: 'inherit', fontSize: '14px', cursor: 'pointer', borderRadius: '3px' }}>

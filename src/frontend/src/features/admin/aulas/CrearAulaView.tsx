@@ -33,9 +33,9 @@ const CrearAulaView: React.FC = () => {
       return;
     }
 
-    const regex = /^[A-Z0-9-]+$/i;
+    const regex = /^[A-Z0-9.-]+$/i;
     if (!regex.test(codigo.trim())) {
-      alert('❌ El código solo puede contener letras, números y guiones.');
+      alert('❌ El código solo puede contener letras, números, puntos y guiones.');
       return;
     }
 

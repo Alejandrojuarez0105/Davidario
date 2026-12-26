@@ -58,12 +58,6 @@ export class GradosController {
     }
   }
 
-  @Post('import')
-  @HttpCode(HttpStatus.OK)
-  async import(@Body() data: any[]) {
-    return this.gradosService.createMany(data);
-  }
-
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param('id') id: string) {

@@ -5,6 +5,8 @@ export interface Aula {
   codigo: string;
   nombre: string;
   capacidad: number;
+  // Sin límite de aforo (exámenes en línea)
+  virtual?: boolean;
   ubicacion: string;
 }
 
@@ -21,11 +23,6 @@ export const aulasService = {
 
   async update(id: string, data: Partial<Aula>): Promise<Aula> {
     const response = await api.put(`/aulas/${id}`, data);
-    return response.data;
-  },
-
-  async importAulas(data: Partial<Aula>[]): Promise<{success: number; failed: number; errors: string[]}> {
-    const response = await api.post('/aulas/import', data);
     return response.data;
   },
 

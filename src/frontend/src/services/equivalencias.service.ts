@@ -1,9 +1,12 @@
 import api from '../core/api';
+import { normalizar } from '../core/texto';
 
 export interface AsignaturaEquivalente {
   id: string;
   codigo: string;
   nombre: string;
+  // Los que recibe en algunas titulaciones
+  otrosNombres: string[];
   titulaciones: string[];
 }
 
@@ -53,11 +56,8 @@ export const equivalenciasService = {
   },
 };
 
-const normalizar = (texto: string) =>
-  texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-
 // Busca por código o nombre sin distinguir mayúsculas ni acentos.
 export const coincide = (asignatura: AsignaturaEquivalente, criterio: string): boolean => {
   const buscado = normalizar(criterio);
-  return normalizar(asignatura.codigo).includes(buscado) || normalizar(asignatura.nombre).includes(buscado);
+  return [asignatura.codigo, asignatura.nombre, ...asignatura.otrosNombres].some((t) => normalizar(t).includes(buscado));
 };

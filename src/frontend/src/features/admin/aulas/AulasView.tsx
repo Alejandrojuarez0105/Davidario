@@ -101,7 +101,7 @@ const AulasView: React.FC = () => {
                   </td>
                   <td style={{ padding: '12px 10px' }}><strong>{aula.codigo}</strong></td>
                   <td style={{ padding: '12px 10px' }}>{aula.nombre}</td>
-                  <td style={{ padding: '12px 10px', textAlign: 'center' }}>{aula.capacidad}</td>
+                  <td style={{ padding: '12px 10px', textAlign: 'center' }}>{aula.virtual ? 'Sin límite' : aula.capacidad}</td>
                   <td style={{ padding: '12px 10px' }}>{aula.ubicacion}</td>
                   <td style={{ padding: '12px 10px' }}>
                     <button 
@@ -118,7 +118,7 @@ const AulasView: React.FC = () => {
         </table>
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '15px', marginBottom: '25px' }}>
-          <span style={{ fontSize: '16px', fontWeight: 'bold' }}>🔍 BÚSCAR:</span>
+          <span style={{ fontSize: '16px', fontWeight: 'bold' }}>🔍 BUSCAR:</span>
           <input 
             type="text" 
             value={busqueda}

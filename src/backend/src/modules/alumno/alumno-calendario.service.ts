@@ -20,23 +20,30 @@ export class AlumnoCalendarioService {
   ) {}
 
   /**
-   * Devuelve el conjunto (en minúsculas) de nombres y códigos de las asignaturas
-   * matriculadas por el alumno. El examen guarda la asignatura como texto libre,
-   * por lo que se compara contra nombre y código del catálogo (igual criterio que
-   * `ExamenesService`).
+   * Nombre que recibe cada asignatura matriculada en el grado del alumno, por su
+   * nombre y por su código (en minúsculas). El examen guarda la asignatura como texto
+   * libre, por lo que se compara contra ambos (igual criterio que `ExamenesService`).
    */
-  private async asignaturasMatriculadas(alumnoId: string): Promise<Set<string>> {
-    const matriculas = await this.prisma.matricula.findMany({
-      where: { alumnoId },
-      select: { asignatura: { select: { nombre: true, codigo: true } } },
+  private async asignaturasMatriculadas(alumnoId: string): Promise<Map<string, string>> {
+    const { gradoId, matriculas } = await this.prisma.alumno.findUniqueOrThrow({
+      where: { id: alumnoId },
+      select: {
+        gradoId: true,
+        matriculas: {
+          select: {
+            asignatura: { select: { nombre: true, codigo: true, planes: { select: { gradoId: true, nombre: true } } } },
+          },
+        },
+      },
     });
 
-    const claves = new Set<string>();
-    for (const m of matriculas) {
-      if (m.asignatura?.nombre) claves.add(m.asignatura.nombre.trim().toLowerCase());
-      if (m.asignatura?.codigo) claves.add(m.asignatura.codigo.trim().toLowerCase());
+    const nombres = new Map<string, string>();
+    for (const { asignatura } of matriculas) {
+      const enSuGrado = asignatura.planes.find((p) => p.gradoId === gradoId)?.nombre ?? asignatura.nombre;
+      nombres.set(asignatura.nombre.trim().toLowerCase(), enSuGrado);
+      nombres.set(asignatura.codigo.trim().toLowerCase(), enSuGrado);
     }
-    return claves;
+    return nombres;
   }
 
   /**
@@ -49,9 +56,10 @@ export class AlumnoCalendarioService {
       this.asignaturasMatriculadas(alumnoId),
     ]);
 
-    const examenes = calendario.examenes.filter((e) =>
-      asignaturas.has((e.asignatura || '').trim().toLowerCase()),
-    );
+    const examenes = calendario.examenes.flatMap((e) => {
+      const asignatura = asignaturas.get((e.asignatura || '').trim().toLowerCase());
+      return asignatura ? [{ ...e, asignatura }] : [];
+    });
 
     return {
       generadoEn: calendario.generadoEn,
