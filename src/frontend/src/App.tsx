@@ -17,6 +17,10 @@ import CrearAulaView from './features/admin/aulas/CrearAulaView';
 import EditarAulaView from './features/admin/aulas/EditarAulaView';
 import EliminarAulaView from './features/admin/aulas/EliminarAulaView';
 import ImportarAulasView from './features/admin/aulas/ImportarAulasView';
+import CrearEquivalenciaView from './features/admin/equivalencias/CrearEquivalenciaView';
+import EditarEquivalenciaView from './features/admin/equivalencias/EditarEquivalenciaView';
+import EliminarEquivalenciaView from './features/admin/equivalencias/EliminarEquivalenciaView';
+import EquivalenciasView from './features/admin/equivalencias/EquivalenciasView';
 import AsignarProfesorAExamenView from './features/admin/examenes/AsignarProfesorAExamenView';
 import ConsultarCalendarioView from './features/admin/examenes/ConsultarCalendarioView';
 import CrearExamenView from './features/admin/examenes/CrearExamenView';
@@ -76,6 +80,10 @@ const App: React.FC = () => {
           <Route path="/admin/asignaturas/importar" element={<ImportarAsignaturasView />} />
           <Route path="/admin/asignaturas/crear" element={<CrearAsignaturaView />} />
           <Route path="/admin/asignaturas/editar/:id" element={<EditarAsignaturaView />} />
+          <Route path="/admin/equivalencias" element={<EquivalenciasView />} />
+          <Route path="/admin/equivalencias/eliminar" element={<EliminarEquivalenciaView />} />
+          <Route path="/admin/equivalencias/crear" element={<CrearEquivalenciaView />} />
+          <Route path="/admin/equivalencias/editar/:id" element={<EditarEquivalenciaView />} />
           <Route path="/admin/examenes" element={<ExamenesView />} />
           <Route path="/admin/examenes/eliminar" element={<EliminarExamenView />} />
           <Route path="/admin/examenes/crear" element={<CrearExamenView />} />

@@ -116,6 +116,8 @@ const AdminDashboard: React.FC = () => {
       navigate('/admin/grados');
     } else if (modulo === 'asignaturas') {
       navigate('/admin/asignaturas');
+    } else if (modulo === 'equivalencias') {
+      navigate('/admin/equivalencias');
     } else if (modulo === 'examenes') {
       navigate('/admin/examenes');
     } else if (modulo === 'aulas') {
@@ -275,6 +277,7 @@ const AdminDashboard: React.FC = () => {
           {[
             { id: 'grados', icon: '🎓', name: 'Grados' },
             { id: 'asignaturas', icon: '📚', name: 'Asignaturas' },
+            { id: 'equivalencias', icon: '🔗', name: 'Equivalencias' },
             { id: 'profesores', icon: '👨‍🏫', name: 'Profesores' },
             { id: 'aulas', icon: '🏛️', name: 'Aulas' },
             { id: 'alumnos', icon: '👨‍🎓', name: 'Alumnos' },
