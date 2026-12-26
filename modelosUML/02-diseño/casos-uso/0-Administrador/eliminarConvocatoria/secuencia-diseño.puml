@@ -1,0 +1,26 @@
+@startuml secuencia-diseño
+skinparam shadowing false
+
+actor Administrador
+participant "EliminarConvocatoriaView\n(React)" as UI <<Component>>
+participant "convocatoriasService\n(Axios)" as FService <<Service>>
+participant "ConvocatoriasController\n(NestJS)" as Controller <<Controller>>
+participant "ConvocatoriasService\n(NestJS)" as BService <<Service>>
+database "PostgreSQL" as DB
+
+Administrador -> UI : Accede con las convocatorias seleccionadas
+UI --> Administrador : Muestra las convocatorias y sus exámenes
+Administrador -> UI : Confirma la eliminación
+loop Por cada convocatoria
+    UI -> FService : remove(id)
+    FService -> Controller : DELETE /convocatorias/:id
+    Controller -> BService : remove(id)
+    BService -> DB : DELETE WHERE id = :id AND estado <> CONFIRMADA
+    DB -> DB : CASCADE en franjas, ventanas y exámenes
+    DB --> BService : Filas eliminadas
+    BService --> Controller : Correcto, 409 si está confirmada\no 404 si no existe
+    Controller --> FService : 204 / 409 / 404
+    FService --> UI : Resultado
+end
+UI --> Administrador : Informa del resultado y vuelve al listado
+@enduml

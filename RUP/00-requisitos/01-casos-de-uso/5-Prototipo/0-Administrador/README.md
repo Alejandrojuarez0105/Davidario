@@ -484,5 +484,53 @@
 
 ---
 
-**Total: 38 prototipos para el Administrador**
+## abrirConvocatorias()
+
+<div align=center>
+	
+|![](/images/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirConvocatorias/abrirConvocatorias.png)
+|:-:
+|[.md de abrirConvocatorias](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/abrirConvocatorias/abrirConvocatorias.md)
+
+</div>
+
+---
+
+## crearConvocatoria()
+
+<div align=center>
+	
+|![](/images/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/crearConvocatoria/crearConvocatoria.png)
+|:-:
+|[.md de crearConvocatoria](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/crearConvocatoria/crearConvocatoria.md)
+
+</div>
+
+---
+
+## editarConvocatoria()
+
+<div align=center>
+	
+|![](/images/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/editarConvocatoria/editarConvocatoria.png)
+|:-:
+|[.md de editarConvocatoria](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/editarConvocatoria/editarConvocatoria.md)
+
+</div>
+
+---
+
+## eliminarConvocatoria()
+
+<div align=center>
+	
+|![](/images/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarConvocatoria/eliminarConvocatoria.png)
+|:-:
+|[.md de eliminarConvocatoria](/RUP/00-requisitos/01-casos-de-uso/5-Prototipo/0-Administrador/eliminarConvocatoria/eliminarConvocatoria.md)
+
+</div>
+
+---
+
+**Total: 42 prototipos para el Administrador**
 

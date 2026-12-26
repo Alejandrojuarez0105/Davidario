@@ -1,0 +1,57 @@
+@startuml abrirConvocatorias
+
+skinparam linetype polyline
+
+state abrirConvocatorias as "abrirConvocatorias()" {
+
+state " " as MostrandoLista
+state " " as FiltrandoLista
+
+[*] -[#green]-> MostrandoLista
+note on link
+<b>Administrador</b> solicita abrir convocatorias
+end note
+
+MostrandoLista -[#green]-> FiltrandoLista
+note on link
+<b>Sistema</b> presenta lista de convocatorias
+• Curso académico, semestre, fechas, franjas, exámenes y estado
+• Permite solicitar filtrar lista
+• Permite solicitar crear convocatoria
+• Permite solicitar editar convocatoria
+• Permite solicitar eliminar convocatoria
+end note
+
+FiltrandoLista -[#green]-> FiltrandoLista
+note on link
+<b>Administrador</b> solicita filtrar por curso académico y semestre
+<b>Sistema</b> presenta lista filtrada
+end note
+
+FiltrandoLista -[#green]-> [*]
+note on link
+<b>Administrador</b> solicita una de las opciones
+end note
+}
+
+abrirConvocatorias -[#green]-> CONVOCATORIA_ABIERTA
+note on link
+editarConvocatoria()
+end note
+
+abrirConvocatorias -[#green]-> CONVOCATORIA_ABIERTA
+note on link
+crearConvocatoria()
+end note
+
+abrirConvocatorias -[#green]-> CONVOCATORIAS_ABIERTO
+note on link
+eliminarConvocatoria()
+end note
+
+abrirConvocatorias -[#green]-> SISTEMA_DISPONIBLE
+note on link
+completarGestion()
+end note
+
+@enduml

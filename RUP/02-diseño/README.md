@@ -124,6 +124,12 @@ El diseño detallado de cada caso de uso se organiza en subcarpetas por actor de
 - [editarEquivalencia](casos-uso/0-Administrador/editarEquivalencia/README.md) - Diseño de modificación.
 - [eliminarEquivalencia](casos-uso/0-Administrador/eliminarEquivalencia/README.md) - Diseño de borrado.
 
+#### Gestión de Convocatorias
+- [abrirConvocatorias](casos-uso/0-Administrador/abrirConvocatorias/README.md) - Diseño de vista de listado.
+- [crearConvocatoria](casos-uso/0-Administrador/crearConvocatoria/README.md) - Diseño de registro.
+- [editarConvocatoria](casos-uso/0-Administrador/editarConvocatoria/README.md) - Diseño de modificación.
+- [eliminarConvocatoria](casos-uso/0-Administrador/eliminarConvocatoria/README.md) - Diseño de borrado.
+
 #### Gestión de Profesores
 - [abrirProfesores](casos-uso/0-Administrador/abrirProfesores/README.md) - Diseño de vista de listado.
 - [importarProfesores](casos-uso/0-Administrador/importarProfesores/README.md) - Diseño de carga masiva.

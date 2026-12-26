@@ -1,0 +1,29 @@
+@startuml secuencia-diseño
+skinparam shadowing false
+
+actor Administrador
+participant "ConvocatoriasView\n(React)" as UI <<Component>>
+participant "useConvocatorias\n(Hook)" as Hook <<Hook>>
+participant "convocatoriasService\n(Axios)" as FService <<Service>>
+participant "ConvocatoriasController\n(NestJS)" as Controller <<Controller>>
+participant "ConvocatoriasService\n(NestJS)" as BService <<Service>>
+database "PostgreSQL" as DB
+
+Administrador -> UI : Accede a las convocatorias
+UI -> Hook : useConvocatorias()
+Hook -> FService : findAll()
+FService -> Controller : GET /convocatorias
+Controller -> BService : findAll()
+BService -> DB : SELECT convocatorias con curso académico,\nfranjas, ventanas y número de exámenes
+DB --> BService : Convocatorias
+BService --> Controller : Lista
+Controller --> FService : 200 OK
+FService --> Hook : Convocatoria[]
+Hook --> UI : convocatorias, loading, error
+UI --> Administrador : Muestra la tabla
+
+== Filtrado ==
+Administrador -> UI : Elige curso académico o semestre
+UI -> UI : Filtra la lista cargada
+UI --> Administrador : Muestra las convocatorias que coinciden
+@enduml

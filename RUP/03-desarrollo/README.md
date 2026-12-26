@@ -82,6 +82,12 @@ A continuación se detallan las especificaciones de implementación por actor y 
 - [editarEquivalencia](casos-uso/0-Administrador/editarEquivalencia/README.md) - Implementación de la edición de un grupo.
 - [eliminarEquivalencia](casos-uso/0-Administrador/eliminarEquivalencia/README.md) - Implementación de la eliminación de grupos sin eliminar sus asignaturas.
 
+#### Gestión de Convocatorias
+- [abrirConvocatorias](casos-uso/0-Administrador/abrirConvocatorias/README.md) - Implementación del listado y los filtros de convocatorias.
+- [crearConvocatoria](casos-uso/0-Administrador/crearConvocatoria/README.md) - Implementación del alta con franjas, festivos y ventanas por curso.
+- [editarConvocatoria](casos-uso/0-Administrador/editarConvocatoria/README.md) - Implementación de la edición, con aviso si ya hay calendario.
+- [eliminarConvocatoria](casos-uso/0-Administrador/eliminarConvocatoria/README.md) - Implementación de la eliminación de convocatorias no confirmadas.
+
 #### Gestión de Exámenes
 - [abrirExamenes](casos-uso/0-Administrador/abrirExamenes/README.md) - Implementación de la visualización del listado de exámenes.
 - [eliminarExamen](casos-uso/0-Administrador/eliminarExamen/README.md) - Implementación del borrado seguro de registros de exámenes.

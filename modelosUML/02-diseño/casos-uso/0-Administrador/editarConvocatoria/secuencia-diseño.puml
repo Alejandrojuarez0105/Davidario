@@ -1,0 +1,54 @@
+@startuml secuencia-diseño
+skinparam shadowing false
+
+actor Administrador
+participant "EditarConvocatoriaView\n(React)" as UI <<Component>>
+participant "FormularioConvocatoria\n(React)" as Form <<Component>>
+participant "convocatoriasService\n(Axios)" as FService <<Service>>
+participant "ConvocatoriasController\n(NestJS)" as Controller <<Controller>>
+participant "ConvocatoriasService\n(NestJS)" as BService <<Service>>
+database "PostgreSQL" as DB
+
+== Carga de datos ==
+Administrador -> UI : Accede a editar convocatoria
+UI -> FService : findOne(id)
+FService -> Controller : GET /convocatorias/:id
+Controller -> BService : findOne(id)
+BService -> DB : SELECT convocatoria
+DB --> BService : Convocatoria
+BService --> Controller : Convocatoria
+Controller --> FService : 200 OK
+FService --> UI : Convocatoria
+UI -> Form : Presenta los datos (y el aviso si hay calendario)
+
+== Edición ==
+Administrador -> Form : Cambia los datos
+Administrador -> UI : Pulsa "Guardar y salir" o "Guardar y continuar"
+opt Tiene calendario
+    UI -> Administrador : Pide confirmación
+end
+UI -> FService : update(id, datos)
+FService -> Controller : PATCH /convocatorias/:id
+Controller -> Controller : Valida ActualizarConvocatoriaDto
+Controller -> BService : update(id, dto)
+BService -> DB : BEGIN
+BService -> DB : SELECT ... FOR UPDATE
+BService -> BService : Completa lo enviado con lo guardado
+BService -> BService : validar(datos)
+note right: Si incumple una regla: 400 Bad Request\ncon todos los motivos
+BService -> DB : UPSERT "CursoAcademico" por nombre
+BService -> DB : UPDATE convocatoria (estado = BORRADOR)\ny sustituye franjas y ventanas
+alt Guardado correcto
+    BService -> DB : COMMIT
+    BService --> Controller : Convocatoria
+    Controller --> FService : 200 OK
+    FService --> UI : Convocatoria
+    UI --> Administrador : Vuelve al listado o sigue editando
+else Ya existe para ese curso académico y semestre
+    DB --> BService : Clave única duplicada (ROLLBACK)
+    BService --> Controller : ConflictException
+    Controller --> FService : 409 Conflict
+    FService --> UI : Error
+    UI --> Administrador : Muestra el motivo
+end
+@enduml

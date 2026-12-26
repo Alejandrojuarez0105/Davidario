@@ -1,0 +1,39 @@
+@startuml secuencia-diseño
+skinparam shadowing false
+
+actor Administrador
+participant "CrearConvocatoriaView\n(React)" as UI <<Component>>
+participant "FormularioConvocatoria\n(React)" as Form <<Component>>
+participant "convocatoriasService\n(Axios)" as FService <<Service>>
+participant "ConvocatoriasController\n(NestJS)" as Controller <<Controller>>
+participant "ConvocatoriasService\n(NestJS)" as BService <<Service>>
+database "PostgreSQL" as DB
+
+Administrador -> UI : Accede a crear convocatoria
+UI -> Form : Presenta el formulario con las franjas habituales
+Administrador -> Form : Introduce los datos
+Administrador -> UI : Pulsa "Crear"
+UI -> UI : datosPendientes()
+UI -> FService : create(datos)
+FService -> Controller : POST /convocatorias
+Controller -> Controller : Valida CrearConvocatoriaDto
+Controller -> BService : create(dto)
+BService -> BService : validar(datos)
+note right: Si incumple una regla: 400 Bad Request\ncon todos los motivos
+BService -> DB : BEGIN
+BService -> DB : UPSERT "CursoAcademico" por nombre
+BService -> DB : INSERT convocatoria, franjas y ventanas
+alt Guardado correcto
+    BService -> DB : COMMIT
+    BService --> Controller : Convocatoria
+    Controller --> FService : 201 Created
+    FService --> UI : Convocatoria
+    UI --> Administrador : Navega a editarConvocatoria(convocatoriaNueva)
+else Ya existe para ese curso académico y semestre
+    DB --> BService : Clave única duplicada (ROLLBACK)
+    BService --> Controller : ConflictException
+    Controller --> FService : 409 Conflict
+    FService --> UI : Error
+    UI --> Administrador : Muestra el motivo
+end
+@enduml

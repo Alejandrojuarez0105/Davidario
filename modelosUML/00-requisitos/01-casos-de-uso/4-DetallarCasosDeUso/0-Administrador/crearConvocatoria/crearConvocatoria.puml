@@ -1,0 +1,52 @@
+@startuml crearConvocatoria
+
+skinparam linetype polyline
+
+state crearConvocatoria as "crearConvocatoria()" {
+
+state " " as MostrandoFormulario
+state " " as ValidandoDatos
+
+[*] -[#green]-> MostrandoFormulario
+note on link
+<b>Administrador</b> solicita crear convocatoria
+end note
+
+MostrandoFormulario -[#green]-> ValidandoDatos
+note on link
+<b>Sistema</b> presenta formulario de creación
+• Curso académico, semestre y fechas de inicio y fin
+• Franjas horarias (cuatro por defecto) y festivos
+• Fechas propias de un curso y día libre
+<b>Administrador</b> introduce los datos y solicita crear
+end note
+
+ValidandoDatos -[#red]-> MostrandoFormulario
+note on link
+<b>Sistema</b> presenta los errores
+• Fechas, festivos o ventanas incorrectas
+• Convocatoria ya existente
+end note
+
+ValidandoDatos -[#green]-> [*]
+note on link
+<b>Sistema</b> guarda la nueva convocatoria
+end note
+
+MostrandoFormulario -[#red]-> [*]
+note on link
+<b>Administrador</b> solicita cancelar creación
+end note
+}
+
+crearConvocatoria -[#green]-> CONVOCATORIA_ABIERTA
+note on link
+editarConvocatoria()
+end note
+
+crearConvocatoria -[#red]-> CONVOCATORIAS_ABIERTO
+note on link
+cancelar creación
+end note
+
+@enduml

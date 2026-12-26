@@ -470,5 +470,53 @@
 
 ---
 
-**Total: 38 casos de uso detallados para el Administrador**
+## abrirConvocatorias()
+
+<div align=center>
+	
+|![](/images/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/abrirConvocatorias/abrirConvocatorias.svg)
+|:-:
+|[Código fuente](/modelosUML/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/abrirConvocatorias/abrirConvocatorias.puml)
+
+</div>
+
+---
+
+## crearConvocatoria()
+
+<div align=center>
+	
+|![](/images/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/crearConvocatoria/crearConvocatoria.svg)
+|:-:
+|[Código fuente](/modelosUML/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/crearConvocatoria/crearConvocatoria.puml)
+
+</div>
+
+---
+
+## editarConvocatoria()
+
+<div align=center>
+	
+|![](/images/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/editarConvocatoria/editarConvocatoria.svg)
+|:-:
+|[Código fuente](/modelosUML/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/editarConvocatoria/editarConvocatoria.puml)
+
+</div>
+
+---
+
+## eliminarConvocatoria()
+
+<div align=center>
+	
+|![](/images/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/eliminarConvocatoria/eliminarConvocatoria.svg)
+|:-:
+|[Código fuente](/modelosUML/00-requisitos/01-casos-de-uso/4-DetallarCasosDeUso/0-Administrador/eliminarConvocatoria/eliminarConvocatoria.puml)
+
+</div>
+
+---
+
+**Total: 42 casos de uso detallados para el Administrador**
 

@@ -44,6 +44,12 @@ Esta carpeta contiene el diseño detallado de los casos de uso, transformando la
 - [editarEquivalencia](0-Administrador/editarEquivalencia/README.md) - Diseño de modificación.
 - [eliminarEquivalencia](0-Administrador/eliminarEquivalencia/README.md) - Diseño de borrado.
 
+#### Gestión de Convocatorias
+- [abrirConvocatorias](0-Administrador/abrirConvocatorias/README.md) - Diseño de vista de listado.
+- [crearConvocatoria](0-Administrador/crearConvocatoria/README.md) - Diseño de registro.
+- [editarConvocatoria](0-Administrador/editarConvocatoria/README.md) - Diseño de modificación.
+- [eliminarConvocatoria](0-Administrador/eliminarConvocatoria/README.md) - Diseño de borrado.
+
 #### Gestión de Exámenes
 - [abrirExamenes](0-Administrador/abrirExamenes/README.md) - Diseño de vista de listado.
 - [crearExamen](0-Administrador/crearExamen/README.md) - Diseño de registro.

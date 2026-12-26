@@ -45,6 +45,12 @@ Esta carpeta centraliza los informes técnicos de implementación para cada caso
 - [editarEquivalencia](0-Administrador/editarEquivalencia/README.md) - Implementación de la edición de un grupo.
 - [eliminarEquivalencia](0-Administrador/eliminarEquivalencia/README.md) - Implementación de la eliminación de grupos sin eliminar sus asignaturas.
 
+#### Gestión de Convocatorias
+- [abrirConvocatorias](0-Administrador/abrirConvocatorias/README.md) - Implementación del listado y los filtros de convocatorias.
+- [crearConvocatoria](0-Administrador/crearConvocatoria/README.md) - Implementación del alta con franjas, festivos y ventanas por curso.
+- [editarConvocatoria](0-Administrador/editarConvocatoria/README.md) - Implementación de la edición, con aviso si ya hay calendario.
+- [eliminarConvocatoria](0-Administrador/eliminarConvocatoria/README.md) - Implementación de la eliminación de convocatorias no confirmadas.
+
 #### Gestión de Exámenes
 - [abrirExamenes](0-Administrador/abrirExamenes/README.md) - Implementación de la vista de listado de exámenes.
 - [eliminarExamen](0-Administrador/eliminarExamen/README.md) - Implementación de la funcionalidad de borrado seguro.

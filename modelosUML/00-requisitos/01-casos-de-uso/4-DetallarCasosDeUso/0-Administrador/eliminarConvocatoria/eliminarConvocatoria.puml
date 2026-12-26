@@ -1,0 +1,46 @@
+@startuml eliminarConvocatoria
+
+skinparam linetype polyline
+
+state eliminarConvocatoria as "eliminarConvocatoria()" {
+
+state " " as MostrandoConfirmacion
+state " " as ConfirmandoEliminacion
+
+[*] -[#green]-> MostrandoConfirmacion
+note on link
+<b>Administrador</b> solicita eliminar convocatoria
+end note
+
+MostrandoConfirmacion -[#green]-> ConfirmandoEliminacion
+note on link
+<b>Sistema</b> presenta confirmación de eliminación
+• Muestra la convocatoria y su número de exámenes
+• Impide eliminar una convocatoria confirmada
+• Permite solicitar confirmar eliminación
+• Permite solicitar cancelar eliminación
+end note
+
+ConfirmandoEliminacion -[#green]-> [*]
+note on link
+<b>Administrador</b> solicita confirmar eliminación
+<b>Sistema</b> elimina la convocatoria y sus exámenes
+end note
+
+ConfirmandoEliminacion -[#red]-> [*]
+note on link
+<b>Administrador</b> solicita cancelar eliminación
+end note
+}
+
+eliminarConvocatoria -[#green]-> CONVOCATORIAS_ABIERTO
+note on link
+abrirConvocatorias()
+end note
+
+eliminarConvocatoria -[#red]-> CONVOCATORIAS_ABIERTO
+note on link
+cancelar eliminación
+end note
+
+@enduml
