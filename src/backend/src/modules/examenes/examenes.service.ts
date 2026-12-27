@@ -75,6 +75,8 @@ export class ExamenesService {
           hora: data.hora ?? null,
           aulaId: data.aulaId ?? null,
           numAlumnos: data.numAlumnos,
+          ordenadores: data.ordenadores,
+          turnos: data.turnos,
           profesorId: profesorIds[0] ?? null,
           profesores: { create: profesorIds.map((profesorId) => ({ profesorId })) },
         },
@@ -130,6 +132,8 @@ export class ExamenesService {
             hora,
             aulaId: data.aulaId,
             numAlumnos: data.numAlumnos,
+            ordenadores: data.ordenadores,
+            turnos: data.turnos,
             ...(profesorIds && {
               profesorId: profesorIds[0] ?? null,
               profesores: { create: profesorIds.map((profesorId) => ({ profesorId })) },
@@ -225,7 +229,7 @@ export class ExamenesService {
     const serializeExamen = (e: any) => ({
       id: e.id,
       codigo: e.codigo,
-      asignatura: e.asignatura,
+      asignatura: e.nombre ?? e.asignatura,
       fecha: formatFecha(new Date(e.fecha)),
       hora: e.hora,
       aula: codigoAula(e),
@@ -379,7 +383,7 @@ export class ExamenesService {
       return {
         id: e.id,
         codigo: e.codigo,
-        asignatura: e.asignatura,
+        asignatura: e.nombre ?? e.asignatura,
         fecha: formatFecha(new Date(e.fecha)),
         hora: e.hora,
         aula: codigoAula(e),

@@ -15,6 +15,7 @@ export interface GrupoAfectado {
 
 export interface AulaAsignada {
   aulaId: string;
+  // Los de todos los turnos
   numAlumnos: number;
   // null: pendiente de cuidador
   profesorId: string | null;
@@ -28,6 +29,10 @@ export interface ExamenPlanificable {
   grupos: GrupoAfectado[];
   // Los únicos que puede tener el examen (RP-15). El primero es el responsable.
   profesorIds: string[];
+  // Necesita aulas con ordenadores
+  ordenadores?: boolean;
+  // Grupos que pasan uno detrás de otro por las mismas aulas
+  turnos?: number;
   // Aula virtual, si es un examen en línea
   aulaVirtualId?: string;
   // Fijado a mano o confirmado: el motor no lo mueve
@@ -38,6 +43,7 @@ export interface AulaPlanificable {
   id: string;
   codigo: string;
   capacidad: number;
+  ordenadores?: boolean;
 }
 
 export interface ConvocatoriaPlanificable {

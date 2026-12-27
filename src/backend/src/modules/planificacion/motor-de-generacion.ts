@@ -83,11 +83,13 @@ export class MotorDeGeneracion {
     return { colocados: this.colocados, sinAsignar, sinDiaLibre: this.validador.avisosDiaLibre(this.colocados) };
   }
 
-  // Más grupos, más alumnos y menos días donde elegir; el código desempata.
+  // Los de ordenadores, que tienen menos aulas; después, más grupos, más alumnos y
+  // menos días donde elegir. El código desempata.
   private porDificultad(examenes: ExamenPlanificable[]): ExamenPlanificable[] {
     const dias = new Map(examenes.map((e) => [e, this.validador.diasDisponibles(e, this.habiles).length]));
     return [...examenes].sort(
       (a, b) =>
+        Number(!!b.ordenadores) - Number(!!a.ordenadores) ||
         b.grupos.length - a.grupos.length ||
         b.numAlumnos - a.numAlumnos ||
         dias.get(a) - dias.get(b) ||
@@ -109,7 +111,7 @@ export class MotorDeGeneracion {
   private aulasPara(examen: ExamenPlanificable, hueco: Hueco) {
     const reparto = examen.aulaVirtualId
       ? [{ aulaId: examen.aulaVirtualId, numAlumnos: examen.numAlumnos }]
-      : this.repartidor.repartir(examen.numAlumnos, hueco, this.colocados);
+      : this.repartidor.repartir(examen, hueco, this.colocados);
     return reparto?.map((a) => ({ ...a, profesorId: null as string | null })) ?? null;
   }
 
@@ -217,7 +219,9 @@ export class MotorDeGeneracion {
       }
     }
     const [regla] = [...veces].sort((a, b) => b[1] - a[1])[0];
-    if (regla === 'aforo') return `No hay aulas suficientes para ${examen.numAlumnos} alumnos.`;
+    if (regla === 'aforo') {
+      return `No hay aulas ${examen.ordenadores ? 'con ordenadores ' : ''}suficientes para ${examen.numAlumnos} alumnos.`;
+    }
     const otros = [...choca.get(regla)];
     const lista = otros.slice(0, 5).join(', ') + (otros.length > 5 ? ` y ${otros.length - 5} más` : '');
     return `Ningún hueco cumple las reglas. Lo más frecuente (${regla}): ${DESCRIPCION[regla]}. Choca con ${lista}.`;

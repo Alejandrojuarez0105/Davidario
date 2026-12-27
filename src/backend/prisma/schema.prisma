@@ -139,6 +139,7 @@ model Convocatoria {
   fechaFin         DateTime           @db.Date
   festivos         DateTime[]         @db.Date
   estado           EstadoConvocatoria @default(BORRADOR)
+  generadaEn       DateTime?          @db.Timestamptz
 
   franjas  FranjaHoraria[]
   ventanas VentanaCurso[]
@@ -210,6 +211,11 @@ model Examen {
   hora             String?       @db.VarChar(5)
   horaEspecial     Boolean       @default(false)
   numAlumnos       Int           @default(0)
+  // Solo si no se llama como su asignatura (por ejemplo, el grupo en inglés)
+  nombre           String?       @db.VarChar(100)
+  ordenadores      Boolean       @default(false)
+  // Grupos de alumnos que pasan uno detrás de otro por las mismas aulas
+  turnos           Int           @default(1) @db.SmallInt
   fechaPublicacion DateTime?     @db.Date
   fechaRevision    DateTime?     @db.Date
   estado           EstadoExamen  @default(SIN_ASIGNAR)
@@ -333,6 +339,8 @@ model Aula {
 
   // Aula sin límite de aforo para los exámenes en línea; el reparto la excluye
   virtual Boolean @default(false)
+  // Se llena entera y solo la usan los exámenes que necesitan ordenadores
+  ordenadores Boolean @default(false)
 
   asignaciones AsignacionAula[]
   examenes     Examen[] // Fase 1: se elimina en la fase 2

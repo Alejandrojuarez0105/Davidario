@@ -16,6 +16,7 @@ interface FilaExamen {
   curso: number;
   profesorId?: string;
   alumnos: number;
+  nombre: string;
   convocatoriaId: string;
   cuando: string;
   aula: string;
@@ -33,6 +34,9 @@ interface DatosExamen {
   convocatoriaId: string;
   codigo: string;
   asignatura: string;
+  // Solo si la asignatura tiene varios exámenes y este se llama de otra forma
+  nombre: string | null;
+  ordenadores: boolean;
   asignaturaIds: string[];
   titulaciones: Titulacion[];
   profesorIds: string[];
@@ -72,6 +76,25 @@ function leerAlumnos(texto: string): number | null {
   return total === undefined ? null : Number(turno ?? total);
 }
 
+// Sin signos ni acentos: «Proyectos (Inglés)» y «Proyectos - inglés» son el mismo nombre.
+const palabras = (texto: string) => normalizar(texto).split(/[^a-z0-9ñ]+/).filter(Boolean);
+const mismoNombre = (a: string, b: string) => palabras(a).join(' ') === palabras(b).join(' ');
+
+// El nombre que más se repite en las filas de un examen. Si ninguno llega a la mitad
+// (cada titulación usa el suyo), lo que tienen en común, «Gestión de Proyectos», o el
+// nombre de la asignatura.
+function nombreComun(nombres: string[], deLaAsignatura: string): string | null {
+  const grupos = [...agrupar(nombres.filter(Boolean), (n) => palabras(n).join(' ')).values()].sort((a, b) => b.length - a.length);
+  if (grupos.length === 0) return null;
+  const [[habitual]] = grupos;
+  if (grupos.length === 1 || grupos[0].length * 2 > nombres.length) return habitual;
+  const comunes = habitual.split(/\s+/);
+  while (comunes.length && !grupos.every(([n]) => palabras(n).join(' ').startsWith(palabras(comunes.join(' ')).join(' ')))) comunes.pop();
+  while (/^(de|del|la|las|el|los|en|y|e|a|para)$/i.test(comunes[comunes.length - 1] ?? '')) comunes.pop();
+  if (comunes.length > 1) return comunes.join(' ');
+  return grupos.some(([n]) => mismoNombre(n, deLaAsignatura)) ? deLaAsignatura : habitual;
+}
+
 const claveTitulaciones = (lista: Titulacion[]) =>
   lista.map((t) => `${t.asignaturaId}|${t.gradoId}|${t.curso}`).sort().join(' ');
 
@@ -85,28 +108,30 @@ export class ExamenesImportador implements Importador<DatosExamen> {
     { clave: 'grado', titulo: 'GRADO', alias: ['TITULACION'], obligatoria: true, descripcion: 'Código de una titulación que ya exista.', ejemplo: 'GII' },
     { clave: 'curso', titulo: 'CURSO', alias: ['AÑO'], obligatoria: true, descripcion: 'De 1 a 4.', ejemplo: '1' },
     { clave: 'codigo', titulo: 'CÓDIGO', alias: ['CODIGO ASIGNATURA'], obligatoria: true, descripcion: 'Código de una asignatura que ya exista.', ejemplo: 'IYA009' },
+    { clave: 'asignatura', titulo: 'ASIGNATURA', alias: ['NOMBRE'], descripcion: 'Da nombre al examen cuando la asignatura tiene varios.', ejemplo: 'Estadística (inglés)' },
     { clave: 'profesor', titulo: 'PROFESOR', obligatoria: true, descripcion: 'Nombre y apellidos. Para varios, una fila por profesor. Vacío: sin profesor.', ejemplo: 'Lucía Prado Vega' },
     { clave: 'alumnos', titulo: 'ALUMNOS', alias: ['Nº ALUMNOS'], obligatoria: true, descripcion: 'Alumnos de todo el examen. 0: ya contados en otra titulación.', ejemplo: '94' },
     { clave: 'fecha', titulo: 'FECHA', obligatoria: true, descripcion: 'Dentro de una convocatoria. Solo distingue los turnos: no se guarda.', ejemplo: '13/01/2027' },
     { clave: 'hora', titulo: 'HORA', alias: ['HORA ENTRADA'], obligatoria: true, descripcion: 'Solo distingue los turnos: no se guarda.', ejemplo: '08:30' },
-    { clave: 'aula', titulo: 'AULA', descripcion: 'Solo se guarda si es un aula virtual.', ejemplo: 'Online' },
+    { clave: 'aula', titulo: 'AULA', descripcion: 'No se guarda, salvo si es virtual. Si tiene ordenadores, el examen los necesitará.', ejemplo: 'Online' },
   ];
   columnasCalendario = this.columnas;
 
   async analizar(tx: Prisma.TransactionClient, tabla: Tabla) {
     const errores = new Errores();
-    const [asignaturas, grados, profesores, convocatorias, aulasVirtuales, todos] = await Promise.all([
+    const [asignaturas, grados, profesores, convocatorias, aulas, todos] = await Promise.all([
       tx.asignatura.findMany({ include: { planes: true } }),
       tx.grado.findMany(),
       tx.profesor.findMany({ include: { usuario: true } }),
       tx.convocatoria.findMany(),
-      tx.aula.findMany({ where: { virtual: true } }),
+      tx.aula.findMany({ where: { OR: [{ virtual: true }, { ordenadores: true }] } }),
       tx.examen.findMany({ include: INCLUDE, orderBy: { codigo: 'asc' } }),
     ]);
     const porId = new Map(asignaturas.map((a) => [a.id, a]));
     const nombreProfesor = new Map(profesores.map((p) => [p.id, `${p.usuario.nombre} ${p.usuario.apellido}`]));
     const codigoGrado = new Map(grados.map((g) => [g.id, g.codigo]));
-    const virtuales = new Map(aulasVirtuales.map((a) => [normalizar(a.codigo), a.id]));
+    const virtuales = new Map(aulas.filter((a) => a.virtual).map((a) => [normalizar(a.codigo), a.id]));
+    const conOrdenadores = new Set(aulas.filter((a) => a.ordenadores).map((a) => normalizar(a.codigo)));
 
     const filas = this.leerFilas(tabla, errores, {
       asignaturas: new Map(asignaturas.map((a) => [a.codigo.toUpperCase(), a])),
@@ -181,11 +206,15 @@ export class ExamenesImportador implements Importador<DatosExamen> {
         }
 
         const aulaVirtualId = examen.filas.map((f) => virtuales.get(normalizar(f.aula))).find(Boolean);
+        const nombre = examenes.length > 1 ? nombreComun(examen.filas.map((f) => f.nombre), principal.nombre)?.slice(0, 100) : null;
         const datos: DatosExamen = {
           id: actual?.id,
           convocatoriaId,
           codigo: actual?.codigo,
           asignatura: principal.nombre.slice(0, 100),
+          nombre: nombre && !mismoNombre(nombre, principal.nombre) ? nombre : null,
+          // También se puede marcar a mano: el fichero no lo quita
+          ordenadores: actual?.ordenadores || examen.filas.some((f) => conOrdenadores.has(normalizar(f.aula))),
           asignaturaIds: examen.asignaturaIds,
           titulaciones: examen.titulaciones,
           profesorIds: examen.profesorIds,
@@ -195,6 +224,7 @@ export class ExamenesImportador implements Importador<DatosExamen> {
         };
         const listaTitulaciones = (t: Titulacion[]) => t.map((x) => describir(x, varias)).sort().join(', ');
         const listaProfesores = (ids: string[]) => ids.map((id) => nombreProfesor.get(id)).sort().join(', ');
+        const titulo = (codigo: string) => `${codigo} · ${datos.nombre ?? principal.nombre}`;
         const filasExamen = examen.filas.map((f) => f.fila);
 
         if (!actual) {
@@ -203,10 +233,10 @@ export class ExamenesImportador implements Importador<DatosExamen> {
           datos.codigo = `${principal.codigo}-${siguiente}`;
           elementos.push({
             estado: EstadoElemento.NUEVO,
-            titulo: `${datos.codigo} · ${principal.nombre}`,
+            titulo: titulo(datos.codigo),
             detalle: [
               listaTitulaciones(datos.titulaciones),
-              `${datos.numAlumnos} alumnos${aulaVirtualId ? ' · en línea' : ''}`,
+              `${datos.numAlumnos} alumnos${aulaVirtualId ? ' · en línea' : ''}${datos.ordenadores ? ' · con ordenadores' : ''}`,
               ...(datos.profesorIds.length ? [listaProfesores(datos.profesorIds)] : []),
             ],
             avisos,
@@ -221,6 +251,8 @@ export class ExamenesImportador implements Importador<DatosExamen> {
           claveTitulaciones(antes) === claveTitulaciones(datos.titulaciones)
             ? null
             : cambio('titulaciones', listaTitulaciones(antes), listaTitulaciones(datos.titulaciones)),
+          cambio('nombre', actual.nombre ?? actual.asignatura, datos.nombre ?? actual.asignatura),
+          datos.ordenadores && !actual.ordenadores ? 'necesita ordenadores' : null,
           cambio('alumnos', actual.numAlumnos, datos.numAlumnos),
           mismos(actual.profesores.map((p) => p.profesorId), datos.profesorIds)
             ? null
@@ -228,7 +260,7 @@ export class ExamenesImportador implements Importador<DatosExamen> {
           aulaVirtualId && !actual.aulas.some((a) => a.aulaId === aulaVirtualId) ? 'pasa a ser en línea' : null,
         ].filter((c): c is string => !!c);
         if (cambios.length && actual.estado === EstadoExamen.CONFIRMADO) {
-          errores.anotar(`${actual.codigo} · ${principal.nombre}`, 'El examen está confirmado: no se puede cambiar.', ...filasExamen);
+          errores.anotar(titulo(actual.codigo), 'El examen está confirmado: no se puede cambiar.', ...filasExamen);
           continue;
         }
         if (cambios.length && actual.estado === EstadoExamen.ASIGNADO) {
@@ -236,7 +268,7 @@ export class ExamenesImportador implements Importador<DatosExamen> {
         }
         elementos.push({
           estado: cambios.length ? EstadoElemento.ACTUALIZADO : EstadoElemento.SIN_CAMBIOS,
-          titulo: `${actual.codigo} · ${principal.nombre}`,
+          titulo: titulo(actual.codigo),
           detalle: cambios,
           avisos: cambios.length ? avisos : [],
           filas: filasExamen,
@@ -378,6 +410,7 @@ export class ExamenesImportador implements Importador<DatosExamen> {
           curso,
           profesorId: tocayos[0]?.id,
           alumnos,
+          nombre: valores.asignatura ?? '',
           convocatoriaId: convocatoria.id,
           cuando: `${fecha} ${hora}`,
           aula: valores.aula ?? '',
@@ -391,6 +424,8 @@ export class ExamenesImportador implements Importador<DatosExamen> {
       const id = datos.id ?? randomUUID();
       const comunes = {
         numAlumnos: datos.numAlumnos,
+        nombre: datos.nombre,
+        ordenadores: datos.ordenadores,
         // Fase 1: columnas antiguas que todavía usan otros módulos
         profesorId: datos.profesorIds[0] ?? null,
         aulaId: datos.aulaVirtualId,

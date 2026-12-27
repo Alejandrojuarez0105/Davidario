@@ -16,6 +16,7 @@ const convocatoria = (cambios: Partial<ConvocatoriaPlanificable> = {}): Convocat
 });
 const unDia = { fechaFin: '2027-01-11' };
 const aula = (codigo: string, capacidad: number): AulaPlanificable => ({ id: codigo, codigo, capacidad });
+const conOrdenadores = (codigo: string, capacidad: number) => ({ ...aula(codigo, capacidad), ordenadores: true });
 const AULAS = [aula('G1', 80), aula('G2', 80), aula('M1', 56), aula('P1', 36)];
 const ob = (nombre: string) => ({ nombre, curso: Number(nombre.slice(-1)), optativa: false });
 const op = (nombre: string) => ({ ...ob(nombre), optativa: true });
@@ -36,11 +37,17 @@ const alumnos = (r: ResultadoGeneracion, codigo: string) => de(r, codigo).aulas.
 // Comprobación de las reglas duras escrita aparte de las del motor.
 function comprobar(r: ResultadoGeneracion, aulas: AulaPlanificable[]) {
   const ocupacion = new Map<string, string[]>();
+  const ordenadores = new Map<string, number>();
   for (const [i, a] of r.colocados.entries()) {
     assert.equal(alumnos(r, a.examen.codigo), a.examen.numAlumnos, `alumnos de ${a.examen.codigo}`);
     assert.equal(new Set(a.aulas.map((x) => x.aulaId)).size, a.aulas.length, 'aula repetida');
     for (const x of a.aulas) {
-      assert.ok(x.numAlumnos > 0 && x.numAlumnos <= aulas.find((y) => y.id === x.aulaId).capacidad / 2, 'aforo');
+      const { capacidad, ordenadores: conPC } = aulas.find((y) => y.id === x.aulaId);
+      const porTurno = Math.ceil(x.numAlumnos / (a.examen.turnos ?? 1));
+      const lugar = `${a.fecha} ${a.hora} ${x.aulaId}`;
+      ordenadores.set(lugar, (ordenadores.get(lugar) ?? 0) + porTurno);
+      assert.ok(x.numAlumnos > 0 && (conPC ? ordenadores.get(lugar) <= capacidad : porTurno <= capacidad / 2), 'aforo');
+      assert.ok(!conPC || a.examen.ordenadores, 'aula de ordenadores ocupada sin necesitarla');
       if (x.profesorId) assert.ok(a.examen.profesorIds.includes(x.profesorId), 'profesor ajeno');
       const clave = `${a.fecha} ${a.hora} ${x.aulaId}`;
       ocupacion.set(clave, [...(ocupacion.get(clave) ?? []), a.examen.codigo]);
@@ -84,17 +91,17 @@ describe('Aulas', () => {
 
   it('usa la mitad de la capacidad y el aula más ajustada', () => {
     const repartidor = new RepartidorDeAulas(AULAS);
-    assert.deepEqual(repartidor.repartir(18, lunes, []), [{ aulaId: 'P1', numAlumnos: 18 }]);
-    assert.deepEqual(repartidor.repartir(19, lunes, []), [{ aulaId: 'M1', numAlumnos: 19 }]);
-    assert.deepEqual(repartidor.repartir(40, lunes, []), [{ aulaId: 'G1', numAlumnos: 40 }]);
+    assert.deepEqual(repartidor.repartir({ numAlumnos: 18 }, lunes, []), [{ aulaId: 'P1', numAlumnos: 18 }]);
+    assert.deepEqual(repartidor.repartir({ numAlumnos: 19 }, lunes, []), [{ aulaId: 'M1', numAlumnos: 19 }]);
+    assert.deepEqual(repartidor.repartir({ numAlumnos: 40 }, lunes, []), [{ aulaId: 'G1', numAlumnos: 40 }]);
   });
 
-  it('reparte un examen grande en las menos aulas posibles', () => {
-    const reparto = new RepartidorDeAulas(AULAS).repartir(95, lunes, []);
+  it('reparte un examen grande en las menos aulas posibles y en proporción a su tamaño', () => {
+    const reparto = new RepartidorDeAulas(AULAS).repartir({ numAlumnos: 95 }, lunes, []);
     assert.deepEqual(reparto, [
-      { aulaId: 'G1', numAlumnos: 40 },
-      { aulaId: 'G2', numAlumnos: 40 },
-      { aulaId: 'P1', numAlumnos: 15 },
+      { aulaId: 'G1', numAlumnos: 39 },
+      { aulaId: 'G2', numAlumnos: 39 },
+      { aulaId: 'P1', numAlumnos: 17 },
     ]);
   });
 
@@ -118,6 +125,44 @@ describe('Aulas', () => {
 
   it('sin número de alumnos no se coloca', () => {
     assert.match(generar([examen('A', { numAlumnos: 0 })]).sinAsignar[0].motivo, /número de alumnos/);
+  });
+});
+
+describe('Aulas con ordenadores', () => {
+  const aulas = [...AULAS, conOrdenadores('PC1', 56), conOrdenadores('PC2', 48), conOrdenadores('PC3', 48)];
+
+  it('se llenan enteras y se reparten en proporción', () => {
+    const r = generar([examen('A', { numAlumnos: 90, ordenadores: true })], convocatoria(), aulas);
+    comprobar(r, aulas);
+    assert.deepEqual(de(r, 'A').aulas.map((a) => [a.aulaId, a.numAlumnos]), [['PC1', 48], ['PC2', 42]]);
+  });
+
+  it('solo las usan los exámenes que necesitan ordenadores', () => {
+    const solo = [conOrdenadores('PC1', 56)];
+    assert.match(generar([examen('A')], convocatoria(), solo).sinAsignar[0].motivo, /No hay aulas suficientes/);
+    const r = generar([examen('A', { ordenadores: true })], convocatoria(), AULAS);
+    assert.match(r.sinAsignar[0].motivo, /No hay aulas con ordenadores suficientes/);
+  });
+
+  it('dos exámenes comparten aula sin pasar de los ordenadores que hay', () => {
+    const una = [conOrdenadores('PC1', 48)];
+    const [a, b, c] = [30, 18, 1].map((numAlumnos, i) =>
+      examen('ABC'[i], { numAlumnos, ordenadores: true, grupos: [ob(`G${i} 1`)] }),
+    );
+    const r = generar([a, b, c], convocatoria(unDia), una);
+    comprobar(r, una);
+    assert.deepEqual(r.colocados.map((x) => [x.examen.codigo, x.hora]), [['A', '08:30'], ['B', '08:30'], ['C', '11:30']]);
+    const lleno = generar([a, { ...b, numAlumnos: 19 }], convocatoria(unDia), una);
+    assert.deepEqual(lleno.colocados.map((x) => x.hora), ['08:30', '11:30']);
+  });
+
+  it('por turnos caben más, y lo que no cabe va a un aula normal', () => {
+    const dos = generar([examen('A', { numAlumnos: 300, ordenadores: true, turnos: 2 })], convocatoria(), aulas);
+    comprobar(dos, aulas);
+    assert.deepEqual(de(dos, 'A').aulas.map((a) => a.aulaId), ['PC1', 'PC2', 'PC3']);
+    const r = generar([examen('A', { numAlumnos: 333, ordenadores: true, turnos: 2 })], convocatoria(), aulas);
+    comprobar(r, aulas);
+    assert.deepEqual(de(r, 'A').aulas.map((a) => [a.aulaId, a.numAlumnos]), [['PC1', 112], ['PC2', 96], ['PC3', 96], ['P1', 29]]);
   });
 });
 

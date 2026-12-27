@@ -28,6 +28,7 @@ export class AulasService {
         nombre: data.nombre,
         capacidad: parseInt(data.capacidad) || 0,
         ubicacion: data.ubicacion || '',
+        ordenadores: data.ordenadores === undefined ? undefined : data.ordenadores === true,
       },
     });
   }
@@ -53,6 +54,7 @@ export class AulasService {
         nombre: data.nombre,
         capacidad: parseInt(data.capacidad) || 0,
         ubicacion: data.ubicacion || '',
+        ordenadores: data.ordenadores === undefined ? undefined : data.ordenadores === true,
       },
     });
   }

@@ -13,11 +13,47 @@ const INCLUDE_EXAMEN = {
 } satisfies Prisma.ExamenInclude;
 type ExamenCompleto = Prisma.ExamenGetPayload<{ include: typeof INCLUDE_EXAMEN }>;
 
+// Mínimos para generar, los del prototipo de generarCalendario().
+const MINIMOS = { grados: 1, asignaturas: 5, profesores: 3, aulas: 2, examenes: 1 };
+
 const aTexto = (fecha: Date) => fecha.toISOString().slice(0, 10);
 
 @Injectable()
 export class CalendarioService {
   constructor(private prisma: PrismaService) {}
+
+  async preparacion(convocatoriaId: string) {
+    const convocatoria = await this.prisma.convocatoria.findUnique({ where: { id: convocatoriaId } });
+    if (!convocatoria) throw new NotFoundException('La convocatoria no existe.');
+    const examen = { convocatoriaId };
+    const colocado = { convocatoriaId, fecha: { not: null } };
+    const [grados, asignaturas, profesores, aulas, examenes, alumnos, programados, conProfesor, usadas] = await Promise.all([
+      this.prisma.grado.count(),
+      this.prisma.asignatura.count(),
+      this.prisma.profesor.count(),
+      this.prisma.aula.count(),
+      this.prisma.examen.count({ where: examen }),
+      this.prisma.examen.aggregate({ where: examen, _sum: { numAlumnos: true } }),
+      this.prisma.examen.aggregate({ where: colocado, _count: true, _sum: { numAlumnos: true } }),
+      this.prisma.profesor.count({ where: { vigilancias: { some: { examen: colocado } } } }),
+      this.prisma.aula.count({ where: { asignaciones: { some: { examen: colocado } } } }),
+    ]);
+    const datos = { grados, asignaturas, profesores, aulas, examenes };
+    return {
+      datos: { ...datos, alumnos: alumnos._sum.numAlumnos ?? 0 },
+      requisitos: Object.entries(MINIMOS).map(([nombre, minimo]) => ({ nombre, actual: datos[nombre], minimo })),
+      // null: todavía no hay ninguno que reemplazar
+      actual: programados._count
+        ? {
+            generadaEn: convocatoria.generadaEn,
+            examenes: programados._count,
+            profesores: conProfesor,
+            aulas: usadas,
+            alumnos: programados._sum.numAlumnos ?? 0,
+          }
+        : null,
+    };
+  }
 
   // Coloca los exámenes de la convocatoria y guarda el resultado. O se guarda todo, o nada.
   async generar(convocatoriaId: string) {
@@ -58,7 +94,7 @@ export class CalendarioService {
         const resultado = motor.generar(examenes.map((e) => this.aPlanificable(e)));
 
         await this.guardar(tx, resultado);
-        await tx.convocatoria.update({ where: { id: convocatoriaId }, data: { estado: EstadoConvocatoria.GENERADA } });
+        await tx.convocatoria.update({ where: { id: convocatoriaId }, data: { estado: EstadoConvocatoria.GENERADA, generadaEn: new Date() } });
         return this.aRespuesta(resultado, examenes, new Map(aulas.map((a) => [a.id, a.codigo])), sinConvocatoria);
       },
       { maxWait: 10000, timeout: 120000 },
@@ -83,6 +119,8 @@ export class CalendarioService {
       codigo: e.codigo,
       asignaturaIds: e.asignaturas.map((a) => a.asignaturaId),
       numAlumnos: e.numAlumnos,
+      ordenadores: e.ordenadores,
+      turnos: e.turnos,
       grupos: [...grupos.values()],
       profesorIds: [...ids.filter((id) => id === e.profesorId), ...ids.filter((id) => id !== e.profesorId)],
       aulaVirtualId: e.aulas.find((a) => a.aula.virtual)?.aulaId,
@@ -143,7 +181,7 @@ export class CalendarioService {
       examenes.flatMap((e) => e.profesores.map((p) => [p.profesorId, `${p.profesor.usuario.nombre} ${p.profesor.usuario.apellido}`])),
     );
     const cuidadores = new Map(examenes.flatMap((e) => e.aulas.map((a) => [`${e.id}|${a.aulaId}`, a.cuidador])));
-    const identificar = ({ id, codigo }: ExamenPlanificable) => ({ id, codigo, asignatura: porId.get(id).asignatura });
+    const identificar = ({ id, codigo }: ExamenPlanificable) => ({ id, codigo, asignatura: porId.get(id).nombre ?? porId.get(id).asignatura });
 
     // Un aula compartida queda cubierta con el profesor de cualquiera de sus exámenes
     const usadas = new Map<string, { fecha: string; hora: string; aula: string; examenes: string[]; cubierta: boolean }>();
@@ -165,6 +203,7 @@ export class CalendarioService {
         fecha: c.fecha,
         hora: c.hora,
         numAlumnos: c.examen.numAlumnos,
+        turnos: c.examen.turnos,
         grupos: c.examen.grupos.map((g) => g.nombre).sort(),
         aulas: c.aulas.map((a) => ({
           aula: aulas.get(a.aulaId),

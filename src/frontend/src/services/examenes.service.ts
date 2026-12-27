@@ -34,6 +34,10 @@ export interface Examen {
   // Aulas repartidas por el generador. Vacío en los exámenes creados a mano
   aulas: { aulaId: string; numAlumnos: number; aula: { codigo: string } }[];
   numAlumnos: number;
+  // Solo si no se llama como su asignatura
+  nombre: string | null;
+  ordenadores: boolean;
+  turnos: number;
   // Todos los del examen, incluido el responsable (profesor)
   profesores: { profesor: { id: string; usuario: { nombre: string; apellido: string } } }[];
   // Vacío en los exámenes creados a mano
@@ -47,6 +51,8 @@ export interface ExamenInput {
   hora?: string | null;
   aulaId?: string | null;
   numAlumnos?: number;
+  ordenadores?: boolean;
+  turnos?: number;
   profesorIds?: string[];
 }
 

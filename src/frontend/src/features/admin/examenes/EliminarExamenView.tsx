@@ -20,7 +20,7 @@ const EliminarExamenView: React.FC = () => {
     const isMultiple = exams.length > 1;
     const confirmMessage = isMultiple 
       ? `⚠️ ELIMINACIÓN PERMANENTE ⚠️\n\n¿Está seguro de que desea eliminar los ${exams.length} exámenes seleccionados?\n\nEsta acción:\n- Es IRREVERSIBLE\n- Eliminará los registros del calendario\n\nNo podrá recuperar los datos una vez eliminados.`
-      : `⚠️ ELIMINACIÓN PERMANENTE ⚠️\n\n¿Está ABSOLUTAMENTE seguro de que desea eliminar el examen "${exams[0].codigo} - ${exams[0].asignatura}"?\n\nEsta acción:\n- Es IRREVERSIBLE\n- Eliminará el registro del calendario\n\nNo podrá recuperar los datos una vez eliminados.`;
+      : `⚠️ ELIMINACIÓN PERMANENTE ⚠️\n\n¿Está ABSOLUTAMENTE seguro de que desea eliminar el examen "${exams[0].codigo} - ${exams[0].nombre ?? exams[0].asignatura}"?\n\nEsta acción:\n- Es IRREVERSIBLE\n- Eliminará el registro del calendario\n\nNo podrá recuperar los datos una vez eliminados.`;
 
     const confirmar = window.confirm(confirmMessage);
 
@@ -100,7 +100,7 @@ const EliminarExamenView: React.FC = () => {
                 <strong>Código:</strong> {ex.codigo}
               </div>
               <div style={{ marginBottom: '5px', fontSize: '15px' }}>
-                <strong>Asignatura:</strong> {ex.asignatura}
+                <strong>Asignatura:</strong> {ex.nombre ?? ex.asignatura}
               </div>
               <div style={{ marginBottom: '5px', fontSize: '15px' }}>
                 <strong>Fecha/Hora:</strong> {formatearFecha(ex.fecha)} {ex.hora}

@@ -10,7 +10,8 @@ const EditarAulaView: React.FC = () => {
     codigo: '',
     nombre: '',
     capacidad: 0,
-    ubicacion: ''
+    ubicacion: '',
+    ordenadores: false
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -25,7 +26,8 @@ const EditarAulaView: React.FC = () => {
           codigo: data.codigo,
           nombre: data.nombre,
           capacidad: data.capacidad,
-          ubicacion: data.ubicacion || ''
+          ubicacion: data.ubicacion || '',
+          ordenadores: data.ordenadores
         });
       } catch (err) {
         alert('❌ Error al cargar los datos del aula.');
@@ -49,7 +51,8 @@ const EditarAulaView: React.FC = () => {
     if (!aulaOriginal) return false;
     return formData.nombre.trim() !== aulaOriginal.nombre || 
            formData.capacidad !== aulaOriginal.capacidad ||
-           formData.ubicacion.trim() !== (aulaOriginal.ubicacion || '');
+           formData.ubicacion.trim() !== (aulaOriginal.ubicacion || '') ||
+           formData.ordenadores !== aulaOriginal.ordenadores;
   };
 
   const handleGuardar = async () => {
@@ -87,7 +90,8 @@ const EditarAulaView: React.FC = () => {
         await aulasService.update(id, {
           nombre: nombre.trim(),
           capacidad: capacidad,
-          ubicacion: ubicacion.trim()
+          ubicacion: ubicacion.trim(),
+          ordenadores: formData.ordenadores
         });
         alert('✅ Cambios guardados exitosamente.');
         navigate('/admin/aulas');
@@ -207,6 +211,16 @@ const EditarAulaView: React.FC = () => {
             style={{ width: '100%', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
           />
         </div>
+
+        {!aulaOriginal?.virtual && (
+        <div style={{ marginBottom: '20px' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer' }}>
+            <input type="checkbox" id="ordenadores" checked={formData.ordenadores} onChange={(e) => setFormData(prev => ({ ...prev, ordenadores: e.target.checked }))} style={{ width: '18px', height: '18px' }} />
+            Aula con ordenadores
+          </label>
+          <p style={{ fontSize: '13px', color: '#666', margin: '6px 0 0 0' }}>Se llena entera y solo la usan los exámenes que necesitan ordenadores.</p>
+        </div>
+        )}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '30px' }}>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '15px' }}>

@@ -7,6 +7,8 @@ export interface Aula {
   capacidad: number;
   // Sin límite de aforo (exámenes en línea)
   virtual?: boolean;
+  // Se llena entera; solo para los exámenes que los necesitan
+  ordenadores: boolean;
   ubicacion: string;
 }
 

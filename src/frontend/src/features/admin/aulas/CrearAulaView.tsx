@@ -8,7 +8,8 @@ const CrearAulaView: React.FC = () => {
     codigo: '',
     nombre: '',
     capacidad: 0,
-    ubicacion: ''
+    ubicacion: '',
+    ordenadores: false
   });
   const [loading, setLoading] = useState(false);
 
@@ -56,6 +57,7 @@ const CrearAulaView: React.FC = () => {
           nombre: nombre.trim(),
           capacidad: capacidad,
           ubicacion: ubicacion.trim(),
+          ordenadores: formData.ordenadores,
         });
         alert('✅ ¡Aula creada exitosamente!');
         navigate('/admin/aulas');
@@ -151,6 +153,14 @@ const CrearAulaView: React.FC = () => {
             maxLength={100}
             style={{ width: '100%', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
           />
+        </div>
+
+        <div style={{ marginBottom: '20px' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '16px', fontWeight: 'bold', cursor: 'pointer' }}>
+            <input type="checkbox" id="ordenadores" checked={formData.ordenadores} onChange={(e) => setFormData(prev => ({ ...prev, ordenadores: e.target.checked }))} style={{ width: '18px', height: '18px' }} />
+            Aula con ordenadores
+          </label>
+          <p style={{ fontSize: '13px', color: '#666', margin: '6px 0 0 0' }}>Se llena entera y solo la usan los exámenes que necesitan ordenadores.</p>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', marginTop: '30px' }}>

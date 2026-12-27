@@ -74,7 +74,7 @@ const ExamenesView: React.FC = () => {
     e.aulas.length > 0 ? e.aulas.map((a) => a.aula.codigo).join(', ') : e.aula?.codigo || '';
 
   const examenesFiltrados = examenes.filter((examen) =>
-    coincide(busqueda, examen.codigo, examen.asignatura, cohortesDe(examen), nombreProfesor(examen), codigoAula(examen))
+    coincide(busqueda, examen.codigo, examen.nombre, examen.asignatura, cohortesDe(examen), nombreProfesor(examen), codigoAula(examen))
   );
 
   const formatearFecha = (fechaStr: string | null) => {
@@ -151,7 +151,7 @@ const ExamenesView: React.FC = () => {
                     />
                   </td>
                   <td style={{ padding: '12px 10px' }}><strong>{examen.codigo}</strong></td>
-                  <td style={{ padding: '12px 10px' }}>{examen.asignatura}</td>
+                  <td style={{ padding: '12px 10px' }}>{examen.nombre ?? examen.asignatura}</td>
                   <td style={{ padding: '12px 10px' }}>{cohortesDe(examen) || <span style={{ color: '#dc3545', fontStyle: 'italic' }}>(?)</span>}</td>
                   <td style={{ padding: '12px 10px' }}>{examen.numAlumnos || <span style={{ color: '#dc3545', fontStyle: 'italic' }}>0</span>}</td>
                   <td style={{ padding: '12px 10px' }}>{formatearFecha(examen.fecha)}</td>

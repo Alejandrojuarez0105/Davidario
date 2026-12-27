@@ -1,10 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { mensajeDeError } from '../../../core/errores';
 import { coincide } from '../../../core/texto';
 import { useConvocatorias } from '../../../hooks/useConvocatorias';
-import { calendarioService, ResultadoGeneracion } from '../../../services/calendario.service';
+import { calendarioService, PreparacionCalendario, ResultadoGeneracion } from '../../../services/calendario.service';
 import { ESTADOS, formatearFecha, nombreConvocatoria } from '../../../services/convocatorias.service';
+import { Advertencia, DatosInsuficientes, Progreso } from './PantallasGenerarCalendario';
+
+type Paso = 'inicio' | 'advertencia' | 'insuficientes' | 'progreso' | 'resultado';
+
+const TITULOS: Partial<Record<Paso, string>> = { progreso: 'GENERANDO CALENDARIO DE EXÁMENES' };
 
 const celda: React.CSSProperties = { border: '1px solid #bdbdbd', padding: '8px 10px', textAlign: 'left', verticalAlign: 'top', fontSize: '14px' };
 const boton: React.CSSProperties = { minWidth: '180px', padding: '12px 20px', borderRadius: '4px', fontSize: '15px', fontFamily: 'inherit', cursor: 'pointer', border: '1px solid #999', fontWeight: 'bold' };
@@ -18,7 +23,9 @@ const GenerarCalendarioView: React.FC = () => {
   const navigate = useNavigate();
   const { convocatorias, loading, error: errorConvocatorias } = useConvocatorias();
   const [convocatoriaId, setConvocatoriaId] = useState('');
-  const [generando, setGenerando] = useState(false);
+  const [paso, setPaso] = useState<Paso>('inicio');
+  const [comprobando, setComprobando] = useState(false);
+  const [preparacion, setPreparacion] = useState<PreparacionCalendario | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [resultado, setResultado] = useState<ResultadoGeneracion | null>(null);
   const [busqueda, setBusqueda] = useState('');
@@ -30,24 +37,38 @@ const GenerarCalendarioView: React.FC = () => {
   const convocatoria = convocatorias.find((c) => c.id === convocatoriaId);
   const confirmada = convocatoria?.estado === 'CONFIRMADA';
 
-  const handleGenerar = async () => {
+  const generar = async () => {
     if (!convocatoria) return;
-    const repetir = convocatoria.estado === 'GENERADA' || resultado !== null;
-    const pregunta = repetir
-      ? '⚠️ Esta convocatoria ya tiene calendario.\n\nSe volverán a decidir las fechas, las horas y las aulas de todos sus exámenes, y se perderán los cambios hechos a mano en ellas.\n\n¿Generarlo de nuevo?'
-      : `¿Generar el calendario de ${nombreConvocatoria(convocatoria)}?\n\nSe decidirán la fecha, la hora y las aulas de sus ${convocatoria.numExamenes} exámenes.`;
-    if (!window.confirm(pregunta)) return;
-    setGenerando(true);
-    setError(null);
+    setPaso('progreso');
     setResultado(null);
     try {
       setResultado(await calendarioService.generar(convocatoria.id));
     } catch (err) {
       setError(mensajeDeError(err, 'No se pudo generar el calendario. No se ha guardado nada.'));
-    } finally {
-      setGenerando(false);
+      setPaso('inicio');
     }
   };
+
+  // Primero comprueba los datos; si ya hay calendario, pide confirmación.
+  const handleGenerar = async () => {
+    if (!convocatoria) return;
+    setComprobando(true);
+    setError(null);
+    try {
+      const datos = await calendarioService.preparacion(convocatoria.id);
+      setPreparacion(datos);
+      if (datos.requisitos.some((r) => r.actual < r.minimo)) setPaso('insuficientes');
+      else if (datos.actual) setPaso('advertencia');
+      else await generar();
+    } catch (err) {
+      setError(mensajeDeError(err, 'No se pudieron comprobar los datos de la convocatoria.'));
+    } finally {
+      setComprobando(false);
+    }
+  };
+
+  const mostrarResultado = useCallback(() => setPaso('resultado'), []);
+  const volver = () => setPaso(resultado ? 'resultado' : 'inicio');
 
   const tarjeta = (etiqueta: string, valor: number, color: string) => (
     <div style={{ background: 'white', border: '1px solid #cfcfcf', padding: '12px', textAlign: 'center' }}>
@@ -64,8 +85,15 @@ const GenerarCalendarioView: React.FC = () => {
     <div style={{ background: '#e9e9e9', fontFamily: '"Courier New", monospace', display: 'flex', justifyContent: 'center', padding: '20px', minHeight: '100vh' }}>
       <div style={{ width: '100%', maxWidth: '1200px', background: '#ececec', padding: '20px', border: '1px solid #cfcfcf' }}>
         <h1 style={{ textAlign: 'center', fontSize: '28px', fontWeight: 'bold', textDecoration: 'underline', marginBottom: '10px', letterSpacing: '1px' }}>
-          GENERAR CALENDARIO DE EXÁMENES
+          {TITULOS[paso] ?? 'GENERAR CALENDARIO DE EXÁMENES'}
         </h1>
+
+        {paso === 'advertencia' && preparacion && <Advertencia preparacion={preparacion} onGenerar={generar} onCancelar={volver} />}
+        {paso === 'insuficientes' && preparacion && <DatosInsuficientes preparacion={preparacion} onEntendido={volver} />}
+        {paso === 'progreso' && preparacion && <Progreso datos={preparacion.datos} terminado={resultado !== null} onFin={mostrarResultado} />}
+
+        {(paso === 'inicio' || paso === 'resultado') && (
+          <>
         <p style={{ textAlign: 'center', fontSize: '15px', color: '#555', marginBottom: '25px' }}>
           Decide la fecha, la hora y las aulas de los exámenes de una convocatoria. Solo usa a los profesores de cada examen.
         </p>
@@ -82,12 +110,12 @@ const GenerarCalendarioView: React.FC = () => {
             <select
               id="convocatoria"
               value={convocatoriaId}
-              disabled={generando}
-              onChange={(e) => { setConvocatoriaId(e.target.value); setResultado(null); setError(null); }}
+              disabled={comprobando}
+              onChange={(e) => { setConvocatoriaId(e.target.value); setResultado(null); setError(null); setPaso('inicio'); }}
               style={{ ...campo, width: '100%', boxSizing: 'border-box' }}
             >
               {convocatorias.map((c) => (
-                <option key={c.id} value={c.id}>{nombreConvocatoria(c)} ({ESTADOS[c.estado].texto.toLowerCase()})</option>
+                <option key={c.id} value={c.id}>{nombreConvocatoria(c)} ({ESTADOS[resultado && c.id === convocatoriaId ? 'GENERADA' : c.estado].texto.toLowerCase()})</option>
               ))}
             </select>
             {convocatoria && (
@@ -99,7 +127,7 @@ const GenerarCalendarioView: React.FC = () => {
           </div>
         )}
 
-        {resultado && visibles && (
+        {paso === 'resultado' && resultado && visibles && (
           <>
             <div role="status" style={{ background: '#d4edda', borderLeft: '4px solid #28a745', color: '#155724', padding: '12px 15px', marginBottom: '20px', fontWeight: 'bold' }}>
               ✅ Calendario generado: {resultado.colocados.length} de {resultado.total} exámenes colocados.
@@ -171,7 +199,7 @@ const GenerarCalendarioView: React.FC = () => {
                     <td style={celda}>{e.hora}</td>
                     <td style={celda}><strong>{e.codigo}</strong><br />{e.asignatura}</td>
                     <td style={celda}>{e.grupos.join(', ')}</td>
-                    <td style={celda}>{e.numAlumnos}</td>
+                    <td style={celda}>{e.numAlumnos}{e.turnos > 1 && <><br />en {e.turnos} turnos</>}</td>
                     <td style={celda}>
                       {e.aulas.map((a) => (
                         <div key={a.aula}><strong>{a.aula}</strong> ({a.numAlumnos}): {a.profesor ?? <em>{a.cubierta ? 'la cubre el otro examen' : 'Cuidador'}</em>}</div>
@@ -187,13 +215,15 @@ const GenerarCalendarioView: React.FC = () => {
         <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', marginTop: '25px', flexWrap: 'wrap' }}>
           <button
             onClick={handleGenerar}
-            disabled={generando || !convocatoria || confirmada}
+            disabled={comprobando || !convocatoria || confirmada}
             style={{ ...boton, background: convocatoria && !confirmada ? '#28a745' : '#9ab3d1', color: 'white' }}
           >
-            {generando ? 'Generando...' : resultado || convocatoria?.estado === 'GENERADA' ? '🔄 Generar de nuevo' : '⚙️ Generar calendario'}
+            {comprobando ? 'Comprobando...' : resultado || convocatoria?.estado === 'GENERADA' ? '🔄 Generar de nuevo' : '⚙️ Generar calendario'}
           </button>
-          <button onClick={() => navigate('/admin/examenes')} disabled={generando} style={{ ...boton, background: '#f3f0ec', color: 'black' }}>🚪 Salir</button>
+          <button onClick={() => navigate('/admin/examenes')} style={{ ...boton, background: '#f3f0ec', color: 'black' }}>🚪 Salir</button>
         </div>
+          </>
+        )}
       </div>
     </div>
   );

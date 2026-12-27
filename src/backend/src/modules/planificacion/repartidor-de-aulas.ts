@@ -1,19 +1,24 @@
-import { AulaPlanificable, ExamenColocado, Hueco } from './tipos';
+import { AulaPlanificable, ExamenColocado, ExamenPlanificable, Hueco } from './tipos';
 import { coinciden } from './validador-de-reglas';
 
 const EXAMENES_POR_AULA = 2;
 
 interface Plaza {
   aulaId: string;
+  // Alumnos del examen que caben, contando todos sus turnos
   puestos: number;
   // Ya hay otro examen en el aula
   compartida: boolean;
 }
 
 export type Reparto = { aulaId: string; numAlumnos: number }[];
+type ExamenARepartir = Pick<ExamenPlanificable, 'numAlumnos' | 'ordenadores' | 'turnos'>;
 
-// Reparte los alumnos de un examen en aulas. Cada aula ofrece dos plazas de examen
-// con la mitad de su capacidad cada una (RP-05 y RP-06).
+const suma = (plazas: { puestos: number }[]) => plazas.reduce((n, p) => n + p.puestos, 0);
+
+// Reparte los alumnos de un examen en aulas. Un aula normal ofrece dos plazas de examen
+// con la mitad de su capacidad cada una (RP-05 y RP-06). Las de ordenadores son solo
+// para los exámenes que los necesitan y se llenan enteras.
 export class RepartidorDeAulas {
   private readonly aulas: AulaPlanificable[];
 
@@ -22,41 +27,64 @@ export class RepartidorDeAulas {
   }
 
   // El menor número de aulas posible (RP-07 y RP-08), o null si no caben.
-  repartir(numAlumnos: number, hueco: Hueco, colocados: ExamenColocado[]): Reparto | null {
-    const libres = this.plazasLibres(hueco, colocados);
-    const ajustada = (alumnos: number, plazas: Plaza[]) =>
-      plazas
-        .filter((p) => p.puestos >= alumnos)
-        .sort((a, b) => Number(b.compartida) - Number(a.compartida) || a.puestos - b.puestos)[0];
+  repartir(examen: ExamenARepartir, hueco: Hueco, colocados: ExamenColocado[]): Reparto | null {
+    const { numAlumnos, ordenadores = false, turnos = 1 } = examen;
+    const libres = this.plazasLibres(ordenadores, turnos, hueco, colocados);
+    // Si no caben ni con todas las de ordenadores vacías, el resto va a aulas normales
+    const maximo = turnos * this.aulas.filter((a) => a.ordenadores).reduce((n, a) => n + a.capacidad, 0);
+    if (!ordenadores || numAlumnos <= maximo) return this.enPlazas(numAlumnos, libres);
+    if (maximo === 0 || suma(libres) < maximo) return null;
+    const resto = this.enPlazas(numAlumnos - maximo, this.plazasLibres(false, turnos, hueco, colocados));
+    return resto && [...this.enPlazas(maximo, libres), ...resto];
+  }
 
-    const una = ajustada(numAlumnos, libres);
-    if (una) return [{ aulaId: una.aulaId, numAlumnos }];
-
+  private enPlazas(numAlumnos: number, libres: Plaza[]): Reparto | null {
+    if (suma(libres) < numAlumnos) return null;
     const porTamano = [...libres].sort(
       (a, b) => b.puestos - a.puestos || Number(b.compartida) - Number(a.compartida),
     );
-    const reparto: Reparto = [];
-    let faltan = numAlumnos;
-    while (faltan > 0) {
-      const plaza = ajustada(faltan, porTamano) ?? porTamano[0];
-      if (!plaza) return null;
+    const elegidas: Plaza[] = [];
+    for (let faltan = numAlumnos; faltan > 0; faltan -= elegidas[elegidas.length - 1].puestos) {
+      const ajustada = porTamano
+        .filter((p) => p.puestos >= faltan)
+        .sort((a, b) => Number(b.compartida) - Number(a.compartida) || a.puestos - b.puestos)[0];
+      const plaza = ajustada ?? porTamano[0];
       porTamano.splice(porTamano.indexOf(plaza), 1);
-      const caben = Math.min(faltan, plaza.puestos);
-      reparto.push({ aulaId: plaza.aulaId, numAlumnos: caben });
-      faltan -= caben;
+      elegidas.push(plaza);
     }
-    return reparto;
+    return this.enProporcion(numAlumnos, elegidas);
   }
 
-  private plazasLibres(hueco: Hueco, colocados: ExamenColocado[]): Plaza[] {
-    const ocupadas = new Map<string, number>();
+  // Todas las aulas quedan igual de llenas, según su tamaño.
+  private enProporcion(numAlumnos: number, plazas: Plaza[]): Reparto {
+    const total = suma(plazas);
+    const partes = plazas.map(({ aulaId, puestos }) => {
+      const exacto = (numAlumnos * puestos) / total;
+      return { aulaId, numAlumnos: Math.floor(exacto), pico: exacto - Math.floor(exacto) };
+    });
+    const sobran = numAlumnos - partes.reduce((n, p) => n + p.numAlumnos, 0);
+    [...partes].sort((a, b) => b.pico - a.pico).slice(0, sobran).forEach((p) => p.numAlumnos++);
+    return partes.filter((p) => p.numAlumnos > 0).map(({ aulaId, numAlumnos: n }) => ({ aulaId, numAlumnos: n }));
+  }
+
+  private plazasLibres(ordenadores: boolean, turnos: number, hueco: Hueco, colocados: ExamenColocado[]): Plaza[] {
+    const uso = new Map<string, { examenes: number; alumnos: number }>();
     for (const c of colocados) {
       if (!coinciden(hueco, c)) continue;
-      for (const { aulaId } of c.aulas) ocupadas.set(aulaId, (ocupadas.get(aulaId) ?? 0) + 1);
+      for (const { aulaId, numAlumnos } of c.aulas) {
+        const { examenes, alumnos } = uso.get(aulaId) ?? { examenes: 0, alumnos: 0 };
+        uso.set(aulaId, { examenes: examenes + 1, alumnos: alumnos + Math.ceil(numAlumnos / (c.examen.turnos ?? 1)) });
+      }
     }
     return this.aulas
-      .map((a) => ({ aulaId: a.id, puestos: Math.floor(a.capacidad / 2), en: ocupadas.get(a.id) ?? 0 }))
-      .filter((p) => p.puestos > 0 && p.en < EXAMENES_POR_AULA)
-      .map(({ aulaId, puestos, en }) => ({ aulaId, puestos, compartida: en > 0 }));
+      .filter((a) => !!a.ordenadores === ordenadores)
+      .map((a) => {
+        const { examenes, alumnos } = uso.get(a.id) ?? { examenes: 0, alumnos: 0 };
+        // Cada alumno ocupa un ordenador; en las normales, cada examen, media aula
+        const porTurno = ordenadores ? a.capacidad - alumnos : Math.floor(a.capacidad / 2);
+        return { aulaId: a.id, puestos: porTurno * turnos, compartida: examenes > 0, examenes };
+      })
+      .filter((p) => p.puestos > 0 && p.examenes < EXAMENES_POR_AULA)
+      .map(({ aulaId, puestos, compartida }) => ({ aulaId, puestos, compartida }));
   }
 }

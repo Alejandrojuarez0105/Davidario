@@ -22,6 +22,8 @@ const CrearExamenView: React.FC = () => {
     hora: '',
     aulaId: '',
     numAlumnos: '',
+    ordenadores: false,
+    turnos: 1,
     profesorIds: [] as string[],
   });
 
@@ -107,6 +109,8 @@ const CrearExamenView: React.FC = () => {
           hora,
           aulaId,
           numAlumnos: Number(numAlumnos),
+          ordenadores: formData.ordenadores,
+          turnos: formData.turnos,
           profesorIds,
         });
         alert('✅ ¡Examen creado exitosamente!');
@@ -120,7 +124,8 @@ const CrearExamenView: React.FC = () => {
   };
 
   const handleCancelar = () => {
-    if (Object.values(formData).some(val => val.length > 0)) {
+    const { ordenadores, turnos, ...textos } = formData;
+    if (ordenadores || turnos > 1 || Object.values(textos).some(val => val.length > 0)) {
       if (!window.confirm('¿Estás seguro de que deseas cancelar?\n\nLos datos ingresados se perderán.')) {
         return;
       }
@@ -220,6 +225,10 @@ const CrearExamenView: React.FC = () => {
         <AlumnosYProfesores
           profesores={profesores}
           numAlumnos={formData.numAlumnos}
+          ordenadores={formData.ordenadores}
+          turnos={formData.turnos}
+          onOrdenadores={(ordenadores) => setFormData(prev => ({ ...prev, ordenadores }))}
+          onTurnos={(turnos) => setFormData(prev => ({ ...prev, turnos }))}
           profesorIds={formData.profesorIds}
           onAlumnos={(numAlumnos) => setFormData(prev => ({ ...prev, numAlumnos }))}
           onProfesores={(profesorIds) => setFormData(prev => ({ ...prev, profesorIds }))}

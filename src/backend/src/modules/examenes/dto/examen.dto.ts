@@ -1,4 +1,4 @@
-import { ArrayMaxSize, ArrayUnique, IsArray, IsInt, IsISO8601, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
+import { ArrayMaxSize, ArrayUnique, IsArray, IsBoolean, IsInt, IsISO8601, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 
 // Vacías mientras el examen no está colocado: las dos o ninguna.
 export class ActualizarExamenDto {
@@ -25,6 +25,16 @@ export class ActualizarExamenDto {
   @Min(0, { message: 'El número de alumnos no puede ser negativo.' })
   @Max(99999, { message: 'El número de alumnos es demasiado alto.' })
   numAlumnos?: number;
+
+  @IsOptional()
+  @IsBoolean({ message: 'Indique si el examen necesita ordenadores.' })
+  ordenadores?: boolean;
+
+  @IsOptional()
+  @IsInt({ message: 'El número de turnos debe ser un número entero.' })
+  @Min(1, { message: 'Tiene que haber al menos un turno.' })
+  @Max(3, { message: 'No puede haber más de 3 turnos.' })
+  turnos?: number;
 
   // Sustituye a la lista guardada. El primero es el responsable.
   @IsOptional()

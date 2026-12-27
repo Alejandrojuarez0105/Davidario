@@ -98,7 +98,7 @@ const AulasView: React.FC = () => {
                   </td>
                   <td style={{ padding: '12px 10px' }}><strong>{aula.codigo}</strong></td>
                   <td style={{ padding: '12px 10px' }}>{aula.nombre}</td>
-                  <td style={{ padding: '12px 10px', textAlign: 'center' }}>{aula.virtual ? 'Sin límite' : aula.capacidad}</td>
+                  <td style={{ padding: '12px 10px', textAlign: 'center' }}>{aula.virtual ? 'Sin límite' : aula.capacidad}{aula.ordenadores && ' 💻'}</td>
                   <td style={{ padding: '12px 10px' }}>{aula.ubicacion}</td>
                   <td style={{ padding: '12px 10px' }}>
                     <button 

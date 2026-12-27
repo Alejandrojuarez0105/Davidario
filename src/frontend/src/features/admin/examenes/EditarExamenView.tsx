@@ -28,6 +28,8 @@ const EditarExamenView: React.FC = () => {
     hora: '',
     aulaId: '',
     numAlumnos: '',
+    ordenadores: false,
+    turnos: 1,
     profesorIds: [] as string[],
   });
 
@@ -56,6 +58,8 @@ const EditarExamenView: React.FC = () => {
           hora: examenData.hora ?? '',
           aulaId: examenData.aulaId || '',
           numAlumnos: String(examenData.numAlumnos),
+          ordenadores: examenData.ordenadores,
+          turnos: examenData.turnos,
           profesorIds: idsDeProfesores(examenData),
         });
       } catch (err) {
@@ -92,6 +96,8 @@ const EditarExamenView: React.FC = () => {
            formData.hora !== (examenOriginal.hora ?? '') ||
            formData.aulaId !== (examenOriginal.aulaId || '') ||
            formData.numAlumnos !== String(examenOriginal.numAlumnos) ||
+           formData.ordenadores !== examenOriginal.ordenadores ||
+           formData.turnos !== examenOriginal.turnos ||
            formData.profesorIds.join() !== idsDeProfesores(examenOriginal).join();
   };
 
@@ -143,6 +149,8 @@ const EditarExamenView: React.FC = () => {
           hora: hora || null,
           aulaId: aulaId || null,
           numAlumnos: Number(numAlumnos),
+          ordenadores: formData.ordenadores,
+          turnos: formData.turnos,
           profesorIds,
         });
         alert('✅ Cambios guardados exitosamente.');
@@ -224,6 +232,7 @@ const EditarExamenView: React.FC = () => {
               <option key={asig.id} value={asig.nombre}>{asig.codigo} - {asig.nombre}</option>
             ))}
           </select>
+          {examenOriginal?.nombre && <p style={{ fontSize: '14px', color: '#555', margin: '6px 0 0 0' }}>Nombre del examen: <strong>{examenOriginal.nombre}</strong></p>}
         </div>
 
         <div style={{ display: 'flex', gap: '20px' }}>
@@ -273,6 +282,10 @@ const EditarExamenView: React.FC = () => {
         <AlumnosYProfesores
           profesores={profesores}
           numAlumnos={formData.numAlumnos}
+          ordenadores={formData.ordenadores}
+          turnos={formData.turnos}
+          onOrdenadores={(ordenadores) => setFormData(prev => ({ ...prev, ordenadores }))}
+          onTurnos={(turnos) => setFormData(prev => ({ ...prev, turnos }))}
           profesorIds={formData.profesorIds}
           onAlumnos={(numAlumnos) => setFormData(prev => ({ ...prev, numAlumnos }))}
           onProfesores={(profesorIds) => setFormData(prev => ({ ...prev, profesorIds }))}
