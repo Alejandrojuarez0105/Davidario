@@ -19,7 +19,7 @@ const examenInclude = {
     select: { profesor: { select: { id: true, usuario: { select: { nombre: true, apellido: true } } } } },
   },
   aulas: {
-    select: { aulaId: true, numAlumnos: true, aula: { select: { codigo: true } } },
+    select: { id: true, aulaId: true, numAlumnos: true, profesorId: true, cuidador: true, aula: { select: { codigo: true } } },
     orderBy: { numAlumnos: 'desc' },
   },
   asignaturas: {
@@ -37,15 +37,35 @@ const EXAMENES_POR_AULA = 2;
 const codigoAula = (ex: any): string =>
   ex.aulas?.length ? ex.aulas.map((a: any) => a.aula.codigo).join(', ') : ex.aula?.codigo || '';
 
+type ExamenConAulas = Prisma.ExamenGetPayload<{ include: typeof examenInclude }>;
+
+// Aulas del examen sin profesor propio. Si otro examen comparte el aula y tiene a
+// alguien allí, basta con él; si no, falta un profesor.
+const aulasSinProfesor = (examenes: ExamenConAulas[]) => {
+  const clave = (e: ExamenConAulas, aulaId: string) => `${e.fecha?.toISOString()}|${e.hora}|${aulaId}`;
+  const cubiertas = new Map<string, string>();
+  for (const e of examenes) {
+    for (const a of e.aulas) if (e.fecha && (a.profesorId || a.cuidador)) cubiertas.set(clave(e, a.aulaId), e.codigo);
+  }
+  return (e: ExamenConAulas) =>
+    e.fecha
+      ? e.aulas
+          .filter((a) => !a.profesorId && !a.cuidador)
+          .map((a) => ({ aula: a.aula.codigo, cubiertaPor: cubiertas.get(clave(e, a.aulaId)) ?? null }))
+      : [];
+};
+
 @Injectable()
 export class ExamenesService {
   constructor(private prisma: PrismaService) {}
 
   async findAll() {
-    return this.prisma.examen.findMany({
+    const examenes = await this.prisma.examen.findMany({
       orderBy: [{ fecha: 'asc' }, { hora: 'asc' }],
       include: examenInclude,
     });
+    const sinProfesor = aulasSinProfesor(examenes);
+    return examenes.map((e) => ({ ...e, aulasSinProfesor: sinProfesor(e) }));
   }
 
   async findOne(id: string) {
@@ -124,6 +144,7 @@ export class ExamenesService {
             await tx.asignacionAula.create({ data: { examenId: id, aulaId: data.aulaId, numAlumnos, profesorId: responsable } });
           }
         }
+        if (profesorIds) await this.ocuparAulas(tx, id, profesorIds);
         return tx.examen.update({
           where: { id },
           data: {
@@ -143,6 +164,30 @@ export class ExamenesService {
         });
       }),
     );
+  }
+
+  // Los profesores recién añadidos van a las aulas del examen que no tienen a nadie,
+  // empezando por las que tampoco cubre otro examen.
+  private async ocuparAulas(tx: Prisma.TransactionClient, examenId: string, profesorIds: string[]) {
+    const { fecha, hora, aulas } = await tx.examen.findUniqueOrThrow({
+      where: { id: examenId },
+      include: { aulas: { orderBy: { numAlumnos: 'desc' } } },
+    });
+    const vacias = aulas.filter((a) => !a.profesorId && !a.cuidador);
+    const sinAula = profesorIds.filter((id) => !aulas.some((a) => a.profesorId === id));
+    if (vacias.length === 0 || sinAula.length === 0) return;
+    const cubiertas = await tx.asignacionAula.findMany({
+      where: {
+        aulaId: { in: vacias.map((a) => a.aulaId) },
+        examen: { fecha, hora, id: { not: examenId } },
+        OR: [{ profesorId: { not: null } }, { cuidador: { not: null } }],
+      },
+    });
+    const cubierta = (aulaId: string) => Number(cubiertas.some((c) => c.aulaId === aulaId));
+    vacias.sort((a, b) => cubierta(a.aulaId) - cubierta(b.aulaId));
+    for (const [i, { id }] of vacias.slice(0, sinAula.length).entries()) {
+      await tx.asignacionAula.update({ where: { id }, data: { profesorId: sinAula[i] } });
+    }
   }
 
   private comprobarFechaYHora(fecha: unknown, hora: unknown) {
@@ -378,6 +423,7 @@ export class ExamenesService {
       }
     }
 
+    const sinProfesor = aulasSinProfesor(examenes);
     const examenesCalendario = examenes.map((e) => {
       const tipos = Array.from(tiposPorExamen.get(e.id) || []);
       return {
@@ -390,6 +436,7 @@ export class ExamenesService {
         aulaId: e.aulaId,
         profesor: nombreProfesor(e),
         profesorId: e.profesorId,
+        aulasSinProfesor: sinProfesor(e),
         tieneConflicto: tipos.length > 0,
         tiposConflicto: tipos,
       };

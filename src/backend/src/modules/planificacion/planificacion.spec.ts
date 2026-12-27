@@ -46,7 +46,7 @@ function comprobar(r: ResultadoGeneracion, aulas: AulaPlanificable[]) {
       const porTurno = Math.ceil(x.numAlumnos / (a.examen.turnos ?? 1));
       const lugar = `${a.fecha} ${a.hora} ${x.aulaId}`;
       ordenadores.set(lugar, (ordenadores.get(lugar) ?? 0) + porTurno);
-      assert.ok(x.numAlumnos > 0 && (conPC ? ordenadores.get(lugar) <= capacidad : porTurno <= capacidad / 2), 'aforo');
+      assert.ok(x.numAlumnos > 0 && ordenadores.get(lugar) <= capacidad && (conPC || porTurno <= Math.floor((capacidad / 2) * 1.1)), 'aforo');
       assert.ok(!conPC || a.examen.ordenadores, 'aula de ordenadores ocupada sin necesitarla');
       if (x.profesorId) assert.ok(a.examen.profesorIds.includes(x.profesorId), 'profesor ajeno');
       const clave = `${a.fecha} ${a.hora} ${x.aulaId}`;
@@ -103,6 +103,22 @@ describe('Aulas', () => {
       { aulaId: 'G2', numAlumnos: 39 },
       { aulaId: 'P1', numAlumnos: 17 },
     ]);
+  });
+
+  it('se pasa un poco de la mitad si así ocupa un aula menos', () => {
+    const repartidor = new RepartidorDeAulas(AULAS);
+    assert.deepEqual(repartidor.repartir({ numAlumnos: 42 }, lunes, []), [{ aulaId: 'G1', numAlumnos: 42 }]);
+    assert.equal(repartidor.repartir({ numAlumnos: 44 }, lunes, []).length, 1);
+    assert.equal(repartidor.repartir({ numAlumnos: 45 }, lunes, []).length, 2);
+  });
+
+  it('dos exámenes que comparten aula nunca pasan de su capacidad', () => {
+    const una = [aula('G1', 80)];
+    const [a, b] = [44, 36].map((numAlumnos, i) => examen('AB'[i], { numAlumnos, grupos: [ob(`G${i} 1`)] }));
+    assert.deepEqual(generar([a, b], convocatoria(unDia), una).colocados.map((c) => c.hora), ['08:30', '08:30']);
+    const r = generar([a, { ...b, numAlumnos: 37 }], convocatoria(unDia), una);
+    comprobar(r, una);
+    assert.deepEqual(r.colocados.map((c) => c.hora), ['08:30', '11:30']);
   });
 
   it('dos exámenes comparten aula y el tercero va a otra hora', () => {

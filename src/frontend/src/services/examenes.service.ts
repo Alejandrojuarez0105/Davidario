@@ -20,6 +20,13 @@ export interface ExamenAulaRel {
   capacidad: number;
 }
 
+// Sin profesor propio. Con cubiertaPor, basta con el del examen que comparte el aula;
+// sin él, falta un profesor.
+export interface AulaSinProfesor {
+  aula: string;
+  cubiertaPor: string | null;
+}
+
 export interface Examen {
   id: string;
   codigo: string;
@@ -34,6 +41,8 @@ export interface Examen {
   // Aulas repartidas por el generador. Vacío en los exámenes creados a mano
   aulas: { aulaId: string; numAlumnos: number; aula: { codigo: string } }[];
   numAlumnos: number;
+  // Solo en el listado
+  aulasSinProfesor?: AulaSinProfesor[];
   // Solo si no se llama como su asignatura
   nombre: string | null;
   ordenadores: boolean;
@@ -143,6 +152,7 @@ export interface CalendarioExamen {
   aulaId: string | null;
   profesor: string;
   profesorId: string | null;
+  aulasSinProfesor: AulaSinProfesor[];
   tieneConflicto: boolean;
   tiposConflicto: string[];
 }

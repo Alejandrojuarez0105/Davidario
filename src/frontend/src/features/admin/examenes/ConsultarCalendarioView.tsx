@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import AvisoSinProfesor from './AvisoSinProfesor';
 import { CalendarioConsulta, examenesService } from '../../../services/examenes.service';
 
 type Estado = 'loading' | 'error' | 'success';
@@ -201,7 +202,7 @@ const ConsultarCalendarioView: React.FC = () => {
                     <td style={{ padding: '10px' }}>{ex.hora}</td>
                     <td style={{ padding: '10px' }}><strong>{ex.asignatura}</strong> <span style={{ color: '#888' }}>({ex.codigo})</span></td>
                     <td style={{ padding: '10px' }}>{ex.aula || <span style={{ color: '#dc3545', fontStyle: 'italic' }}>(sin aula)</span>}</td>
-                    <td style={{ padding: '10px' }}>{ex.profesor || <span style={{ color: '#dc3545', fontStyle: 'italic' }}>(sin profesor)</span>}</td>
+                    <td style={{ padding: '10px' }}>{ex.profesor || <span style={{ color: '#dc3545', fontStyle: 'italic' }}>(sin profesor)</span>}<AvisoSinProfesor aulas={ex.aulasSinProfesor} /></td>
                     <td style={{ padding: '10px', textAlign: 'center', fontWeight: 'bold', color: colorConflicto(ex.tiposConflicto) }}>
                       {ex.tieneConflicto ? `⚠️ ${ex.tiposConflicto.join(', ')}` : '✅ OK'}
                     </td>

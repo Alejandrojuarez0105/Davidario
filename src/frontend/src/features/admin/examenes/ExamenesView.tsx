@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import AvisoSinProfesor, { faltanProfesores } from './AvisoSinProfesor';
 import { coincide } from '../../../core/texto';
 import { useExamenes } from '../../../hooks/useExamenes';
 import { Asignatura, asignaturasService } from '../../../services/asignaturas.service';
@@ -27,6 +28,8 @@ const ExamenesView: React.FC = () => {
     return m;
   }, [catalogo]);
   const cohorteDe = (asignatura: string) => catalogoMap.get(normaliza(asignatura)) || null;
+
+  const [soloIncompletos, setSoloIncompletos] = useState(false);
 
   const handleSalir = () => {
     navigate('/admin');
@@ -73,7 +76,8 @@ const ExamenesView: React.FC = () => {
   const codigoAula = (e: typeof examenes[number]) =>
     e.aulas.length > 0 ? e.aulas.map((a) => a.aula.codigo).join(', ') : e.aula?.codigo || '';
 
-  const examenesFiltrados = examenes.filter((examen) =>
+  const incompletos = examenes.filter((e) => faltanProfesores(e.aulasSinProfesor).length > 0);
+  const examenesFiltrados = (soloIncompletos ? incompletos : examenes).filter((examen) =>
     coincide(busqueda, examen.codigo, examen.nombre, examen.asignatura, cohortesDe(examen), nombreProfesor(examen), codigoAula(examen))
   );
 
@@ -107,6 +111,15 @@ const ExamenesView: React.FC = () => {
         </h1>
 
         {error && <div style={{ color: 'red', marginBottom: '1rem', textAlign: 'center' }}>{error}</div>}
+
+        {(incompletos.length > 0 || soloIncompletos) && (
+          <div role="status" style={{ background: '#fff3cd', borderLeft: '4px solid #ffc107', color: '#856404', padding: '12px 15px', marginBottom: '20px', fontSize: '14px', display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap' }}>
+            <span>⚠️ Exámenes a los que les falta algún profesor: <strong>{incompletos.length}</strong></span>
+            <label style={{ cursor: 'pointer' }}>
+              <input type="checkbox" id="soloIncompletos" checked={soloIncompletos} onChange={(e) => setSoloIncompletos(e.target.checked)} /> Ver solo esos
+            </label>
+          </div>
+        )}
 
         <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '25px', background: 'white' }}>
           <thead>
@@ -157,7 +170,7 @@ const ExamenesView: React.FC = () => {
                   <td style={{ padding: '12px 10px' }}>{formatearFecha(examen.fecha)}</td>
                   <td style={{ padding: '12px 10px' }}>{examen.hora}</td>
                   <td style={{ padding: '12px 10px' }}>{codigoAula(examen) || <span style={{ color: '#dc3545', fontStyle: 'italic' }}>(sin aula)</span>}</td>
-                  <td style={{ padding: '12px 10px' }}>{nombreProfesor(examen) || <span style={{ color: '#dc3545', fontStyle: 'italic' }}>(sin profesor)</span>}</td>
+                  <td style={{ padding: '12px 10px' }}>{nombreProfesor(examen) || <span style={{ color: '#dc3545', fontStyle: 'italic' }}>(sin profesor)</span>}<AvisoSinProfesor aulas={examen.aulasSinProfesor} /></td>
                   <td style={{ padding: '12px 10px' }}>
                     <button 
                       onClick={() => navigate(`/admin/examenes/editar/${examen.id}`)}

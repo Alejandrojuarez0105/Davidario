@@ -24,9 +24,9 @@ export interface ResultadoGeneracion {
     numAlumnos: number;
     turnos: number;
     grupos: string[];
-    // profesor null: el examen no tiene más profesores para esa aula. Puede estar
-    // cubierta por el profesor del otro examen que la comparte
-    aulas: { aula: string; numAlumnos: number; profesor: string | null; cubierta: boolean }[];
+    // profesor null: el examen no tiene más profesores para esa aula. Si
+    // cubiertaPor también es null, falta un profesor
+    aulas: { aula: string; numAlumnos: number; profesor: string | null; cubiertaPor: string | null }[];
   })[];
   sinAsignar: (ExamenBreve & { motivo: string })[];
   // Aulas sin ningún profesor

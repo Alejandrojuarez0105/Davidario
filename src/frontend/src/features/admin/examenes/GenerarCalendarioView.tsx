@@ -135,7 +135,7 @@ const GenerarCalendarioView: React.FC = () => {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '20px' }}>
               {tarjeta('Colocados', resultado.colocados.length, '#28a745')}
               {tarjeta('Sin asignar', resultado.sinAsignar.length, resultado.sinAsignar.length ? '#dc3545' : '#28a745')}
-              {tarjeta('Aulas sin cuidador', resultado.sinCuidador.length, resultado.sinCuidador.length ? '#e6a017' : '#28a745')}
+              {tarjeta('Aulas sin profesor', resultado.sinCuidador.length, resultado.sinCuidador.length ? '#e6a017' : '#28a745')}
               {tarjeta('Sin día libre', resultado.sinDiaLibre.length, resultado.sinDiaLibre.length ? '#e6a017' : '#28a745')}
             </div>
 
@@ -149,7 +149,7 @@ const GenerarCalendarioView: React.FC = () => {
             )}
             {resultado.sinCuidador.length > 0 && (
               <div style={aviso}>
-                <strong>Aulas pendientes de cuidador</strong>
+                <strong>Aulas a las que les falta un profesor</strong>
                 <ul style={lista}>
                   {resultado.sinCuidador.map((a) => (
                     <li key={`${a.fecha}${a.hora}${a.aula}`}>{formatearFecha(a.fecha)} {a.hora} · Aula {a.aula} ({a.examenes.join(', ')})</li>
@@ -202,7 +202,7 @@ const GenerarCalendarioView: React.FC = () => {
                     <td style={celda}>{e.numAlumnos}{e.turnos > 1 && <><br />en {e.turnos} turnos</>}</td>
                     <td style={celda}>
                       {e.aulas.map((a) => (
-                        <div key={a.aula}><strong>{a.aula}</strong> ({a.numAlumnos}): {a.profesor ?? <em>{a.cubierta ? 'la cubre el otro examen' : 'Cuidador'}</em>}</div>
+                        <div key={a.aula}><strong>{a.aula}</strong> ({a.numAlumnos}): {a.profesor ?? (a.cubiertaPor ? <em>la cubre {a.cubiertaPor}</em> : <strong style={{ color: '#dc3545' }}>⚠️ Falta 1 profesor</strong>)}</div>
                       ))}
                     </td>
                   </tr>

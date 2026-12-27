@@ -184,13 +184,13 @@ export class CalendarioService {
     const identificar = ({ id, codigo }: ExamenPlanificable) => ({ id, codigo, asignatura: porId.get(id).nombre ?? porId.get(id).asignatura });
 
     // Un aula compartida queda cubierta con el profesor de cualquiera de sus exámenes
-    const usadas = new Map<string, { fecha: string; hora: string; aula: string; examenes: string[]; cubierta: boolean }>();
+    const usadas = new Map<string, { fecha: string; hora: string; aula: string; examenes: string[]; cubiertaPor: string | null }>();
     for (const c of r.colocados) {
       for (const a of c.aulas) {
         const clave = `${c.fecha} ${c.hora} ${a.aulaId}`;
-        const uso = usadas.get(clave) ?? { fecha: c.fecha, hora: c.hora, aula: aulas.get(a.aulaId), examenes: [], cubierta: false };
+        const uso = usadas.get(clave) ?? { fecha: c.fecha, hora: c.hora, aula: aulas.get(a.aulaId), examenes: [], cubiertaPor: null };
         uso.examenes.push(c.examen.codigo);
-        uso.cubierta ||= !!a.profesorId || (!!c.examen.fijo && !!cuidadores.get(`${c.examen.id}|${a.aulaId}`));
+        if (a.profesorId || (c.examen.fijo && cuidadores.get(`${c.examen.id}|${a.aulaId}`))) uso.cubiertaPor ??= c.examen.codigo;
         usadas.set(clave, uso);
       }
     }
@@ -209,11 +209,11 @@ export class CalendarioService {
           aula: aulas.get(a.aulaId),
           numAlumnos: a.numAlumnos,
           profesor: profesores.get(a.profesorId) ?? null,
-          cubierta: usadas.get(`${c.fecha} ${c.hora} ${a.aulaId}`).cubierta,
+          cubiertaPor: usadas.get(`${c.fecha} ${c.hora} ${a.aulaId}`).cubiertaPor,
         })),
       })),
       sinAsignar: r.sinAsignar.map(({ examen, motivo }) => ({ ...identificar(examen), motivo })),
-      sinCuidador: [...usadas.values()].filter((u) => !u.cubierta).map(({ cubierta: _, ...u }) => u),
+      sinCuidador: [...usadas.values()].filter((u) => !u.cubiertaPor).map(({ cubiertaPor: _, ...u }) => u),
       sinDiaLibre: r.sinDiaLibre.map(({ grupo, examenes: [a, b] }) => ({
         grupo,
         examenes: [a, b].map((x) => ({ ...identificar(x.examen), fecha: x.fecha })),

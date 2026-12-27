@@ -2,11 +2,16 @@ import { AulaPlanificable, ExamenColocado, ExamenPlanificable, Hueco } from './t
 import { coinciden } from './validador-de-reglas';
 
 const EXAMENES_POR_AULA = 2;
+// Un examen puede pasarse un poco de la mitad del aula si así ocupa una menos. En el
+// calendario real, los que se pasan por poco no superan el 8 %.
+const MARGEN = 0.1;
 
 interface Plaza {
   aulaId: string;
   // Alumnos del examen que caben, contando todos sus turnos
   puestos: number;
+  // Los que caben apurando el margen
+  conMargen: number;
   // Ya hay otro examen en el aula
   compartida: boolean;
 }
@@ -39,6 +44,13 @@ export class RepartidorDeAulas {
   }
 
   private enPlazas(numAlumnos: number, libres: Plaza[]): Reparto | null {
+    const normales = this.elegir(numAlumnos, libres);
+    const apuradas = this.elegir(numAlumnos, libres.map((p) => ({ ...p, puestos: p.conMargen })));
+    const elegidas = normales && normales.length <= apuradas.length ? normales : apuradas;
+    return elegidas && this.enProporcion(numAlumnos, elegidas);
+  }
+
+  private elegir(numAlumnos: number, libres: Plaza[]): Plaza[] | null {
     if (suma(libres) < numAlumnos) return null;
     const porTamano = [...libres].sort(
       (a, b) => b.puestos - a.puestos || Number(b.compartida) - Number(a.compartida),
@@ -52,7 +64,7 @@ export class RepartidorDeAulas {
       porTamano.splice(porTamano.indexOf(plaza), 1);
       elegidas.push(plaza);
     }
-    return this.enProporcion(numAlumnos, elegidas);
+    return elegidas;
   }
 
   // Todas las aulas quedan igual de llenas, según su tamaño.
@@ -81,10 +93,13 @@ export class RepartidorDeAulas {
       .map((a) => {
         const { examenes, alumnos } = uso.get(a.id) ?? { examenes: 0, alumnos: 0 };
         // Cada alumno ocupa un ordenador; en las normales, cada examen, media aula
-        const porTurno = ordenadores ? a.capacidad - alumnos : Math.floor(a.capacidad / 2);
-        return { aulaId: a.id, puestos: porTurno * turnos, compartida: examenes > 0, examenes };
+        const libresAhora = a.capacidad - alumnos;
+        const mitad = Math.floor(a.capacidad / 2);
+        const puestos = turnos * (ordenadores ? libresAhora : Math.min(mitad, libresAhora));
+        const conMargen = ordenadores ? puestos : turnos * Math.min(Math.floor(mitad * (1 + MARGEN)), libresAhora);
+        return { aulaId: a.id, puestos, conMargen, compartida: examenes > 0, examenes };
       })
       .filter((p) => p.puestos > 0 && p.examenes < EXAMENES_POR_AULA)
-      .map(({ aulaId, puestos, compartida }) => ({ aulaId, puestos, compartida }));
+      .map(({ examenes: _, ...plaza }) => plaza);
   }
 }
