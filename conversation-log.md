@@ -1479,3 +1479,30 @@ Se detuvieron al inicio dos watchers de backend huérfanos de sesiones previas (
 - Las pantallas de crear y editar exámenes aún no comprueban las reglas del máster; se añadirá con las de conflictos.
 
 **Siguientes pasos:** fechas propias del máster en la convocatoria y nueva prueba con los datos reales; después, documentación del bloque (`RP-15`, `RP-16`, `RP-24`, algoritmo, modelo de datos, `importarExamenes()` y las rutas sustituidas), pantallas restantes y segunda fase de la migración.
+
+## [27/12/2026 23:44] Sesión 102: Fechas y reglas propias del máster, idiomas e Inglés en el motor (Entrega 3)
+
+**Prompt:** Corregir la planificación del máster, que se examina en fechas distintas de las de los grados, con un apartado propio en la convocatoria. Mostrar el nombre de la asignatura en los avisos de días seguidos. Comprobar si el motor respeta que 4.º se examine en una sola semana en el segundo semestre, con el calendario de junio de 2026 como referencia, y ajustar las reglas que no encajen.
+
+**Resultado:**
+1. **Fechas propias del máster:** apartado «Exámenes de máster» al crear y editar una convocatoria, con su inicio y su fin. Si no se indican, usa las fechas de los grados. También se tienen en cuenta al importar exámenes, al ofrecer las franjas y al comprobar que dos convocatorias no se solapen. Migración `20261228000000_fechas_propias_del_master`, aplicada a la base de datos local con copia de seguridad previa.
+2. **Avisos de días seguidos:** muestran la fecha, el código y el nombre de cada asignatura.
+3. **Errores corregidos:**
+   - **Falta de sitio para los grados:** al poner la convocatoria del 11 al 27 de enero, el máster ocupaba también esos días. Quedaban 2 exámenes sin asignar y 69 avisos de días seguidos.
+   - **Regla del máster mal interpretada:** la sesión 101 recoge que el día de un examen de máster no podía haber ningún otro. No era correcto: **lo que se reserva es el aula**, no el día ni la hora. Puede haber exámenes de grado a la vez en otras aulas. Con la regla equivocada, en el calendario de junio se quedaban sin sitio 11 exámenes.
+   - **Francés y alemán tratados como un mismo grupo:** en GTI, GLA y GTEL cada alumno elige uno de los dos idiomas y lo mantiene hasta graduarse. El motor los separaba en días distintos sin necesidad; ahora pueden coincidir.
+4. **Ajustes de las reglas:**
+   - **Inglés:** es la única excepción a las fechas propias de un curso, porque lo comparten muchos grados.
+   - **Aula del máster protegida:** crear y editar exámenes impiden compartirla, y el listado de conflictos la señala si ocurriera.
+5. **Revisión del calendario de junio de 2026:** 4.º se examinó en 7 días hábiles, con un máximo de 3 obligatorias por grado. El fichero contiene errores, como un mismo código en las seis asignaturas de GLA 3.º y aulas convertidas en fechas.
+
+**Verificación:** 35 pruebas automáticas del motor y 35 comprobaciones de la API y de las pantallas en Chrome (22 de las fechas del máster y 13 de la reserva del aula), sobre una base de datos temporal. Simulaciones sin guardar nada: en enero se colocan los 188 exámenes, con 2 avisos de días seguidos y ninguna aula sin profesor; en junio, los 175, con los de 4.º en su semana. Falta que el usuario genere de nuevo el calendario con la última corrección.
+
+**Decisión:**
+- **Máster (`RP-24`):** a las 17:30, en días distintos, con su propio profesor y en un aula solo para ellos, que se puede llenar entera. Sustituye a lo indicado en la sesión 101.
+- **Hora del máster a mano:** el motor siempre usa las 17:30, pero al editar un examen se permite otra hora, por si algún día hiciera falta.
+- **Fechas de 4.º:** las indica Ordenación Académica en cada convocatoria, de una fecha a otra. La aplicación no las propone, porque la semana no siempre empieza en lunes.
+- El idioma y los exámenes de Inglés se reconocen por el nombre de la asignatura.
+- El horario del segundo semestre se prepara en abril o mayo; el objetivo es hacerlo ya con Davidario.
+
+**Siguientes pasos:** documentación del bloque (`RP-15`, `RP-16`, `RP-24`, idiomas e Inglés, algoritmo, modelo de datos, `importarExamenes()`, fechas del máster en las convocatorias y rutas sustituidas); después, pantallas restantes y segunda fase de la migración.
