@@ -18,6 +18,7 @@ export interface Pesos {
 const PESOS: Pesos = { sinDiaLibre: 100, aulaAdicional: 10, porDia: 1 };
 const PASADAS_DE_MEJORA = 10;
 const MAXIMO_A_MOVER = 2;
+const HORA_DEL_MASTER = '17:30';
 
 interface Opcion {
   colocado: ExamenColocado;
@@ -83,13 +84,15 @@ export class MotorDeGeneracion {
     return { colocados: this.colocados, sinAsignar, sinDiaLibre: this.validador.avisosDiaLibre(this.colocados) };
   }
 
-  // Los de ordenadores, que tienen menos aulas; después, más grupos, más alumnos y
+  // Los de ordenadores, que tienen menos aulas, y los de máster, con una sola hora;
+  // después, más grupos, más alumnos y
   // menos días donde elegir. El código desempata.
   private porDificultad(examenes: ExamenPlanificable[]): ExamenPlanificable[] {
     const dias = new Map(examenes.map((e) => [e, this.validador.diasDisponibles(e, this.habiles).length]));
     return [...examenes].sort(
       (a, b) =>
         Number(!!b.ordenadores) - Number(!!a.ordenadores) ||
+        Number(!!b.master) - Number(!!a.master) ||
         b.grupos.length - a.grupos.length ||
         b.numAlumnos - a.numAlumnos ||
         dias.get(a) - dias.get(b) ||
@@ -98,7 +101,7 @@ export class MotorDeGeneracion {
   }
 
   private huecos(examen: ExamenPlanificable): Hueco[] {
-    const { franjas } = this.convocatoria;
+    const franjas = this.convocatoria.franjas.filter((hora) => !examen.master || hora === HORA_DEL_MASTER);
     return this.validador
       .diasDisponibles(examen, this.habiles)
       .flatMap((fecha) => [...franjas].sort().map((hora) => ({ fecha, hora })));
@@ -206,6 +209,9 @@ export class MotorDeGeneracion {
 
   // La causa que más huecos descartó, con los exámenes con los que choca.
   private motivo(examen: ExamenPlanificable): string {
+    if (examen.master && !this.convocatoria.franjas.includes(HORA_DEL_MASTER)) {
+      return `Los exámenes de máster solo pueden ser a las ${HORA_DEL_MASTER} y la convocatoria no tiene esa franja.`;
+    }
     const huecos = this.huecos(examen);
     if (huecos.length === 0) return 'No hay ningún día disponible: revise las fechas propias de sus cursos y los festivos.';
     const veces = new Map<Incumplimiento['regla'] | 'aforo', number>();

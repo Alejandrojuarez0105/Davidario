@@ -1,12 +1,12 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { EstadoConvocatoria, EstadoExamen, Prisma, TipoAsignatura } from '@prisma/client';
+import { EstadoConvocatoria, EstadoExamen, Prisma, TipoAsignatura, TipoTitulacion } from '@prisma/client';
 import { PrismaService } from '../../common/prisma.service';
 import { MotorDeGeneracion } from '../planificacion/motor-de-generacion';
 import { ConvocatoriaPlanificable, ExamenPlanificable, ResultadoGeneracion } from '../planificacion/tipos';
 
 const INCLUDE_EXAMEN = {
   asignaturas: {
-    include: { asignatura: { include: { planes: true } }, titulaciones: { include: { grado: { select: { codigo: true } } } } },
+    include: { asignatura: { include: { planes: true } }, titulaciones: { include: { grado: { select: { codigo: true, tipo: true } } } } },
   },
   profesores: { include: { profesor: { include: { usuario: { select: { nombre: true, apellido: true } } } } } },
   aulas: { include: { aula: { select: { virtual: true } } } },
@@ -107,7 +107,8 @@ export class CalendarioService {
       for (const { gradoId, curso, grado } of titulaciones) {
         const nombre = `${grado.codigo} ${curso}.º`;
         const plan = asignatura.planes.find((p) => p.gradoId === gradoId && p.curso === curso);
-        const optativa = plan?.tipo === TipoAsignatura.OPTATIVA;
+        // En un máster, tampoco dos optativas comparten día
+        const optativa = plan?.tipo === TipoAsignatura.OPTATIVA && grado.tipo !== TipoTitulacion.MASTER;
         // Si alguna de sus asignaturas es obligatoria para el grupo, el examen también
         grupos.set(nombre, { nombre, curso, optativa: optativa && (grupos.get(nombre)?.optativa ?? true) });
       }
@@ -121,6 +122,7 @@ export class CalendarioService {
       numAlumnos: e.numAlumnos,
       ordenadores: e.ordenadores,
       turnos: e.turnos,
+      master: e.asignaturas.some((a) => a.titulaciones.some((t) => t.grado.tipo === TipoTitulacion.MASTER)),
       grupos: [...grupos.values()],
       profesorIds: [...ids.filter((id) => id === e.profesorId), ...ids.filter((id) => id !== e.profesorId)],
       aulaVirtualId: e.aulas.find((a) => a.aula.virtual)?.aulaId,

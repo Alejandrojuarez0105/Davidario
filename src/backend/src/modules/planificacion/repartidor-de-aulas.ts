@@ -17,13 +17,14 @@ interface Plaza {
 }
 
 export type Reparto = { aulaId: string; numAlumnos: number }[];
-type ExamenARepartir = Pick<ExamenPlanificable, 'numAlumnos' | 'ordenadores' | 'turnos'>;
+type ExamenARepartir = Pick<ExamenPlanificable, 'numAlumnos' | 'ordenadores' | 'turnos' | 'master'>;
 
 const suma = (plazas: { puestos: number }[]) => plazas.reduce((n, p) => n + p.puestos, 0);
 
 // Reparte los alumnos de un examen en aulas. Un aula normal ofrece dos plazas de examen
 // con la mitad de su capacidad cada una (RP-05 y RP-06). Las de ordenadores son solo
-// para los exámenes que los necesitan y se llenan enteras.
+// para los exámenes que los necesitan y se llenan enteras. Los de máster tienen el aula
+// para ellos solos.
 export class RepartidorDeAulas {
   private readonly aulas: AulaPlanificable[];
 
@@ -33,13 +34,13 @@ export class RepartidorDeAulas {
 
   // El menor número de aulas posible (RP-07 y RP-08), o null si no caben.
   repartir(examen: ExamenARepartir, hueco: Hueco, colocados: ExamenColocado[]): Reparto | null {
-    const { numAlumnos, ordenadores = false, turnos = 1 } = examen;
-    const libres = this.plazasLibres(ordenadores, turnos, hueco, colocados);
+    const { numAlumnos, ordenadores = false, turnos = 1, master = false } = examen;
+    const libres = this.plazasLibres(ordenadores, turnos, master, hueco, colocados);
     // Si no caben ni con todas las de ordenadores vacías, el resto va a aulas normales
     const maximo = turnos * this.aulas.filter((a) => a.ordenadores).reduce((n, a) => n + a.capacidad, 0);
     if (!ordenadores || numAlumnos <= maximo) return this.enPlazas(numAlumnos, libres);
     if (maximo === 0 || suma(libres) < maximo) return null;
-    const resto = this.enPlazas(numAlumnos - maximo, this.plazasLibres(false, turnos, hueco, colocados));
+    const resto = this.enPlazas(numAlumnos - maximo, this.plazasLibres(false, turnos, master, hueco, colocados));
     return resto && [...this.enPlazas(maximo, libres), ...resto];
   }
 
@@ -79,24 +80,33 @@ export class RepartidorDeAulas {
     return partes.filter((p) => p.numAlumnos > 0).map(({ aulaId, numAlumnos: n }) => ({ aulaId, numAlumnos: n }));
   }
 
-  private plazasLibres(ordenadores: boolean, turnos: number, hueco: Hueco, colocados: ExamenColocado[]): Plaza[] {
+  private plazasLibres(
+    ordenadores: boolean,
+    turnos: number,
+    master: boolean,
+    hueco: Hueco,
+    colocados: ExamenColocado[],
+  ): Plaza[] {
     const uso = new Map<string, { examenes: number; alumnos: number }>();
+    const reservadas = new Set<string>();
     for (const c of colocados) {
       if (!coinciden(hueco, c)) continue;
       for (const { aulaId, numAlumnos } of c.aulas) {
+        if (master || c.examen.master) reservadas.add(aulaId);
         const { examenes, alumnos } = uso.get(aulaId) ?? { examenes: 0, alumnos: 0 };
         uso.set(aulaId, { examenes: examenes + 1, alumnos: alumnos + Math.ceil(numAlumnos / (c.examen.turnos ?? 1)) });
       }
     }
     return this.aulas
-      .filter((a) => !!a.ordenadores === ordenadores)
+      .filter((a) => !!a.ordenadores === ordenadores && !reservadas.has(a.id))
       .map((a) => {
         const { examenes, alumnos } = uso.get(a.id) ?? { examenes: 0, alumnos: 0 };
         // Cada alumno ocupa un ordenador; en las normales, cada examen, media aula
         const libresAhora = a.capacidad - alumnos;
         const mitad = Math.floor(a.capacidad / 2);
-        const puestos = turnos * (ordenadores ? libresAhora : Math.min(mitad, libresAhora));
-        const conMargen = ordenadores ? puestos : turnos * Math.min(Math.floor(mitad * (1 + MARGEN)), libresAhora);
+        const entera = ordenadores || master;
+        const puestos = turnos * (entera ? libresAhora : Math.min(mitad, libresAhora));
+        const conMargen = entera ? puestos : turnos * Math.min(Math.floor(mitad * (1 + MARGEN)), libresAhora);
         return { aulaId: a.id, puestos, conMargen, compartida: examenes > 0, examenes };
       })
       .filter((p) => p.puestos > 0 && p.examenes < EXAMENES_POR_AULA)
