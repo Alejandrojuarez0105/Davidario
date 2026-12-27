@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { mensajeDeError } from '../../../core/errores';
-import { Convocatoria, convocatoriasService, ESTADOS, formatearFecha, nombreConvocatoria } from '../../../services/convocatorias.service';
+import { Convocatoria, convocatoriasService, ESTADOS, nombreConvocatoria, textoFechas } from '../../../services/convocatorias.service';
 import { botonFormulario } from './FormularioConvocatoria';
 
 const EliminarConvocatoriaView: React.FC = () => {
@@ -58,7 +58,7 @@ const EliminarConvocatoriaView: React.FC = () => {
             <div key={c.id} style={{ marginBottom: '12px', fontSize: '15px' }}>
               <strong>{nombreConvocatoria(c)}</strong> ({ESTADOS[c.estado].texto})
               <div style={{ fontSize: '14px', marginTop: '4px' }}>
-                Del {formatearFecha(c.fechaInicio)} al {formatearFecha(c.fechaFin)} · {c.numExamenes} examen(es)
+                {textoFechas(c)} · {c.numExamenes} examen(es)
               </div>
             </div>
           ))}

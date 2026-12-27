@@ -53,6 +53,7 @@ export const datosPendientes = (datos: DatosConvocatoria): string | null => {
   if (!datos.cursoAcademico.trim()) return 'Indique el curso académico.';
   if (!datos.fechaInicio || !datos.fechaFin) return 'Indique las fechas de inicio y fin.';
   if (datos.ventanas.some((v) => !v.fechaInicio || !v.fechaFin)) return 'Hay ventanas de curso sin fechas.';
+  if (datos.master && (!datos.master.fechaInicio || !datos.master.fechaFin)) return 'Indique las dos fechas del máster.';
   return null;
 };
 
@@ -124,8 +125,8 @@ const FormularioConvocatoria: React.FC<Props> = ({ titulo, datos, onDatos, aviso
         </div>
 
         <div style={seccion}>
-          <div style={etiqueta}>🎓 Fechas propias de un curso</div>
-          <p style={ayuda}>Solo para los cursos con un periodo distinto, por ejemplo 4.º en la primera semana.</p>
+          <div style={etiqueta}>📅 Fechas propias de un curso</div>
+          <p style={ayuda}>Solo para los cursos de grado con un periodo distinto, por ejemplo 4.º en la primera semana.</p>
           {datos.ventanas.map((v) => (
             <div key={v.curso} style={{ ...linea, marginBottom: '10px' }}>
               <strong style={{ width: '90px' }}>{v.curso}.º curso</strong>
@@ -143,6 +144,29 @@ const FormularioConvocatoria: React.FC<Props> = ({ titulo, datos, onDatos, aviso
               <button type="button" key={curso} onClick={() => anadirVentana(curso)} style={botonAnadir}>➕ {curso}.º curso</button>
             ))}
           </div>
+        </div>
+
+        <div style={seccion}>
+          <div style={etiqueta}>🎓 Exámenes de máster</div>
+          <p style={ayuda}>
+            Van siempre a las 17:30, cada uno solo en su día, sin ningún examen de grado, y en un aula entera.
+          </p>
+          <label style={{ fontSize: '15px' }}>
+            <input
+              type="checkbox"
+              id="masterConFechas"
+              checked={datos.master !== null}
+              onChange={(e) => cambiar({ master: e.target.checked ? { fechaInicio: datos.fechaInicio, fechaFin: datos.fechaFin } : null })}
+            /> Tienen fechas distintas de las de los grados
+          </label>
+          {datos.master && (
+            <div style={{ ...linea, marginTop: '12px' }}>
+              <strong style={{ width: '90px' }}>Máster</strong>
+              <input type="date" aria-label="Inicio del máster" value={datos.master.fechaInicio} onChange={(e) => cambiar({ master: { ...datos.master!, fechaInicio: e.target.value } })} style={campo} />
+              <span>a</span>
+              <input type="date" aria-label="Fin del máster" value={datos.master.fechaFin} onChange={(e) => cambiar({ master: { ...datos.master!, fechaFin: e.target.value } })} style={campo} />
+            </div>
+          )}
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'center', gap: '15px', marginTop: '20px', flexWrap: 'wrap' }}>

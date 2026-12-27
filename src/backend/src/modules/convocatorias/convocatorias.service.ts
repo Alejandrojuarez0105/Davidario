@@ -3,6 +3,7 @@ import { EstadoConvocatoria, Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma.service';
 import { ActualizarConvocatoriaDto } from './dto/actualizar-convocatoria.dto';
 import { CrearConvocatoriaDto } from './dto/crear-convocatoria.dto';
+import { aTexto, periodoCompleto } from './periodo';
 
 const INCLUDE = {
   cursoAcademico: { select: { nombre: true } },
@@ -15,7 +16,6 @@ type ConvocatoriaCompleta = Prisma.ConvocatoriaGetPayload<{ include: typeof INCL
 
 // Las columnas son DATE: se convierte siempre en UTC para no cambiar de día.
 const aFecha = (texto: string) => new Date(`${texto}T00:00:00Z`);
-const aTexto = (fecha: Date) => fecha.toISOString().slice(0, 10);
 
 @Injectable()
 export class ConvocatoriasService {
@@ -62,6 +62,8 @@ export class ConvocatoriasService {
         franjas: dto.franjas ?? actual.franjas,
         festivos: dto.festivos ?? actual.festivos,
         ventanas: dto.ventanas ?? actual.ventanas,
+        // null quita las fechas propias del máster
+        master: dto.master === undefined ? actual.master : dto.master,
       };
       this.validar(datos);
       await this.comprobarSolape(tx, datos, id);
@@ -95,20 +97,26 @@ export class ConvocatoriasService {
   // Reglas que relacionan varios campos (RP-01, RP-02 y RP-04). Las fechas
   // AAAA-MM-DD se comparan como texto.
   private validar(datos: CrearConvocatoriaDto) {
-    const { fechaInicio, fechaFin } = datos;
+    const { fechaInicio, fechaFin, master } = datos;
+    const fechas = [fechaInicio, fechaFin, ...(master ? [master.fechaInicio, master.fechaFin] : [])];
     const [primerAnio, segundoAnio] = datos.cursoAcademico.split('-').map(Number);
     const errores: string[] = [];
 
     if (segundoAnio !== primerAnio + 1) {
       errores.push('El curso académico debe abarcar dos años seguidos, por ejemplo 2026-2027.');
-    } else if ([fechaInicio, fechaFin].some((f) => ![primerAnio, segundoAnio].includes(Number(f.slice(0, 4))))) {
+    } else if (fechas.some((f) => ![primerAnio, segundoAnio].includes(Number(f.slice(0, 4))))) {
       errores.push(`Las fechas no corresponden al curso académico ${datos.cursoAcademico}.`);
+    }
+    if (master && master.fechaFin < master.fechaInicio) {
+      errores.push('Las fechas del máster terminan antes de empezar.');
     }
     if (fechaFin <= fechaInicio) {
       errores.push('La fecha de fin debe ser posterior a la de inicio.');
     } else {
       const dentro = (fecha: string) => fecha >= fechaInicio && fecha <= fechaFin;
-      const fuera = datos.festivos.filter((festivo) => !dentro(festivo));
+      const fuera = datos.festivos.filter(
+        (f) => !dentro(f) && !(master && f >= master.fechaInicio && f <= master.fechaFin),
+      );
       if (fuera.length > 0) {
         errores.push(`Hay festivos fuera de la convocatoria: ${fuera.join(', ')}.`);
       }
@@ -128,20 +136,24 @@ export class ConvocatoriasService {
   private async comprobarSolape(tx: Prisma.TransactionClient, datos: CrearConvocatoriaDto, id?: string) {
     // Hasta el fin de la transacción, para que dos altas simultáneas no se solapen.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('convocatorias'))`;
-    const otra = await tx.convocatoria.findFirst({
+    const otras = await tx.convocatoria.findMany({
       where: {
         id: { not: id },
-        fechaInicio: { lte: aFecha(datos.fechaFin) },
-        fechaFin: { gte: aFecha(datos.fechaInicio) },
         NOT: { semestre: datos.semestre, cursoAcademico: { nombre: datos.cursoAcademico } },
       },
       include: INCLUDE,
     });
+    const nueva = periodoCompleto(this.fechas(datos));
+    const otra = otras.find((o) => {
+      const { inicio, fin } = periodoCompleto(o);
+      return inicio <= nueva.fin && fin >= nueva.inicio;
+    });
     if (otra) {
-      const legible = (fecha: Date) => aTexto(fecha).split('-').reverse().join('/');
+      const { inicio, fin } = periodoCompleto(otra);
+      const legible = (fecha: string) => fecha.split('-').reverse().join('/');
       throw new ConflictException(
         `Las fechas coinciden con la convocatoria ${otra.cursoAcademico.nombre}, ${otra.semestre}.º semestre ` +
-          `(del ${legible(otra.fechaInicio)} al ${legible(otra.fechaFin)}).`,
+          `(del ${legible(inicio)} al ${legible(fin)}).`,
       );
     }
   }
@@ -172,9 +184,17 @@ export class ConvocatoriasService {
     return {
       cursoAcademicoId: curso.id,
       semestre: datos.semestre,
-      fechaInicio: aFecha(datos.fechaInicio),
-      fechaFin: aFecha(datos.fechaFin),
+      ...this.fechas(datos),
       festivos: [...datos.festivos].sort().map(aFecha),
+    };
+  }
+
+  private fechas({ fechaInicio, fechaFin, master }: CrearConvocatoriaDto) {
+    return {
+      fechaInicio: aFecha(fechaInicio),
+      fechaFin: aFecha(fechaFin),
+      masterInicio: master ? aFecha(master.fechaInicio) : null,
+      masterFin: master ? aFecha(master.fechaFin) : null,
     };
   }
 
@@ -206,6 +226,10 @@ export class ConvocatoriasService {
         fechaFin: aTexto(ventana.fechaFin),
         exigeDiaLibre: ventana.exigeDiaLibre,
       })),
+      master:
+        convocatoria.masterInicio && convocatoria.masterFin
+          ? { fechaInicio: aTexto(convocatoria.masterInicio), fechaFin: aTexto(convocatoria.masterFin) }
+          : null,
       estado: convocatoria.estado,
       numExamenes: convocatoria._count.examenes,
     };

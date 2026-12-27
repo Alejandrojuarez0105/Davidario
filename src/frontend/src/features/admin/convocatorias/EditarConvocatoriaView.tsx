@@ -12,6 +12,7 @@ const soloDatos = (c: DatosConvocatoria): DatosConvocatoria => ({
   franjas: c.franjas,
   festivos: c.festivos,
   ventanas: c.ventanas,
+  master: c.master,
 });
 
 const EditarConvocatoriaView: React.FC = () => {

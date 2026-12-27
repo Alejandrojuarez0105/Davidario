@@ -93,6 +93,26 @@ describe('Exámenes de máster', () => {
     assert.match(r.sinAsignar[0].motivo, /RP-24/);
   });
 
+  it('con fechas propias, pueden ir después de los grados, que no salen de las suyas', () => {
+    const c = convocatoria({
+      fechaFin: '2027-01-15',
+      master: { fechaInicio: '2027-01-14', fechaFin: '2027-01-22' },
+      ventanas: [{ curso: 1, fechaInicio: '2027-01-11', fechaFin: '2027-01-12', exigeDiaLibre: false }],
+    });
+    const r = generar([master('M1'), master('M2'), master('M3'), ...['A', 'B'].map((x) => examen(x))], c);
+    comprobar(r, AULAS);
+    assert.deepEqual(['M1', 'M2', 'M3'].map((x) => de(r, x).fecha).sort(), ['2027-01-18', '2027-01-20', '2027-01-22']);
+    assert.deepEqual(['A', 'B'].map((x) => de(r, x).fecha).sort(), ['2027-01-11', '2027-01-12']);
+  });
+
+  it('no quita días a los grados mientras quepan después, aunque vayan seguidos', () => {
+    const c = convocatoria({ fechaFin: '2027-01-15', master: { fechaInicio: '2027-01-15', fechaFin: '2027-01-19' } });
+    const r = generar([master('M1'), master('M2')], c);
+    assert.deepEqual(r.colocados.map((x) => x.fecha), ['2027-01-18', '2027-01-19']);
+    // El tercero ya no cabe después
+    assert.equal(de(generar([master('M1'), master('M2'), master('M3')], c), 'M3').fecha, '2027-01-15');
+  });
+
   it('sin franja de las 17:30, queda sin asignar y dice por qué', () => {
     const r = generar([master('M1')], convocatoria({ franjas: ['08:30'] }));
     assert.match(r.sinAsignar[0].motivo, /17:30/);

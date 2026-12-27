@@ -18,6 +18,8 @@ export interface DatosConvocatoria {
   franjas: string[];
   festivos: string[];
   ventanas: VentanaCurso[];
+  // null: las mismas fechas que los grados
+  master: { fechaInicio: string; fechaFin: string } | null;
 }
 
 export interface Convocatoria extends DatosConvocatoria {
@@ -33,6 +35,11 @@ export const ESTADOS: Record<EstadoConvocatoria, { texto: string; color: string 
 };
 
 export const formatearFecha = (fecha: string) => fecha.split('-').reverse().join('/');
+
+// «Del … al …», con las fechas del máster si son distintas.
+export const textoFechas = ({ fechaInicio, fechaFin, master }: DatosConvocatoria) =>
+  `Del ${formatearFecha(fechaInicio)} al ${formatearFecha(fechaFin)}` +
+  (master ? ` (máster: del ${formatearFecha(master.fechaInicio)} al ${formatearFecha(master.fechaFin)})` : '');
 
 export const nombreConvocatoria = (c: DatosConvocatoria) => `${c.cursoAcademico} · ${c.semestre}.º semestre`;
 

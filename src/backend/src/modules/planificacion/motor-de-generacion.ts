@@ -7,15 +7,16 @@ import {
   Hueco,
   ResultadoGeneracion,
 } from './tipos';
-import { coinciden, diasHabiles, Incumplimiento, ValidadorDeReglas } from './validador-de-reglas';
+import { coinciden, Incumplimiento, ValidadorDeReglas } from './validador-de-reglas';
 
 export interface Pesos {
   sinDiaLibre: number;
+  diaQuitadoAGrados: number;
   aulaAdicional: number;
   porDia: number;
 }
 
-const PESOS: Pesos = { sinDiaLibre: 100, aulaAdicional: 10, porDia: 1 };
+const PESOS: Pesos = { sinDiaLibre: 100, diaQuitadoAGrados: 150, aulaAdicional: 10, porDia: 1 };
 const PASADAS_DE_MEJORA = 10;
 const MAXIMO_A_MOVER = 2;
 const HORA_DEL_MASTER = '17:30';
@@ -37,7 +38,6 @@ const DESCRIPCION: Record<Incumplimiento['regla'], string> = {
 export class MotorDeGeneracion {
   private readonly validador: ValidadorDeReglas;
   private readonly repartidor: RepartidorDeAulas;
-  private readonly habiles: string[];
   private colocados: ExamenColocado[] = [];
 
   constructor(
@@ -47,7 +47,6 @@ export class MotorDeGeneracion {
   ) {
     this.validador = new ValidadorDeReglas(convocatoria);
     this.repartidor = new RepartidorDeAulas(aulas);
-    this.habiles = diasHabiles(convocatoria);
   }
 
   generar(examenes: ExamenPlanificable[]): ResultadoGeneracion {
@@ -89,7 +88,7 @@ export class MotorDeGeneracion {
   // aulas; después, más grupos, más alumnos y
   // menos días donde elegir. El código desempata.
   private porDificultad(examenes: ExamenPlanificable[]): ExamenPlanificable[] {
-    const dias = new Map(examenes.map((e) => [e, this.validador.diasDisponibles(e, this.habiles).length]));
+    const dias = new Map(examenes.map((e) => [e, this.validador.diasDisponibles(e).length]));
     return [...examenes].sort(
       (a, b) =>
         Number(!!b.master) - Number(!!a.master) ||
@@ -104,7 +103,7 @@ export class MotorDeGeneracion {
   private huecos(examen: ExamenPlanificable): Hueco[] {
     const franjas = this.convocatoria.franjas.filter((hora) => !examen.master || hora === HORA_DEL_MASTER);
     return this.validador
-      .diasDisponibles(examen, this.habiles)
+      .diasDisponibles(examen)
       .flatMap((fecha) => [...franjas].sort().map((hora) => ({ fecha, hora })));
   }
 
@@ -125,11 +124,15 @@ export class MotorDeGeneracion {
       (n, c) => n + (c.examen === examen ? 0 : this.validador.gruposSinDiaLibre(examen, colocado, c).length),
       0,
     );
-    // Los de máster, al final, para dejar libres los primeros días
-    const orden = this.habiles.indexOf(fecha);
-    const dias = examen.master ? this.habiles.length - 1 - orden : orden;
+    // Los de máster reservan el día entero: mejor cuando ya no hay grados y, si no, al
+    // final. Un día menos para los grados deja a varios sin día libre.
+    const disponibles = this.validador.diasDisponibles(examen);
+    const orden = disponibles.indexOf(fecha);
+    const dias = examen.master ? disponibles.length - 1 - orden : orden;
+    const quitaDia = examen.master && this.validador.esDeGrado(fecha);
     return (
       this.pesos.sinDiaLibre * sinDiaLibre +
+      this.pesos.diaQuitadoAGrados * Number(!!quitaDia) +
       this.pesos.aulaAdicional * (aulas.length - 1) +
       this.pesos.porDia * dias
     );

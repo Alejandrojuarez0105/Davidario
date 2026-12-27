@@ -1,6 +1,7 @@
 import { EstadoConvocatoria, EstadoExamen, Prisma } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import { normalizar } from '../../../common/texto';
+import { periodoCompleto } from '../../convocatorias/periodo';
 import { agrupar, cambio, Elemento, Errores, EstadoElemento, Importador } from '../importador';
 import { nombreCompleto, separarNombre } from '../personas';
 import { Columna, Tabla } from '../tabla';
@@ -139,8 +140,7 @@ export class ExamenesImportador implements Importador<DatosExamen> {
       profesores: agrupar(profesores, (p) => nombreCompleto(p.usuario)),
       convocatorias: convocatorias.map((c) => ({
         ...c,
-        inicio: c.fechaInicio.toISOString().slice(0, 10),
-        fin: c.fechaFin.toISOString().slice(0, 10),
+        ...periodoCompleto(c),
       })),
     });
 

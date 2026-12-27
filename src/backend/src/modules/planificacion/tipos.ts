@@ -52,6 +52,8 @@ export interface ConvocatoriaPlanificable {
   fechaInicio: string;
   fechaFin: string;
   festivos: string[];
+  // Fechas propias de los exámenes de máster. Sin ellas, las mismas que los grados
+  master?: { fechaInicio: string; fechaFin: string };
   franjas: string[];
   ventanas: { curso: number; fechaInicio: string; fechaFin: string; exigeDiaLibre: boolean }[];
 }

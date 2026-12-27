@@ -4,7 +4,7 @@ import { mensajeDeError } from '../../../core/errores';
 import { coincide } from '../../../core/texto';
 import { useConvocatorias } from '../../../hooks/useConvocatorias';
 import { calendarioService, PreparacionCalendario, ResultadoGeneracion } from '../../../services/calendario.service';
-import { ESTADOS, formatearFecha, nombreConvocatoria } from '../../../services/convocatorias.service';
+import { ESTADOS, formatearFecha, nombreConvocatoria, textoFechas } from '../../../services/convocatorias.service';
 import { Advertencia, DatosInsuficientes, Progreso } from './PantallasGenerarCalendario';
 
 type Paso = 'inicio' | 'advertencia' | 'insuficientes' | 'progreso' | 'resultado';
@@ -120,7 +120,7 @@ const GenerarCalendarioView: React.FC = () => {
             </select>
             {convocatoria && (
               <p style={{ fontSize: '14px', color: '#555', margin: '10px 0 0 0' }}>
-                Del {formatearFecha(convocatoria.fechaInicio)} al {formatearFecha(convocatoria.fechaFin)} · Franjas: {convocatoria.franjas.join(', ')} · {convocatoria.numExamenes} exámenes
+                {textoFechas(convocatoria)} · Franjas: {convocatoria.franjas.join(', ')} · {convocatoria.numExamenes} exámenes
                 {confirmada && ' · Está confirmada: ya no se puede generar.'}
               </p>
             )}

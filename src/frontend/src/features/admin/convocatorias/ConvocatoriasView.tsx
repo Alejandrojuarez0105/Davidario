@@ -4,6 +4,7 @@ import { useConvocatorias } from '../../../hooks/useConvocatorias';
 import { ESTADOS, formatearFecha, nombreConvocatoria } from '../../../services/convocatorias.service';
 
 const celda: React.CSSProperties = { border: '1px solid #bdbdbd', padding: '12px 10px', textAlign: 'left' };
+const deMaster: React.CSSProperties = { fontSize: '13px', color: '#666', marginTop: '4px' };
 const filtro: React.CSSProperties = { padding: '8px 12px', fontFamily: 'inherit', fontSize: '14px', border: '1px solid #bdbdbd', background: 'white' };
 const boton: React.CSSProperties = { minWidth: '160px', padding: '12px 20px', borderRadius: '4px', fontSize: '15px', fontFamily: 'inherit', cursor: 'pointer', border: '1px solid #999', fontWeight: 'bold' };
 
@@ -70,8 +71,8 @@ const ConvocatoriasView: React.FC = () => {
                     <input type="checkbox" aria-label={`Seleccionar ${nombreConvocatoria(c)}`} checked={seleccionadas.includes(c.id)} onChange={() => toggleSeleccion(c.id)} />
                   </td>
                   <td style={celda}><strong>{nombreConvocatoria(c)}</strong></td>
-                  <td style={celda}>{formatearFecha(c.fechaInicio)}</td>
-                  <td style={celda}>{formatearFecha(c.fechaFin)}</td>
+                  <td style={celda}>{formatearFecha(c.fechaInicio)}{c.master && <div style={deMaster}>Máster: {formatearFecha(c.master.fechaInicio)}</div>}</td>
+                  <td style={celda}>{formatearFecha(c.fechaFin)}{c.master && <div style={deMaster}>Máster: {formatearFecha(c.master.fechaFin)}</div>}</td>
                   <td style={celda}>{c.franjas.join(', ')}</td>
                   <td style={celda}>{c.numExamenes}</td>
                   <td style={celda}><strong style={{ color: ESTADOS[c.estado].color }}>{ESTADOS[c.estado].texto}</strong></td>

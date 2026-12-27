@@ -18,7 +18,11 @@ export const coinciden = (a: Hueco, b: Hueco) =>
 
 // Días de la convocatoria en los que se puede examinar: de lunes a viernes y sin
 // festivos (RP-02).
-export function diasHabiles({ fechaInicio, fechaFin, festivos }: ConvocatoriaPlanificable): string[] {
+export function diasHabiles({
+  fechaInicio,
+  fechaFin,
+  festivos,
+}: Pick<ConvocatoriaPlanificable, 'fechaInicio' | 'fechaFin' | 'festivos'>): string[] {
   const dias: string[] = [];
   for (let d = dia(fechaInicio); d <= dia(fechaFin); d++) {
     const fecha = new Date(d * 86400000);
@@ -32,16 +36,25 @@ export function diasHabiles({ fechaInicio, fechaFin, festivos }: ConvocatoriaPla
 // el que lo use.
 export class ValidadorDeReglas {
   private readonly sinExigirDiaLibre: Set<number>;
+  private readonly deGrado: string[];
+  private readonly deMaster: string[];
 
   constructor(private readonly convocatoria: ConvocatoriaPlanificable) {
     this.sinExigirDiaLibre = new Set(convocatoria.ventanas.filter((v) => !v.exigeDiaLibre).map((v) => v.curso));
+    this.deGrado = diasHabiles(convocatoria);
+    this.deMaster = diasHabiles({ ...convocatoria, ...convocatoria.master });
   }
 
-  // Días hábiles dentro de las fechas propias de todos sus cursos (RP-04).
-  diasDisponibles(examen: ExamenPlanificable, habiles: string[]): string[] {
+  // Días hábiles dentro de las fechas propias de todos sus cursos (RP-04). Las del máster
+  // son aparte: no le afectan las de los cursos de grado.
+  diasDisponibles(examen: ExamenPlanificable): string[] {
+    if (examen.master) return this.deMaster;
     const ventanas = this.convocatoria.ventanas.filter((v) => examen.grupos.some((g) => g.curso === v.curso));
-    return habiles.filter((d) => ventanas.every((v) => d >= v.fechaInicio && d <= v.fechaFin));
+    return this.deGrado.filter((d) => ventanas.every((v) => d >= v.fechaInicio && d <= v.fechaFin));
   }
+
+  // En esa fecha se pueden examinar los grados.
+  esDeGrado = (fecha: string) => this.deGrado.includes(fecha);
 
   // Primera regla dura que incumple el examen en ese hueco frente a otro ya
   // colocado, o null.
@@ -59,7 +72,7 @@ export class ValidadorDeReglas {
   gruposSinDiaLibre(examen: ExamenPlanificable, hueco: Hueco, otro: ExamenColocado): string[] {
     if (Math.abs(dia(hueco.fecha) - dia(otro.fecha)) !== 1) return [];
     return this.gruposComunes(examen, otro.examen)
-      .filter((g) => !g.ambasOptativas && !this.sinExigirDiaLibre.has(g.curso))
+      .filter((g) => !g.ambasOptativas && (examen.master || !this.sinExigirDiaLibre.has(g.curso)))
       .map((g) => g.nombre);
   }
 

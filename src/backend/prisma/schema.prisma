@@ -138,6 +138,9 @@ model Convocatoria {
   fechaInicio      DateTime           @db.Date
   fechaFin         DateTime           @db.Date
   festivos         DateTime[]         @db.Date
+  // Periodo de los exámenes de máster. Vacías las dos: el mismo que el de los grados
+  masterInicio     DateTime?          @db.Date
+  masterFin        DateTime?          @db.Date
   estado           EstadoConvocatoria @default(BORRADOR)
   generadaEn       DateTime?          @db.Timestamptz
 

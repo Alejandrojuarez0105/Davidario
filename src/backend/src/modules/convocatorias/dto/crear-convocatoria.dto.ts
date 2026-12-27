@@ -6,6 +6,8 @@ import {
   IsBoolean,
   IsIn,
   IsISO8601,
+  IsObject,
+  IsOptional,
   Matches,
   ValidateNested,
 } from 'class-validator';
@@ -27,6 +29,16 @@ export class VentanaCursoDto {
 
   @IsBoolean({ message: 'Indique si la ventana exige día libre.' })
   exigeDiaLibre: boolean;
+}
+
+export class PeriodoMasterDto {
+  @Matches(FECHA, { message: 'La fecha de inicio del máster no es válida.' })
+  @IsISO8601({ strict: true }, { message: 'La fecha de inicio del máster no es válida.' })
+  fechaInicio: string;
+
+  @Matches(FECHA, { message: 'La fecha de fin del máster no es válida.' })
+  @IsISO8601({ strict: true }, { message: 'La fecha de fin del máster no es válida.' })
+  fechaFin: string;
 }
 
 // Valida el formato de cada campo. Las reglas que relacionan varios campos
@@ -63,4 +75,11 @@ export class CrearConvocatoriaDto {
   @ValidateNested({ each: true })
   @Type(() => VentanaCursoDto)
   ventanas: VentanaCursoDto[];
+
+  // null: el máster tiene las mismas fechas que los grados
+  @IsOptional()
+  @IsObject({ message: 'Las fechas del máster no son válidas.' })
+  @ValidateNested()
+  @Type(() => PeriodoMasterDto)
+  master?: PeriodoMasterDto | null;
 }

@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { EstadoConvocatoria, EstadoExamen, Prisma, TipoAsignatura, TipoTitulacion } from '@prisma/client';
 import { PrismaService } from '../../common/prisma.service';
+import { aTexto } from '../convocatorias/periodo';
 import { MotorDeGeneracion } from '../planificacion/motor-de-generacion';
 import { ConvocatoriaPlanificable, ExamenPlanificable, ResultadoGeneracion } from '../planificacion/tipos';
 
@@ -15,8 +16,6 @@ type ExamenCompleto = Prisma.ExamenGetPayload<{ include: typeof INCLUDE_EXAMEN }
 
 // Mínimos para generar, los del prototipo de generarCalendario().
 const MINIMOS = { grados: 1, asignaturas: 5, profesores: 3, aulas: 2, examenes: 1 };
-
-const aTexto = (fecha: Date) => fecha.toISOString().slice(0, 10);
 
 @Injectable()
 export class CalendarioService {
@@ -82,6 +81,10 @@ export class CalendarioService {
           fechaInicio: aTexto(convocatoria.fechaInicio),
           fechaFin: aTexto(convocatoria.fechaFin),
           festivos: convocatoria.festivos.map(aTexto),
+          master:
+            convocatoria.masterInicio && convocatoria.masterFin
+              ? { fechaInicio: aTexto(convocatoria.masterInicio), fechaFin: aTexto(convocatoria.masterFin) }
+              : undefined,
           franjas: convocatoria.franjas.map((f) => f.hora),
           ventanas: convocatoria.ventanas.map((v) => ({
             curso: v.curso,

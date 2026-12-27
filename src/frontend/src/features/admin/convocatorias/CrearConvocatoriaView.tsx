@@ -12,6 +12,7 @@ const INICIAL: DatosConvocatoria = {
   franjas: ['08:30', '11:30', '14:30', '17:30'],
   festivos: [],
   ventanas: [],
+  master: null,
 };
 
 const CrearConvocatoriaView: React.FC = () => {
