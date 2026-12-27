@@ -1445,3 +1445,37 @@ Se detuvieron al inicio dos watchers de backend huérfanos de sesiones previas (
 - Las equivalencias las gestionará Ordenación Académica.
 
 **Siguientes pasos:** motor de generación y sus pruebas, con la carga del número de alumnos por examen; después, pantallas restantes y segunda fase de la migración.
+
+## [27/12/2026 13:47] Sesión 101: Motor de generación e importación de exámenes (Entrega 3)
+
+**Prompt:** Continuar la Entrega 3 con el bloque del motor de generación, dividido en cuatro pasos: modelo de datos, carga de los exámenes desde el calendario real, motor con su pantalla y documentación. Corregir los errores detectados al probarlo con los datos reales: fallo al importar los exámenes, pantallas de generación distintas de los prototipos, exámenes con ordenador enviados a aulas normales y `CSJ145` repartido en nueve aulas. Añadir las reglas que faltaban: turnos, aforo flexible, aviso de las aulas sin profesor, retirada del aula Residencia y condiciones propias de los exámenes de máster.
+
+**Resultado:**
+1. **Modelo de datos:** cada examen guarda sus profesores, sus titulaciones y cursos, y los cuidadores de cada aula. La fecha y la hora pasan a ser opcionales, porque las decide el motor. Migraciones `20261227100000_profesores_y_titulaciones_por_examen` y `20261227210000_ordenadores_turnos_y_nombre_del_examen`, aplicadas a la base de datos local con copia de seguridad previa.
+2. **Importación de exámenes:** toma del calendario las titulaciones, los profesores y el número de alumnos de cada examen, con la misma vista previa que el resto. Los exámenes simultáneos de una asignatura se separan si cambian los alumnos y los profesores. Estos datos también se editan a mano.
+3. **Motor de generación:** módulo `planificacion` (motor, validador de reglas y repartidor de aulas), sin acceso a la base de datos y con pruebas automáticas (`npm test`). Se usa desde `POST /calendario/convocatorias/:id/generar`, que guarda el calendario completo o no guarda nada. Sustituye a las rutas `examenes/calendario/generar` y `examenes/calendario/generar-automatico`.
+4. **Frontend:** pantallas de generación según los prototipos (advertencia, datos insuficientes, progreso y resultado), consulta del calendario en su propia ruta y aviso de las aulas sin profesor, con un filtro para verlas.
+5. **Datos reales:** 188 exámenes importados por el usuario en la base local.
+6. **Errores corregidos:**
+   - **Error 500 al importar los exámenes:** la base local todavía exigía una fecha en cada examen, porque la migración no estaba aplicada. Se aplicó con copia previa y la importación se completó.
+   - **Exámenes duplicados o mal unidos:** `CSJ121` y `CSJ077` figuraban dos veces en el calendario por error y se corrigieron en el fichero. Además, el importador unía exámenes simultáneos de una misma asignatura aunque fueran distintos; ahora los separa si cambian los alumnos y los profesores.
+   - **Pantallas de generación:** la primera versión usaba un aviso del navegador en lugar de los prototipos. Se rehicieron las de advertencia, datos insuficientes y progreso.
+   - **Exámenes con ordenador en aulas normales:** el motor no distinguía las aulas -2.6, -2.4 y -2.2. Ahora se reservan para esos exámenes, se llenan enteras y los alumnos se reparten según el tamaño de cada una.
+   - **`CSJ145` en nueve aulas:** faltaba la opción de examinar por turnos. Con dos turnos, de la A a la M y de la N a la Z, ocupa cuatro aulas, como en el calendario real.
+   - **`CSJ146` con un nombre incorrecto:** Proyectos, Proyectos en inglés y Gestión de Proyectos son exámenes separados y cada uno muestra ya su nombre.
+   - **El backend dejó de compilar:** el código nuevo usaba columnas que aún no existían en la base local. Se aplicó la segunda migración, con copia previa.
+7. **Ajustes de las reglas:**
+   - **Aforo flexible:** `IYA044` ocupaba dos aulas por pasarse en 2 alumnos. Se admite un 10 % por encima de la mitad del aula si así se ocupa una menos.
+   - **Aulas sin profesor:** no se sabía en qué exámenes faltaban. Ahora cada examen indica el aula descubierta o qué otro examen la cubre.
+   - **Residencia:** se retira de la base local, con copia previa, y de los ficheros de importación, porque queda demasiado lejos.
+   - **Máster:** el motor repartía sus cinco exámenes a cualquier hora y en aulas compartidas. Ahora van a las 17:30, sin ningún otro examen ese día, con su propio profesor y en un aula entera.
+
+**Verificación:** 30 pruebas automáticas del motor; 43 comprobaciones de la API y de las pantallas en Chrome sobre una base de datos temporal; generación completa de los 188 exámenes en esa base, con las reglas duras comprobadas aparte. Con la convocatoria del 11 de enero al 5 de febrero se colocan todos, con día libre y sin aulas descubiertas. Al reducirla al periodo real de los grados, del 11 al 27 de enero, quedan 2 exámenes sin asignar y 69 avisos de días seguidos, porque el máster reserva cinco de esos días. **Queda pendiente de corregir.**
+
+**Decisión:**
+- **Profesores:** el motor solo asigna a cada examen sus propios profesores. Si faltan, el aula queda pendiente de cuidador y se avisa; en un aula compartida basta con el profesor de uno de los dos exámenes.
+- **Periodos distintos:** todos los grados se examinan del 11 al 27 de enero y el máster, del 25 de enero al 5 de febrero. La convocatoria necesita un apartado propio para el máster.
+- **Regla nueva `RP-24`** para el máster, todavía sin documentar.
+- Las pantallas de crear y editar exámenes aún no comprueban las reglas del máster; se añadirá con las de conflictos.
+
+**Siguientes pasos:** fechas propias del máster en la convocatoria y nueva prueba con los datos reales; después, documentación del bloque (`RP-15`, `RP-16`, `RP-24`, algoritmo, modelo de datos, `importarExamenes()` y las rutas sustituidas), pantallas restantes y segunda fase de la migración.
