@@ -78,6 +78,7 @@ EditEquivalencia --> ListEquivalencias : abrirEquivalencias()
 ListExamenes --> EditExamen : crearExamen()
 ListExamenes --> EditExamen : editarExamen()
 ListExamenes --> ListExamenes : eliminarExamen()
+ListExamenes --> ListExamenes : importarExamenes()
 
 EditExamen --> EditExamen : editarExamen()
 EditExamen --> EditExamen : asignarProfesorAExamen()
