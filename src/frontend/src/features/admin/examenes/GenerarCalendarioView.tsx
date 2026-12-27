@@ -163,7 +163,10 @@ const GenerarCalendarioView: React.FC = () => {
                 <ul style={lista}>
                   {resultado.sinDiaLibre.map((a) => (
                     <li key={`${a.grupo}${a.examenes.map((e) => e.id).join()}`}>
-                      {a.grupo}: {a.examenes.map((e) => `${e.codigo} (${formatearFecha(e.fecha)})`).join(' y ')}
+                      <strong>{a.grupo}</strong>
+                      {a.examenes.map((e) => (
+                        <div key={e.id}>{formatearFecha(e.fecha)} · <strong>{e.codigo}</strong> · {e.asignatura}</div>
+                      ))}
                     </li>
                   ))}
                 </ul>
