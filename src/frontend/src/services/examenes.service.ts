@@ -31,15 +31,21 @@ export interface Examen {
   aulaId: string | null;
   profesor: ExamenProfesorRel | null;
   aula: ExamenAulaRel | null;
+  numAlumnos: number;
+  // Todos los del examen, incluido el responsable (profesor)
+  profesores: { profesor: { id: string; usuario: { nombre: string; apellido: string } } }[];
+  // Vacío en los exámenes creados a mano
+  asignaturas: { asignatura: { id: string; codigo: string }; titulaciones: { curso: number; grado: { codigo: string } }[] }[];
 }
 
 export interface ExamenInput {
   codigo?: string;
   asignatura?: string;
-  fecha?: string;
-  hora?: string;
-  profesorId?: string | null;
+  fecha?: string | null;
+  hora?: string | null;
   aulaId?: string | null;
+  numAlumnos?: number;
+  profesorIds?: string[];
 }
 
 export const examenesService = {

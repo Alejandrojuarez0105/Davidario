@@ -33,6 +33,7 @@ import EditarExamenView from './features/admin/examenes/EditarExamenView';
 import EliminarExamenView from './features/admin/examenes/EliminarExamenView';
 import ExamenesView from './features/admin/examenes/ExamenesView';
 import GenerarCalendarioView from './features/admin/examenes/GenerarCalendarioView';
+import ImportarExamenesView from './features/admin/examenes/ImportarExamenesView';
 import ListarConflictosExamenesView from './features/admin/examenes/ListarConflictosExamenesView';
 import CrearGradoView from './features/admin/grados/CrearGradoView';
 import EditarGradoView from './features/admin/grados/EditarGradoView';
@@ -96,6 +97,7 @@ const App: React.FC = () => {
           <Route path="/admin/convocatorias/editar/:id" element={<EditarConvocatoriaView />} />
           <Route path="/admin/examenes" element={<ExamenesView />} />
           <Route path="/admin/examenes/eliminar" element={<EliminarExamenView />} />
+          <Route path="/admin/examenes/importar" element={<ImportarExamenesView />} />
           <Route path="/admin/examenes/crear" element={<CrearExamenView />} />
           <Route path="/admin/examenes/editar/:id" element={<EditarExamenView />} />
           <Route path="/admin/examenes/asignar-profesor" element={<AsignarProfesorAExamenView />} />

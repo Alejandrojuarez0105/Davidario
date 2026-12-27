@@ -1,7 +1,8 @@
-import { UseGuards, Body, ConflictException, Controller, Delete, Get, HttpCode, HttpStatus, InternalServerErrorException, NotFoundException, Param, Post, Put, Query, Res } from '@nestjs/common';
+import { UseGuards, Body, Controller, Delete, Get, HttpCode, HttpStatus, InternalServerErrorException, NotFoundException, Param, Post, Put, Query, Res } from '@nestjs/common';
 import { JwtRolesGuard } from '../../common/jwt-roles.guard';
 import { Roles } from '../../common/roles.decorator';
 import { Response } from 'express';
+import { ActualizarExamenDto, CrearExamenDto } from './dto/examen.dto';
 import { ExamenesService } from './examenes.service';
 
 @UseGuards(JwtRolesGuard)
@@ -89,29 +90,13 @@ export class ExamenesController {
   }
 
   @Post()
-  async create(@Body() data: any) {
-    try {
-      return await this.examenesService.create(data);
-    } catch (err) {
-      if (err.message.includes('ya existe')) {
-        throw new ConflictException(err.message);
-      }
-      throw err;
-    }
+  async create(@Body() data: CrearExamenDto) {
+    return this.examenesService.create(data);
   }
 
   @Put(':id')
-  async update(@Param('id') id: string, @Body() data: any) {
-    try {
-      const result = await this.examenesService.update(id, data);
-      if (!result) {
-        throw new NotFoundException(`Examen con ID ${id} no encontrado`);
-      }
-      return result;
-    } catch (err) {
-      if (err instanceof NotFoundException) throw err;
-      throw new ConflictException(err.message);
-    }
+  async update(@Param('id') id: string, @Body() data: ActualizarExamenDto) {
+    return this.examenesService.update(id, data);
   }
 
   @Delete(':id')

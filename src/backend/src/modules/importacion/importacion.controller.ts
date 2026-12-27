@@ -26,8 +26,8 @@ const contenido = (fichero?: Express.Multer.File) => {
   return fichero.buffer;
 };
 
-// Importación de grados, asignaturas, aulas, profesores, alumnos y equivalencias.
-// Es la misma para todos: consultar el formato, previsualizar y confirmar.
+// Importación de grados, asignaturas, aulas, profesores, alumnos, equivalencias y
+// exámenes. Es la misma para todos: consultar el formato, previsualizar y confirmar.
 @UseGuards(JwtRolesGuard)
 @Roles('Admin')
 @Controller(':tipo/importar')

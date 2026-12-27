@@ -1,6 +1,6 @@
 import api from '../core/api';
 
-export type TipoImportacion = 'grados' | 'asignaturas' | 'aulas' | 'profesores' | 'alumnos' | 'equivalencias';
+export type TipoImportacion = 'grados' | 'asignaturas' | 'aulas' | 'profesores' | 'alumnos' | 'equivalencias' | 'examenes';
 
 export type EstadoElemento = 'NUEVO' | 'ACTUALIZADO' | 'SIN_CAMBIOS' | 'OMITIDO' | 'ERROR';
 

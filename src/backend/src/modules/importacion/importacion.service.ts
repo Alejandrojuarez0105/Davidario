@@ -7,6 +7,7 @@ import { AlumnosImportador } from './importadores/alumnos.importador';
 import { AsignaturasImportador } from './importadores/asignaturas.importador';
 import { AulasImportador } from './importadores/aulas.importador';
 import { EquivalenciasImportador } from './importadores/equivalencias.importador';
+import { ExamenesImportador } from './importadores/examenes.importador';
 import { GradosImportador } from './importadores/grados.importador';
 import { ProfesoresImportador } from './importadores/profesores.importador';
 import { Hoja, leerFichero } from './lector-de-ficheros';
@@ -19,6 +20,7 @@ export enum TipoImportacion {
   profesores = 'profesores',
   alumnos = 'alumnos',
   equivalencias = 'equivalencias',
+  examenes = 'examenes',
 }
 
 const OPCIONES_TRANSACCION = { maxWait: 10000, timeout: 120000 };
@@ -32,6 +34,7 @@ export class ImportacionService {
     profesores: new ProfesoresImportador(),
     alumnos: new AlumnosImportador(),
     equivalencias: new EquivalenciasImportador(),
+    examenes: new ExamenesImportador(),
   };
 
   constructor(private prisma: PrismaService) {}

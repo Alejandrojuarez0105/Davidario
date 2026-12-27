@@ -59,12 +59,21 @@ const ExamenesView: React.FC = () => {
     navigate('/admin/examenes/eliminar', { state: { exams: examsToDelete } });
   };
 
-  const nombreProfesor = (e: typeof examenes[number]) =>
-    e.profesor ? `${e.profesor.usuario.nombre} ${e.profesor.usuario.apellido}` : '';
+  const nombreProfesor = (e: typeof examenes[number]) => {
+    const lista = e.profesores.length > 0 ? e.profesores.map((p) => p.profesor) : e.profesor ? [e.profesor] : [];
+    return lista.map((p) => `${p.usuario.nombre} ${p.usuario.apellido}`).join(', ');
+  };
+  // Titulaciones y cursos del examen. Los creados a mano solo guardan la asignatura.
+  const cohortesDe = (e: typeof examenes[number]) => {
+    const suyas = e.asignaturas.flatMap((a) => a.titulaciones).map((t) => `${t.grado.codigo} ${t.curso}º`);
+    if (suyas.length > 0) return [...new Set(suyas)].sort().join(', ');
+    const asignatura = cohorteDe(e.asignatura);
+    return asignatura ? `${asignatura.grado.codigo} ${asignatura.anio}º` : '';
+  };
   const codigoAula = (e: typeof examenes[number]) => e.aula?.codigo || '';
 
   const examenesFiltrados = examenes.filter((examen) =>
-    coincide(busqueda, examen.codigo, examen.asignatura, nombreProfesor(examen), codigoAula(examen))
+    coincide(busqueda, examen.codigo, examen.asignatura, cohortesDe(examen), nombreProfesor(examen), codigoAula(examen))
   );
 
   const formatearFecha = (fechaStr: string | null) => {
@@ -110,12 +119,12 @@ const ExamenesView: React.FC = () => {
               </th>
               <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', textAlign: 'left' }}>CÓDIGO</th>
               <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', textAlign: 'left' }}>ASIGNATURA</th>
-              <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', width: '70px', textAlign: 'left' }}>GRADO</th>
-              <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', width: '55px', textAlign: 'left' }}>AÑO</th>
+              <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', textAlign: 'left' }}>GRADO Y CURSO</th>
+              <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', width: '80px', textAlign: 'left' }}>ALUMNOS</th>
               <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', textAlign: 'left' }}>FECHA</th>
               <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', textAlign: 'left' }}>HORA</th>
               <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', textAlign: 'left' }}>AULA</th>
-              <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', textAlign: 'left' }}>PROFESOR</th>
+              <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', textAlign: 'left' }}>PROFESORES</th>
               <th style={{ border: '1px solid #bdbdbd', padding: '12px 10px', width: '100px', textAlign: 'left' }}>ACCIÓN</th>
             </tr>
           </thead>
@@ -142,8 +151,8 @@ const ExamenesView: React.FC = () => {
                   </td>
                   <td style={{ padding: '12px 10px' }}><strong>{examen.codigo}</strong></td>
                   <td style={{ padding: '12px 10px' }}>{examen.asignatura}</td>
-                  <td style={{ padding: '12px 10px' }}>{cohorteDe(examen.asignatura)?.grado.codigo || <span style={{ color: '#dc3545', fontStyle: 'italic' }}>(?)</span>}</td>
-                  <td style={{ padding: '12px 10px' }}>{cohorteDe(examen.asignatura) ? `${cohorteDe(examen.asignatura)!.anio}º` : <span style={{ color: '#dc3545', fontStyle: 'italic' }}>(?)</span>}</td>
+                  <td style={{ padding: '12px 10px' }}>{cohortesDe(examen) || <span style={{ color: '#dc3545', fontStyle: 'italic' }}>(?)</span>}</td>
+                  <td style={{ padding: '12px 10px' }}>{examen.numAlumnos || <span style={{ color: '#dc3545', fontStyle: 'italic' }}>0</span>}</td>
                   <td style={{ padding: '12px 10px' }}>{formatearFecha(examen.fecha)}</td>
                   <td style={{ padding: '12px 10px' }}>{examen.hora}</td>
                   <td style={{ padding: '12px 10px' }}>{codigoAula(examen) || <span style={{ color: '#dc3545', fontStyle: 'italic' }}>(sin aula)</span>}</td>
@@ -182,6 +191,12 @@ const ExamenesView: React.FC = () => {
             style={{ minWidth: '180px', padding: '12px 20px', borderRadius: '4px', fontSize: '15px', fontFamily: 'inherit', cursor: 'pointer', border: '1px solid #999', fontWeight: 'bold', background: '#28a745', color: 'white' }}
           >
             ➕ Crear nuevo
+          </button>
+          <button
+            onClick={() => navigate('/admin/examenes/importar')}
+            style={{ minWidth: '180px', padding: '12px 20px', borderRadius: '4px', fontSize: '15px', fontFamily: 'inherit', cursor: 'pointer', border: '1px solid #999', fontWeight: 'bold', background: '#2d89ef', color: 'white' }}
+          >
+            📥 Importar exámenes
           </button>
           <button
             onClick={handleEliminar}

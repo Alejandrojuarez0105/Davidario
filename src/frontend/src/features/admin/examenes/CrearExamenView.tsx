@@ -5,6 +5,7 @@ import { asignaturasService, Asignatura } from '../../../services/asignaturas.se
 import { profesoresService, Profesor } from '../../../services/profesores.service';
 import { Aula, getAulas } from '../../../services/aulas.service';
 import { useFranjas } from '../../../hooks/useFranjas';
+import AlumnosYProfesores, { ALUMNOS_VALIDO } from './AlumnosYProfesores';
 
 const CrearExamenView: React.FC = () => {
   const navigate = useNavigate();
@@ -20,7 +21,8 @@ const CrearExamenView: React.FC = () => {
     fecha: '',
     hora: '',
     aulaId: '',
-    profesorId: '',
+    numAlumnos: '',
+    profesorIds: [] as string[],
   });
 
   useEffect(() => {
@@ -56,10 +58,14 @@ const CrearExamenView: React.FC = () => {
   };
 
   const handleCrear = async () => {
-    const { codigo, asignatura, fecha, hora, aulaId, profesorId } = formData;
+    const { codigo, asignatura, fecha, hora, aulaId, numAlumnos, profesorIds } = formData;
 
-    if (!codigo.trim() || !asignatura || !fecha || !hora || !aulaId || !profesorId) {
-      alert('❌ Todos los campos son obligatorios.');
+    if (!codigo.trim() || !asignatura || !fecha || !hora || !aulaId) {
+      alert('❌ Todos los campos son obligatorios, salvo los profesores.');
+      return;
+    }
+    if (!ALUMNOS_VALIDO.test(numAlumnos)) {
+      alert('❌ Escriba el número de alumnos (0 si todavía no se sabe).');
       return;
     }
     if (codigo.trim().length < 3) {
@@ -80,13 +86,15 @@ const CrearExamenView: React.FC = () => {
       return;
     }
 
-    const profElegido = profesores.find(p => p.id === profesorId);
     const aulaElegida = aulas.find(a => a.id === aulaId);
-    const nombreProfesor = profElegido ? `${profElegido.usuario.nombre} ${profElegido.usuario.apellido}` : 'N/A';
+    const nombresProfesores = profesorIds
+      .map(pid => profesores.find(p => p.id === pid))
+      .map(p => p ? `${p.usuario.nombre} ${p.usuario.apellido}` : 'N/A')
+      .join(', ') || 'ninguno';
     const codigoAula = aulaElegida?.codigo || 'N/A';
 
     const confirmar = window.confirm(
-      `¿Desea crear el siguiente examen?\n\nCódigo: ${codigo.trim().toUpperCase()}\nAsignatura: ${asignatura}\nFecha: ${fecha}\nHora: ${hora}\nAula: ${codigoAula}\nProfesor: ${nombreProfesor}`
+      `¿Desea crear el siguiente examen?\n\nCódigo: ${codigo.trim().toUpperCase()}\nAsignatura: ${asignatura}\nFecha: ${fecha}\nHora: ${hora}\nAula: ${codigoAula}\nAlumnos: ${numAlumnos}\nProfesores: ${nombresProfesores}`
     );
 
     if (confirmar) {
@@ -98,7 +106,8 @@ const CrearExamenView: React.FC = () => {
           fecha,
           hora,
           aulaId,
-          profesorId,
+          numAlumnos: Number(numAlumnos),
+          profesorIds,
         });
         alert('✅ ¡Examen creado exitosamente!');
         navigate('/admin/examenes');
@@ -111,7 +120,7 @@ const CrearExamenView: React.FC = () => {
   };
 
   const handleCancelar = () => {
-    if (Object.values(formData).some(val => val !== '')) {
+    if (Object.values(formData).some(val => val.length > 0)) {
       if (!window.confirm('¿Estás seguro de que deseas cancelar?\n\nLos datos ingresados se perderán.')) {
         return;
       }
@@ -143,7 +152,7 @@ const CrearExamenView: React.FC = () => {
             onChange={handleChange}
             placeholder="Ej: EX005"
             maxLength={10}
-            style={{ width: '100%', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
+            style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
           />
         </div>
 
@@ -154,7 +163,7 @@ const CrearExamenView: React.FC = () => {
             value={formData.asignatura}
             onChange={handleChange}
             disabled={loadingCatalogos}
-            style={{ width: '100%', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
+            style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
           >
             <option value="">{loadingCatalogos ? '-- Cargando... --' : '-- Seleccionar asignatura --'}</option>
             {asignaturas.map(asig => (
@@ -171,7 +180,7 @@ const CrearExamenView: React.FC = () => {
               id="fecha"
               value={formData.fecha}
               onChange={handleChange}
-              style={{ width: '100%', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
             />
           </div>
           <div style={{ flex: 1, marginBottom: '20px' }}>
@@ -180,7 +189,7 @@ const CrearExamenView: React.FC = () => {
               id="hora"
               value={formData.hora}
               onChange={handleChange}
-              style={{ width: '100%', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
             >
               <option value="">-- Seleccionar hora --</option>
               {horas.map(h => (
@@ -198,7 +207,7 @@ const CrearExamenView: React.FC = () => {
               value={formData.aulaId}
               onChange={handleChange}
               disabled={loadingCatalogos}
-              style={{ width: '100%', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
             >
               <option value="">{loadingCatalogos ? '-- Cargando... --' : '-- Seleccionar aula --'}</option>
               {aulas.map(a => (
@@ -206,22 +215,15 @@ const CrearExamenView: React.FC = () => {
               ))}
             </select>
           </div>
-          <div style={{ flex: 1, marginBottom: '20px' }}>
-            <label htmlFor="profesorId" style={{ display: 'block', fontSize: '16px', fontWeight: 'bold', marginBottom: '8px' }}>Profesor:</label>
-            <select
-              id="profesorId"
-              value={formData.profesorId}
-              onChange={handleChange}
-              disabled={loadingCatalogos}
-              style={{ width: '100%', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
-            >
-              <option value="">{loadingCatalogos ? '-- Cargando... --' : '-- Seleccionar profesor --'}</option>
-              {profesores.map(p => (
-                <option key={p.id} value={p.id}>{p.usuario.nombre} {p.usuario.apellido}</option>
-              ))}
-            </select>
-          </div>
         </div>
+
+        <AlumnosYProfesores
+          profesores={profesores}
+          numAlumnos={formData.numAlumnos}
+          profesorIds={formData.profesorIds}
+          onAlumnos={(numAlumnos) => setFormData(prev => ({ ...prev, numAlumnos }))}
+          onProfesores={(profesorIds) => setFormData(prev => ({ ...prev, profesorIds }))}
+        />
 
         <div style={{ borderTop: '2px solid #cfcfcf', margin: '25px 0 20px 0' }}></div>
 

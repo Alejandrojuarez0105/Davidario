@@ -21,7 +21,7 @@ interface Props {
 }
 
 // Pantalla común de importarGrados(), importarAsignaturas(), importarAulas(),
-// importarProfesores(), importarAlumnos() e importarEquivalencias().
+// importarProfesores(), importarAlumnos(), importarEquivalencias() e importarExamenes().
 const ImportarDatos: React.FC<Props> = ({ tipo, titulo, requisito }) => {
   const navigate = useNavigate();
   const selector = useRef<HTMLInputElement>(null);

@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { EstadoExamen, Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma.service';
 import { construirPdfCalendario } from '../../common/calendario-pdf';
+import { ActualizarExamenDto, CrearExamenDto } from './dto/examen.dto';
 
 const examenInclude = {
   profesor: {
@@ -12,6 +14,15 @@ const examenInclude = {
   },
   aula: {
     select: { id: true, codigo: true, nombre: true, ubicacion: true, capacidad: true },
+  },
+  profesores: {
+    select: { profesor: { select: { id: true, usuario: { select: { nombre: true, apellido: true } } } } },
+  },
+  asignaturas: {
+    select: {
+      asignatura: { select: { id: true, codigo: true } },
+      titulaciones: { select: { curso: true, grado: { select: { codigo: true } } } },
+    },
   },
 } as const;
 
@@ -33,48 +44,96 @@ export class ExamenesService {
     });
   }
 
-  async create(data: any) {
+  async create(data: CrearExamenDto) {
     const existing = await this.prisma.examen.findUnique({
       where: { codigo: data.codigo },
     });
 
     if (existing) {
-      throw new Error(`El código ${data.codigo} ya existe.`);
+      throw new ConflictException(`El código ${data.codigo} ya existe.`);
     }
+    this.comprobarFechaYHora(data.fecha ?? null, data.hora ?? null);
 
-    return this.prisma.examen.create({
-      data: {
-        codigo: data.codigo,
-        asignatura: data.asignatura,
-        fecha: new Date(data.fecha),
-        hora: data.hora,
-        profesorId: data.profesorId ?? null,
-        aulaId: data.aulaId ?? null,
-      },
-      include: examenInclude,
-    });
+    const { profesorIds = [] } = data;
+    return this.guardar(() =>
+      this.prisma.examen.create({
+        data: {
+          codigo: data.codigo,
+          asignatura: data.asignatura,
+          fecha: data.fecha ? new Date(data.fecha) : null,
+          hora: data.hora ?? null,
+          aulaId: data.aulaId ?? null,
+          numAlumnos: data.numAlumnos,
+          profesorId: profesorIds[0] ?? null,
+          profesores: { create: profesorIds.map((profesorId) => ({ profesorId })) },
+        },
+        include: examenInclude,
+      }),
+    );
   }
 
-  async update(id: string, data: any) {
+  async update(id: string, data: ActualizarExamenDto) {
     const existing = await this.prisma.examen.findUnique({
       where: { id },
+      include: { asignaturas: true },
     });
 
     if (!existing) {
-      throw new Error(`Examen con ID ${id} no encontrado`);
+      throw new NotFoundException(`Examen con ID ${id} no encontrado`);
+    }
+    if (data.asignatura && data.asignatura !== existing.asignatura && existing.asignaturas.length > 0) {
+      throw new ConflictException('Este examen se cargó con sus titulaciones: no se puede cambiar de asignatura. Elimínelo y cree otro.');
+    }
+    const fecha = data.fecha === undefined ? existing.fecha : data.fecha ? new Date(data.fecha) : null;
+    const hora = data.hora === undefined ? existing.hora : data.hora;
+    this.comprobarFechaYHora(fecha, hora);
+    if (!fecha && existing.estado !== EstadoExamen.SIN_ASIGNAR) {
+      throw new ConflictException('El examen ya está colocado: necesita fecha y hora.');
     }
 
-    return this.prisma.examen.update({
-      where: { id },
-      data: {
-        asignatura: data.asignatura ?? undefined,
-        fecha: data.fecha ? new Date(data.fecha) : undefined,
-        hora: data.hora ?? undefined,
-        profesorId: data.profesorId === undefined ? undefined : data.profesorId,
-        aulaId: data.aulaId === undefined ? undefined : data.aulaId,
-      },
-      include: examenInclude,
-    });
+    const { profesorIds } = data;
+    return this.guardar(() =>
+      this.prisma.$transaction(async (tx) => {
+        if (profesorIds) {
+          await tx.examenProfesor.deleteMany({ where: { examenId: id } });
+          // Un aula no puede quedarse con un profesor que ya no es del examen
+          await tx.asignacionAula.updateMany({
+            where: { examenId: id, profesorId: { not: null, notIn: profesorIds } },
+            data: { profesorId: null },
+          });
+        }
+        return tx.examen.update({
+          where: { id },
+          data: {
+            asignatura: data.asignatura ?? undefined,
+            fecha,
+            hora,
+            aulaId: data.aulaId,
+            numAlumnos: data.numAlumnos,
+            ...(profesorIds && {
+              profesorId: profesorIds[0] ?? null,
+              profesores: { create: profesorIds.map((profesorId) => ({ profesorId })) },
+            }),
+          },
+          include: examenInclude,
+        });
+      }),
+    );
+  }
+
+  private comprobarFechaYHora(fecha: unknown, hora: unknown) {
+    if (!fecha !== !hora) throw new BadRequestException('Indique la fecha y la hora, o deje vacías las dos.');
+  }
+
+  private async guardar<T>(accion: () => Promise<T>): Promise<T> {
+    try {
+      return await accion();
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
+        throw new BadRequestException('Alguno de los profesores o el aula ya no existe. Recargue la página.');
+      }
+      throw error;
+    }
   }
 
   async remove(id: string) {
@@ -109,10 +168,18 @@ export class ExamenesService {
       }
     }
 
-    return this.prisma.examen.update({
-      where: { id: examenId },
-      data: { profesorId: profesorId },
-      include: examenInclude,
+    // Cambia al responsable. Los demás profesores del examen se conservan.
+    return this.prisma.$transaction(async (tx) => {
+      const anterior = examen.profesorId;
+      if (anterior && anterior !== profesorId) {
+        await tx.examenProfesor.deleteMany({ where: { examenId, profesorId: anterior } });
+        await tx.asignacionAula.updateMany({ where: { examenId, profesorId: anterior }, data: { profesorId } });
+      }
+      if (profesorId) {
+        const clave = { examenId, profesorId };
+        await tx.examenProfesor.upsert({ where: { examenId_profesorId: clave }, create: clave, update: {} });
+      }
+      return tx.examen.update({ where: { id: examenId }, data: { profesorId }, include: examenInclude });
     });
   }
 

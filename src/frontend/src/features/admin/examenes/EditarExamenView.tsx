@@ -5,6 +5,11 @@ import { asignaturasService, Asignatura } from '../../../services/asignaturas.se
 import { profesoresService, Profesor } from '../../../services/profesores.service';
 import { Aula, getAulas } from '../../../services/aulas.service';
 import { useFranjas } from '../../../hooks/useFranjas';
+import AlumnosYProfesores, { ALUMNOS_VALIDO } from './AlumnosYProfesores';
+
+// El responsable, primero.
+const idsDeProfesores = (examen: Examen) =>
+  [...new Set([examen.profesorId, ...examen.profesores.map((p) => p.profesor.id)])].filter((x): x is string => !!x);
 
 const EditarExamenView: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -22,7 +27,8 @@ const EditarExamenView: React.FC = () => {
     fecha: '',
     hora: '',
     aulaId: '',
-    profesorId: '',
+    numAlumnos: '',
+    profesorIds: [] as string[],
   });
 
   useEffect(() => {
@@ -49,7 +55,8 @@ const EditarExamenView: React.FC = () => {
           fecha: formattedDate,
           hora: examenData.hora ?? '',
           aulaId: examenData.aulaId || '',
-          profesorId: examenData.profesorId || '',
+          numAlumnos: String(examenData.numAlumnos),
+          profesorIds: idsDeProfesores(examenData),
         });
       } catch (err) {
         alert('❌ Error al cargar los datos del examen.');
@@ -84,16 +91,30 @@ const EditarExamenView: React.FC = () => {
            formData.fecha !== originalFormattedDate ||
            formData.hora !== (examenOriginal.hora ?? '') ||
            formData.aulaId !== (examenOriginal.aulaId || '') ||
-           formData.profesorId !== (examenOriginal.profesorId || '');
+           formData.numAlumnos !== String(examenOriginal.numAlumnos) ||
+           formData.profesorIds.join() !== idsDeProfesores(examenOriginal).join();
   };
 
   const handleGuardar = async () => {
     if (!id || !examenOriginal) return;
 
-    const { asignatura, fecha, hora, aulaId, profesorId } = formData;
+    const { asignatura, fecha, hora, aulaId, numAlumnos, profesorIds } = formData;
 
-    if (!asignatura || !fecha || !hora || !aulaId || !profesorId) {
-      alert('❌ Todos los campos son obligatorios.');
+    if (!asignatura) {
+      alert('❌ Seleccione la asignatura.');
+      return;
+    }
+    // Un examen todavía sin colocar puede seguir sin fecha, hora ni aula.
+    if (!fecha !== !hora) {
+      alert('❌ Indique la fecha y la hora, o deje vacías las dos.');
+      return;
+    }
+    if (examenOriginal.fecha && (!fecha || !aulaId)) {
+      alert('❌ La fecha, la hora y el aula son obligatorias.');
+      return;
+    }
+    if (!ALUMNOS_VALIDO.test(numAlumnos)) {
+      alert('❌ Escriba el número de alumnos (0 si todavía no se sabe).');
       return;
     }
 
@@ -102,13 +123,15 @@ const EditarExamenView: React.FC = () => {
       return;
     }
 
-    const profElegido = profesores.find(p => p.id === profesorId);
     const aulaElegida = aulas.find(a => a.id === aulaId);
-    const nombreProfesor = profElegido ? `${profElegido.usuario.nombre} ${profElegido.usuario.apellido}` : 'N/A';
+    const nombresProfesores = profesorIds
+      .map(pid => profesores.find(p => p.id === pid))
+      .map(p => p ? `${p.usuario.nombre} ${p.usuario.apellido}` : 'N/A')
+      .join(', ') || 'ninguno';
     const codigoAula = aulaElegida?.codigo || 'N/A';
 
     const confirmar = window.confirm(
-      `¿Guardar los cambios del examen "${examenOriginal.codigo}"?\n\nAsignatura: ${asignatura}\nFecha: ${fecha}\nHora: ${hora}\nAula: ${codigoAula}\nProfesor: ${nombreProfesor}`
+      `¿Guardar los cambios del examen "${examenOriginal.codigo}"?\n\nAsignatura: ${asignatura}\nFecha: ${fecha || 'sin fecha'}\nHora: ${hora || 'sin hora'}\nAula: ${codigoAula}\nAlumnos: ${numAlumnos}\nProfesores: ${nombresProfesores}`
     );
 
     if (confirmar) {
@@ -116,10 +139,11 @@ const EditarExamenView: React.FC = () => {
       try {
         await examenesService.update(id, {
           asignatura,
-          fecha,
-          hora,
-          aulaId,
-          profesorId,
+          fecha: fecha || null,
+          hora: hora || null,
+          aulaId: aulaId || null,
+          numAlumnos: Number(numAlumnos),
+          profesorIds,
         });
         alert('✅ Cambios guardados exitosamente.');
         navigate('/admin/examenes');
@@ -154,7 +178,6 @@ const EditarExamenView: React.FC = () => {
   }
 
   const aulaActual = aulas.find(a => a.id === formData.aulaId);
-  const profActual = profesores.find(p => p.id === formData.profesorId);
 
   return (
     <div style={{
@@ -183,7 +206,7 @@ const EditarExamenView: React.FC = () => {
             value={formData.codigo}
             readOnly
             disabled
-            style={{ width: '100%', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: '#e9ecef', color: '#666', cursor: 'not-allowed' }}
+            style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: '#e9ecef', color: '#666', cursor: 'not-allowed' }}
           />
         </div>
 
@@ -191,9 +214,10 @@ const EditarExamenView: React.FC = () => {
           <label htmlFor="asignatura" style={{ display: 'block', fontSize: '16px', fontWeight: 'bold', marginBottom: '8px' }}>Asignatura:</label>
           <select
             id="asignatura"
+            disabled={!!examenOriginal?.asignaturas.length}
             value={formData.asignatura}
             onChange={handleChange}
-            style={{ width: '100%', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
+            style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
           >
             <option value="">-- Seleccionar asignatura --</option>
             {asignaturas.map(asig => (
@@ -210,7 +234,7 @@ const EditarExamenView: React.FC = () => {
               id="fecha"
               value={formData.fecha}
               onChange={handleChange}
-              style={{ width: '100%', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
             />
           </div>
           <div style={{ flex: 1, marginBottom: '20px' }}>
@@ -219,7 +243,7 @@ const EditarExamenView: React.FC = () => {
               id="hora"
               value={formData.hora}
               onChange={handleChange}
-              style={{ width: '100%', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
             >
               <option value="">-- Seleccionar hora --</option>
               {horas.map(h => (
@@ -236,7 +260,7 @@ const EditarExamenView: React.FC = () => {
               id="aulaId"
               value={formData.aulaId}
               onChange={handleChange}
-              style={{ width: '100%', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
+              style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
             >
               <option value="">-- Seleccionar aula --</option>
               {aulas.map(a => (
@@ -244,24 +268,20 @@ const EditarExamenView: React.FC = () => {
               ))}
             </select>
           </div>
-          <div style={{ flex: 1, marginBottom: '20px' }}>
-            <label htmlFor="profesorId" style={{ display: 'block', fontSize: '16px', fontWeight: 'bold', marginBottom: '8px' }}>Profesor:</label>
-            <select
-              id="profesorId"
-              value={formData.profesorId}
-              onChange={handleChange}
-              style={{ width: '100%', padding: '10px 12px', fontFamily: 'inherit', fontSize: '16px', border: '1px solid #bdbdbd', background: 'white' }}
-            >
-              <option value="">-- Seleccionar profesor --</option>
-              {profesores.map(p => (
-                <option key={p.id} value={p.id}>{p.usuario.nombre} {p.usuario.apellido}</option>
-              ))}
-            </select>
-          </div>
         </div>
 
+        <AlumnosYProfesores
+          profesores={profesores}
+          numAlumnos={formData.numAlumnos}
+          profesorIds={formData.profesorIds}
+          onAlumnos={(numAlumnos) => setFormData(prev => ({ ...prev, numAlumnos }))}
+          onProfesores={(profesorIds) => setFormData(prev => ({ ...prev, profesorIds }))}
+        />
+
         <div style={{ background: '#e7f3ff', padding: '12px 15px', margin: '20px 0', borderLeft: '4px solid #2d89ef', fontSize: '14px', fontStyle: 'italic', color: '#2c3e50' }}>
-          📌 El examen está programado en el aula <strong>{aulaActual?.codigo || 'N/A'}</strong> con el profesor <strong>{profActual ? `${profActual.usuario.nombre} ${profActual.usuario.apellido}` : 'N/A'}</strong>.
+          {formData.fecha
+            ? <>📌 El examen está programado en el aula <strong>{aulaActual?.codigo || 'N/A'}</strong>.</>
+            : <>📌 El examen todavía no tiene fecha: se la pondrá el generador del calendario.</>}
         </div>
 
         <hr style={{ border: 'none', borderTop: '2px solid #cfcfcf', margin: '25px 0 20px 0' }} />
