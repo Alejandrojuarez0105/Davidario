@@ -5,7 +5,7 @@ import { ConvocatoriaPlanificable, ExamenColocado, ExamenPlanificable, Hueco, Si
 const MINUTOS_DE_EXAMEN = 90;
 
 export interface Incumplimiento {
-  regla: 'RP-09' | 'RP-10' | 'RP-14' | 'RP-24';
+  regla: 'RP-09' | 'RP-10' | 'RP-14';
   con: ExamenPlanificable;
   grupo?: string;
 }
@@ -54,16 +54,12 @@ export class ValidadorDeReglas {
     return this.deGrado.filter((d) => ventanas.every((v) => d >= v.fechaInicio && d <= v.fechaFin));
   }
 
-  // En esa fecha se pueden examinar los grados.
-  esDeGrado = (fecha: string) => this.deGrado.includes(fecha);
-
   // Primera regla dura que incumple el examen en ese hueco frente a otro ya
   // colocado, o null.
   incumplimiento(examen: ExamenPlanificable, hueco: Hueco, otro: ExamenColocado): Incumplimiento | null {
     if (hueco.fecha !== otro.fecha) return null;
     const simultaneos = coinciden(hueco, otro);
     const con = otro.examen;
-    if (examen.master || con.master) return { regla: 'RP-24', con };
     if (simultaneos && examen.profesorIds.some((p) => con.profesorIds.includes(p))) return { regla: 'RP-14', con };
     const grupo = this.gruposComunes(examen, con).find((g) => !g.ambasOptativas);
     return grupo ? { regla: simultaneos ? 'RP-09' : 'RP-10', con, grupo: grupo.nombre } : null;

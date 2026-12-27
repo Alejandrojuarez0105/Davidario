@@ -66,7 +66,7 @@ function comprobar(r: ResultadoGeneracion, aulas: AulaPlanificable[]) {
   for (const [clave, codigos] of ocupacion) assert.ok(codigos.length <= 2, `${clave}: ${codigos}`);
   for (const c of r.colocados.filter((x) => x.examen.master)) {
     assert.equal(c.hora, '17:30');
-    assert.equal(r.colocados.filter((x) => x.fecha === c.fecha).length, 1, `${c.examen.codigo} no va solo`);
+    for (const { aulaId } of c.aulas) assert.equal(ocupacion.get(`${c.fecha} ${c.hora} ${aulaId}`).length, 1, 'aula del máster compartida');
   }
 }
 
@@ -99,7 +99,7 @@ describe('Idiomas', () => {
 describe('Exámenes de máster', () => {
   const master = (codigo: string) => examen(codigo, { numAlumnos: 64, grupos: [ob('MX 1')], master: true });
 
-  it('van a las 17:30, solos en su día, con su profesor y al final de la convocatoria', () => {
+  it('van a las 17:30, en días distintos, con su profesor y en un aula solo para ellos', () => {
     const r = generar([
       ...['M1', 'M2', 'M3'].map(master),
       ...Array.from({ length: 40 }, (_, i) => examen(`E${i}`, { grupos: [ob(`G${i} 1`)], numAlumnos: 40 })),
@@ -107,19 +107,27 @@ describe('Exámenes de máster', () => {
     comprobar(r, AULAS);
     assert.equal(r.sinAsignar.length, 0);
     const colocados = ['M1', 'M2', 'M3'].map((c) => de(r, c));
-    assert.deepEqual(colocados.map((c) => c.fecha).sort(), ['2027-01-18', '2027-01-20', '2027-01-22']);
+    assert.equal(new Set(colocados.map((c) => c.fecha)).size, 3);
     for (const c of colocados) {
       assert.deepEqual(c.aulas.map((a) => [a.numAlumnos, a.profesorId]), [[64, `prof-${c.examen.codigo}`]]);
     }
   });
 
-  it('ningún otro examen va el mismo día, ni a otra hora ni en otra aula', () => {
-    const r = generar([master('M1'), examen('A')], convocatoria(unDia));
-    assert.deepEqual(r.sinAsignar.map((s) => s.examen.codigo), ['A']);
-    assert.match(r.sinAsignar[0].motivo, /RP-24/);
+  it('puede haber exámenes de grado el mismo día y a la misma hora, en otras aulas', () => {
+    const c = convocatoria({ ...unDia, franjas: ['17:30'] });
+    const r = generar([master('M1'), examen('A')], c);
+    comprobar(r, AULAS);
+    assert.equal(r.sinAsignar.length, 0);
+    assert.notEqual(de(r, 'A').aulas[0].aulaId, de(r, 'M1').aulas[0].aulaId);
   });
 
-  it('con fechas propias, pueden ir después de los grados, que no salen de las suyas', () => {
+  it('ningún otro examen entra en su aula, aunque sobre sitio', () => {
+    const c = convocatoria({ ...unDia, franjas: ['17:30'] });
+    const r = generar([{ ...master('M1'), numAlumnos: 30 }, examen('A')], c, [aula('G1', 80)]);
+    assert.deepEqual(r.sinAsignar.map((s) => s.examen.codigo), ['A']);
+  });
+
+  it('con fechas propias, no salen de ellas ni los grados de las suyas', () => {
     const c = convocatoria({
       fechaFin: '2027-01-15',
       master: { fechaInicio: '2027-01-14', fechaFin: '2027-01-22' },
@@ -127,16 +135,8 @@ describe('Exámenes de máster', () => {
     });
     const r = generar([master('M1'), master('M2'), master('M3'), ...['A', 'B'].map((x) => examen(x))], c);
     comprobar(r, AULAS);
-    assert.deepEqual(['M1', 'M2', 'M3'].map((x) => de(r, x).fecha).sort(), ['2027-01-18', '2027-01-20', '2027-01-22']);
+    assert.deepEqual(['M1', 'M2', 'M3'].map((x) => de(r, x).fecha).sort(), ['2027-01-14', '2027-01-18', '2027-01-20']);
     assert.deepEqual(['A', 'B'].map((x) => de(r, x).fecha).sort(), ['2027-01-11', '2027-01-12']);
-  });
-
-  it('no quita días a los grados mientras quepan después, aunque vayan seguidos', () => {
-    const c = convocatoria({ fechaFin: '2027-01-15', master: { fechaInicio: '2027-01-15', fechaFin: '2027-01-19' } });
-    const r = generar([master('M1'), master('M2')], c);
-    assert.deepEqual(r.colocados.map((x) => x.fecha), ['2027-01-18', '2027-01-19']);
-    // El tercero ya no cabe después
-    assert.equal(de(generar([master('M1'), master('M2'), master('M3')], c), 'M3').fecha, '2027-01-15');
   });
 
   it('sin franja de las 17:30, queda sin asignar y dice por qué', () => {

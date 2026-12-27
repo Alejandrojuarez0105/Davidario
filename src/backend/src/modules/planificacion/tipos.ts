@@ -35,7 +35,8 @@ export interface ExamenPlanificable {
   ordenadores?: boolean;
   // Grupos que pasan uno detrás de otro por las mismas aulas
   turnos?: number;
-  // De un máster: a las 17:30, sin ningún otro examen ese día y con el aula entera
+  // De un máster: a las 17:30 y con el aula entera solo para él. En otras aulas puede
+  // haber exámenes de grado a la vez
   master?: boolean;
   // Los de Inglés los comparten muchos grados: no siguen las fechas propias de un curso
   sinFechasDeCurso?: boolean;

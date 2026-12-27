@@ -11,12 +11,11 @@ import { coinciden, Incumplimiento, ValidadorDeReglas } from './validador-de-reg
 
 export interface Pesos {
   sinDiaLibre: number;
-  diaQuitadoAGrados: number;
   aulaAdicional: number;
   porDia: number;
 }
 
-const PESOS: Pesos = { sinDiaLibre: 100, diaQuitadoAGrados: 150, aulaAdicional: 10, porDia: 1 };
+const PESOS: Pesos = { sinDiaLibre: 100, aulaAdicional: 10, porDia: 1 };
 const PASADAS_DE_MEJORA = 10;
 const MAXIMO_A_MOVER = 2;
 const HORA_DEL_MASTER = '17:30';
@@ -30,7 +29,6 @@ const DESCRIPCION: Record<Incumplimiento['regla'], string> = {
   'RP-09': 'a la misma hora hay otro examen del mismo grado y curso',
   'RP-10': 'el mismo día hay otro examen del mismo grado y curso',
   'RP-14': 'algún profesor ya tiene otro examen a esa hora',
-  'RP-24': 'los exámenes de máster son los únicos de su día',
 };
 
 // Coloca los exámenes de una convocatoria: primero los más difíciles, cada uno en el
@@ -84,7 +82,7 @@ export class MotorDeGeneracion {
     return { colocados: this.colocados, sinAsignar, sinDiaLibre: this.validador.avisosDiaLibre(this.colocados) };
   }
 
-  // Los de máster, que necesitan un día entero, y los de ordenadores, que tienen menos
+  // Los de máster, que necesitan un aula entera, y los de ordenadores, que tienen menos
   // aulas; después, más grupos, más alumnos y
   // menos días donde elegir. El código desempata.
   private porDificultad(examenes: ExamenPlanificable[]): ExamenPlanificable[] {
@@ -124,15 +122,9 @@ export class MotorDeGeneracion {
       (n, c) => n + (c.examen === examen ? 0 : this.validador.gruposSinDiaLibre(examen, colocado, c).length),
       0,
     );
-    // Los de máster reservan el día entero: mejor cuando ya no hay grados y, si no, al
-    // final. Un día menos para los grados deja a varios sin día libre.
-    const disponibles = this.validador.diasDisponibles(examen);
-    const orden = disponibles.indexOf(fecha);
-    const dias = examen.master ? disponibles.length - 1 - orden : orden;
-    const quitaDia = examen.master && this.validador.esDeGrado(fecha);
+    const dias = this.validador.diasDisponibles(examen).indexOf(fecha);
     return (
       this.pesos.sinDiaLibre * sinDiaLibre +
-      this.pesos.diaQuitadoAGrados * Number(!!quitaDia) +
       this.pesos.aulaAdicional * (aulas.length - 1) +
       this.pesos.porDia * dias
     );

@@ -149,7 +149,7 @@ const FormularioConvocatoria: React.FC<Props> = ({ titulo, datos, onDatos, aviso
         <div style={seccion}>
           <div style={etiqueta}>🎓 Exámenes de máster</div>
           <p style={ayuda}>
-            Van siempre a las 17:30, cada uno solo en su día, sin ningún examen de grado, y en un aula entera.
+            Van siempre a las 17:30, en días distintos y en un aula solo para ellos. En las demás aulas puede haber exámenes de grado.
           </p>
           <label style={{ fontSize: '15px' }}>
             <input

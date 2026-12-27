@@ -1,7 +1,8 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { EstadoExamen, Prisma } from '@prisma/client';
+import { EstadoExamen, Prisma, TipoTitulacion } from '@prisma/client';
 import { PrismaService } from '../../common/prisma.service';
 import { construirPdfCalendario } from '../../common/calendario-pdf';
+import { coinciden } from '../planificacion/validador-de-reglas';
 import { ActualizarExamenDto, CrearExamenDto } from './dto/examen.dto';
 
 const examenInclude = {
@@ -25,7 +26,7 @@ const examenInclude = {
   asignaturas: {
     select: {
       asignatura: { select: { id: true, codigo: true } },
-      titulaciones: { select: { curso: true, grado: { select: { codigo: true } } } },
+      titulaciones: { select: { curso: true, grado: { select: { codigo: true, tipo: true } } } },
     },
   },
 } as const;
@@ -37,7 +38,14 @@ const EXAMENES_POR_AULA = 2;
 const codigoAula = (ex: any): string =>
   ex.aulas?.length ? ex.aulas.map((a: any) => a.aula.codigo).join(', ') : ex.aula?.codigo || '';
 
+const esDeMaster = (e: { asignaturas: { titulaciones: { grado: { tipo: TipoTitulacion } }[] }[] }) =>
+  e.asignaturas.some((a) => a.titulaciones.some((t) => t.grado.tipo === TipoTitulacion.MASTER));
+
 type ExamenConAulas = Prisma.ExamenGetPayload<{ include: typeof examenInclude }>;
+
+// Sus aulas, también si solo tiene la columna antigua.
+const aulasDe = (e: ExamenConAulas) =>
+  e.aulas.length ? e.aulas.map((a) => ({ id: a.aulaId, codigo: a.aula.codigo })) : e.aula ? [e.aula] : [];
 
 // Aulas del examen sin profesor propio. Si otro examen comparte el aula y tiene a
 // alguien allí, basta con él; si no, falta un profesor.
@@ -87,20 +95,24 @@ export class ExamenesService {
 
     const { profesorIds = [] } = data;
     return this.guardar(() =>
-      this.prisma.examen.create({
-        data: {
-          codigo: data.codigo,
-          asignatura: data.asignatura,
-          fecha: data.fecha ? new Date(data.fecha) : null,
-          hora: data.hora ?? null,
-          aulaId: data.aulaId ?? null,
-          numAlumnos: data.numAlumnos,
-          ordenadores: data.ordenadores,
-          turnos: data.turnos,
-          profesorId: profesorIds[0] ?? null,
-          profesores: { create: profesorIds.map((profesorId) => ({ profesorId })) },
-        },
-        include: examenInclude,
+      this.prisma.$transaction(async (tx) => {
+        const examen = await tx.examen.create({
+          data: {
+            codigo: data.codigo,
+            asignatura: data.asignatura,
+            fecha: data.fecha ? new Date(data.fecha) : null,
+            hora: data.hora ?? null,
+            aulaId: data.aulaId ?? null,
+            numAlumnos: data.numAlumnos,
+            ordenadores: data.ordenadores,
+            turnos: data.turnos,
+            profesorId: profesorIds[0] ?? null,
+            profesores: { create: profesorIds.map((profesorId) => ({ profesorId })) },
+          },
+          include: examenInclude,
+        });
+        await this.comprobarAulaDeMaster(tx, examen);
+        return examen;
       }),
     );
   }
@@ -145,7 +157,7 @@ export class ExamenesService {
           }
         }
         if (profesorIds) await this.ocuparAulas(tx, id, profesorIds);
-        return tx.examen.update({
+        const examen = await tx.examen.update({
           where: { id },
           data: {
             asignatura: data.asignatura ?? undefined,
@@ -162,8 +174,28 @@ export class ExamenesService {
           },
           include: examenInclude,
         });
+        await this.comprobarAulaDeMaster(tx, examen);
+        return examen;
       }),
     );
+  }
+
+  // Un examen de máster no comparte aula con ningún otro (RP-24).
+  private async comprobarAulaDeMaster(tx: Prisma.TransactionClient, examen: ExamenConAulas) {
+    const { id, fecha, hora } = examen;
+    const suyas = aulasDe(examen);
+    if (!fecha || !hora || suyas.length === 0) return;
+    const delDia = await tx.examen.findMany({ where: { id: { not: id }, fecha, hora: { not: null } }, include: examenInclude });
+    for (const otro of delDia) {
+      if (!coinciden({ fecha: '', hora }, { fecha: '', hora: otro.hora })) continue;
+      const comun = aulasDe(otro).find((a) => suyas.some((s) => s.id === a.id));
+      if (!comun || !(esDeMaster(examen) || esDeMaster(otro))) continue;
+      throw new ConflictException(
+        esDeMaster(examen)
+          ? `Un examen de máster necesita un aula solo para él, y a esa hora el aula ${comun.codigo} la usa ${otro.codigo}.`
+          : `El aula ${comun.codigo} está reservada a esa hora para el examen de máster ${otro.codigo}.`,
+      );
+    }
   }
 
   // Los profesores recién añadidos van a las aulas del examen que no tienen a nadie,
@@ -311,23 +343,24 @@ export class ExamenesService {
       }
     }
 
-    // 2) Conflicto de AULA — más de dos exámenes en un aula, a la misma fecha y hora (RP-06)
+    // 2) Conflicto de AULA — más de dos exámenes en un aula, a la misma fecha y hora (RP-06),
+    //    o dos si alguno es de máster (RP-24)
     const groupsAula = new Map<string, any[]>();
     for (const ex of examenes) {
-      const aulas = ex.aulas.length ? ex.aulas.map((a) => ({ id: a.aulaId, codigo: a.aula.codigo })) : ex.aula ? [ex.aula] : [];
-      for (const { id, codigo } of aulas) {
+      for (const { id, codigo } of aulasDe(ex)) {
         const key = `${codigo}|${id}|${formatFecha(new Date(ex.fecha))}|${ex.hora}`;
         if (!groupsAula.has(key)) groupsAula.set(key, []);
         groupsAula.get(key)!.push(ex);
       }
     }
     for (const [key, group] of groupsAula) {
-      if (group.length > EXAMENES_POR_AULA) {
+      const deMaster = group.length > 1 && group.some(esDeMaster);
+      if (group.length > EXAMENES_POR_AULA || deMaster) {
         const fecha = formatFecha(new Date(group[0].fecha));
         conflictos.push({
           id: nextId++,
           tipo: 'Aula',
-          detalle: `Aula ${key.split('|')[0]} usada por ${group.length} exámenes`,
+          detalle: `Aula ${key.split('|')[0]} usada por ${group.length} exámenes${deMaster ? ', uno de ellos de máster' : ''}`,
           estado: 'Pendiente',
           examenes: group.map(serializeExamen),
           fecha,
