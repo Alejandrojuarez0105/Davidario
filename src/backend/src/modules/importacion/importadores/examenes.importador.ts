@@ -135,7 +135,8 @@ export class ExamenesImportador implements Importador<DatosExamen> {
     for (const deLaAsignatura of agrupar(filas, (f) => `${f.convocatoriaId}|${f.clave}`).values()) {
       const examenes = [...agrupar(deLaAsignatura, (f) => f.cuando).entries()]
         .sort(([a], [b]) => a.localeCompare(b))
-        .map(([cuando, suyas]) => ({ cuando, filas: suyas, ...this.reunir(suyas) }));
+        .flatMap(([, simultaneas]) => this.separar(simultaneas))
+        .map((suyas) => ({ filas: suyas, ...this.reunir(suyas) }));
       const [{ convocatoriaId }] = deLaAsignatura;
       const parejas = this.emparejar(
         examenes,
@@ -250,18 +251,48 @@ export class ExamenesImportador implements Importador<DatosExamen> {
     };
   }
 
+  // Una asignatura puede tener varios exámenes a la misma hora: por titulación o por
+  // idioma. Dos filas son del mismo examen si coinciden en el número de alumnos o en
+  // el profesor, que no puede estar en dos a la vez.
+  private separar(filas: FilaExamen[]): FilaExamen[][] {
+    const grupos: FilaExamen[][] = [];
+    for (const fila of filas.filter((f) => f.alumnos > 0)) {
+      const suyos = grupos.filter((g) =>
+        g.some((f) => f.alumnos === fila.alumnos || (f.profesorId && f.profesorId === fila.profesorId)),
+      );
+      for (const g of suyos) grupos.splice(grupos.indexOf(g), 1);
+      grupos.push([...suyos.flat(), fila]);
+    }
+    const contadas = [...grupos];
+    for (const fila of filas.filter((f) => f.alumnos === 0)) {
+      // Ya contadas en otra titulación: van con su profesor o, si no, con el examen mayor
+      const mayor = (a: FilaExamen[], b: FilaExamen[]) => (b[0].alumnos > a[0].alumnos ? b : a);
+      const suyo =
+        contadas.find((g) => g.some((f) => f.profesorId && f.profesorId === fila.profesorId)) ??
+        (contadas.length ? contadas.reduce(mayor) : grupos[0]);
+      if (suyo) suyo.push(fila);
+      else grupos.push([fila]);
+    }
+    return grupos
+      .map((g) => g.sort((a, b) => a.fila - b.fila))
+      .sort(([a], [b]) => a.fila - b.fila);
+  }
+
   // Junta las filas de un examen: una por titulación, aula y profesor.
   private reunir(filas: FilaExamen[]) {
     const cantidades = [...new Set(filas.map((f) => f.alumnos).filter((n) => n > 0))];
     const titulaciones = [...agrupar(filas, (f) => `${f.asignaturaId}|${f.gradoId}|${f.curso}`).values()].map(
       ([{ asignaturaId, gradoId, curso }]) => ({ asignaturaId, gradoId, curso }),
     );
-    const codigos = new Map(filas.map((f) => [f.asignaturaId, f.codigo]));
+    const porAsignatura = [...agrupar(filas, (f) => f.asignaturaId).values()];
     return {
       cantidades,
       numAlumnos: Math.max(0, ...cantidades),
       titulaciones,
-      asignaturaIds: [...codigos.keys()].sort((a, b) => codigos.get(a).localeCompare(codigos.get(b))),
+      // La primera, la de más filas, da nombre y código al examen
+      asignaturaIds: porAsignatura
+        .sort((a, b) => b.length - a.length || a[0].codigo.localeCompare(b[0].codigo))
+        .map(([f]) => f.asignaturaId),
       profesorIds: [...new Set(filas.map((f) => f.profesorId).filter(Boolean))],
     };
   }
