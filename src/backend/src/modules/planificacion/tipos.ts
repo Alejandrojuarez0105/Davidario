@@ -1,0 +1,65 @@
+// Datos que necesita la planificación. No depende de la base de datos: así se puede
+// probar con datos ficticios. Las fechas son AAAA-MM-DD y las horas HH:mm.
+
+export interface Hueco {
+  fecha: string;
+  hora: string;
+}
+
+// Alumnos de un grado y curso que hacen el examen.
+export interface GrupoAfectado {
+  nombre: string;
+  curso: number;
+  optativa: boolean;
+}
+
+export interface AulaAsignada {
+  aulaId: string;
+  numAlumnos: number;
+  // null: pendiente de cuidador
+  profesorId: string | null;
+}
+
+export interface ExamenPlanificable {
+  id: string;
+  codigo: string;
+  asignaturaIds: string[];
+  numAlumnos: number;
+  grupos: GrupoAfectado[];
+  // Los únicos que puede tener el examen (RP-15). El primero es el responsable.
+  profesorIds: string[];
+  // Aula virtual, si es un examen en línea
+  aulaVirtualId?: string;
+  // Fijado a mano o confirmado: el motor no lo mueve
+  fijo?: Hueco & { aulas: AulaAsignada[] };
+}
+
+export interface AulaPlanificable {
+  id: string;
+  codigo: string;
+  capacidad: number;
+}
+
+export interface ConvocatoriaPlanificable {
+  fechaInicio: string;
+  fechaFin: string;
+  festivos: string[];
+  franjas: string[];
+  ventanas: { curso: number; fechaInicio: string; fechaFin: string; exigeDiaLibre: boolean }[];
+}
+
+export interface ExamenColocado extends Hueco {
+  examen: ExamenPlanificable;
+  aulas: AulaAsignada[];
+}
+
+export interface SinDiaLibre {
+  grupo: string;
+  examenes: [ExamenColocado, ExamenColocado];
+}
+
+export interface ResultadoGeneracion {
+  colocados: ExamenColocado[];
+  sinAsignar: { examen: ExamenPlanificable; motivo: string }[];
+  sinDiaLibre: SinDiaLibre[];
+}

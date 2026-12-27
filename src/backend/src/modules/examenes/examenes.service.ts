@@ -18,6 +18,10 @@ const examenInclude = {
   profesores: {
     select: { profesor: { select: { id: true, usuario: { select: { nombre: true, apellido: true } } } } },
   },
+  aulas: {
+    select: { aulaId: true, numAlumnos: true, aula: { select: { codigo: true } } },
+    orderBy: { numAlumnos: 'desc' },
+  },
   asignaturas: {
     select: {
       asignatura: { select: { id: true, codigo: true } },
@@ -25,6 +29,13 @@ const examenInclude = {
     },
   },
 } as const;
+
+// Dos exámenes distintos pueden compartir aula, intercalados (RP-06).
+const EXAMENES_POR_AULA = 2;
+
+// Todas sus aulas. Los exámenes creados a mano solo tienen la columna antigua.
+const codigoAula = (ex: any): string =>
+  ex.aulas?.length ? ex.aulas.map((a: any) => a.aula.codigo).join(', ') : ex.aula?.codigo || '';
 
 @Injectable()
 export class ExamenesService {
@@ -101,6 +112,15 @@ export class ExamenesService {
             where: { examenId: id, profesorId: { not: null, notIn: profesorIds } },
             data: { profesorId: null },
           });
+        }
+        // Elegir otra aula a mano sustituye al reparto que tuviera
+        if (data.aulaId !== undefined && data.aulaId !== existing.aulaId) {
+          await tx.asignacionAula.deleteMany({ where: { examenId: id } });
+          if (data.aulaId) {
+            const responsable = profesorIds ? (profesorIds[0] ?? null) : existing.profesorId;
+            const numAlumnos = data.numAlumnos ?? existing.numAlumnos;
+            await tx.asignacionAula.create({ data: { examenId: id, aulaId: data.aulaId, numAlumnos, profesorId: responsable } });
+          }
         }
         return tx.examen.update({
           where: { id },
@@ -202,8 +222,6 @@ export class ExamenesService {
         ? `${ex.profesor.usuario.nombre} ${ex.profesor.usuario.apellido}`.trim()
         : '';
 
-    const codigoAula = (ex: any) => ex.aula?.codigo || '';
-
     const serializeExamen = (e: any) => ({
       id: e.id,
       codigo: e.codigo,
@@ -244,21 +262,23 @@ export class ExamenesService {
       }
     }
 
-    // 2) Conflicto de AULA — misma aulaId, misma fecha, misma hora
+    // 2) Conflicto de AULA — más de dos exámenes en un aula, a la misma fecha y hora (RP-06)
     const groupsAula = new Map<string, any[]>();
     for (const ex of examenes) {
-      if (!ex.aulaId) continue;
-      const key = `${ex.aulaId}|${formatFecha(new Date(ex.fecha))}|${ex.hora}`;
-      if (!groupsAula.has(key)) groupsAula.set(key, []);
-      groupsAula.get(key)!.push(ex);
+      const aulas = ex.aulas.length ? ex.aulas.map((a) => ({ id: a.aulaId, codigo: a.aula.codigo })) : ex.aula ? [ex.aula] : [];
+      for (const { id, codigo } of aulas) {
+        const key = `${codigo}|${id}|${formatFecha(new Date(ex.fecha))}|${ex.hora}`;
+        if (!groupsAula.has(key)) groupsAula.set(key, []);
+        groupsAula.get(key)!.push(ex);
+      }
     }
-    for (const [, group] of groupsAula) {
-      if (group.length >= 2) {
+    for (const [key, group] of groupsAula) {
+      if (group.length > EXAMENES_POR_AULA) {
         const fecha = formatFecha(new Date(group[0].fecha));
         conflictos.push({
           id: nextId++,
           tipo: 'Aula',
-          detalle: `Aula ${codigoAula(group[0])} usada por ${group.length} exámenes`,
+          detalle: `Aula ${key.split('|')[0]} usada por ${group.length} exámenes`,
           estado: 'Pendiente',
           examenes: group.map(serializeExamen),
           fecha,
@@ -324,100 +344,6 @@ export class ExamenesService {
     return conflictos;
   }
 
-  async generarCalendario() {
-    // 1) Obtener todos los exámenes registrados, ya ordenados cronológicamente,
-    //    con sus relaciones reales (profesor + aula). Sin campos de texto quemados.
-    const examenes = await this.prisma.examen.findMany({
-      where: { fecha: { not: null } },
-      orderBy: [{ fecha: 'asc' }, { hora: 'asc' }],
-      include: examenInclude,
-    });
-
-    // 2) Validar conflictos reutilizando la lógica ya existente.
-    const conflictos = await this.findConflictos();
-
-    const formatFecha = (d: Date) => {
-      const day = String(d.getUTCDate()).padStart(2, '0');
-      const month = String(d.getUTCMonth() + 1).padStart(2, '0');
-      const year = d.getUTCFullYear();
-      return `${year}-${month}-${day}`;
-    };
-
-    const nombreProfesor = (ex: any) =>
-      ex.profesor?.usuario
-        ? `${ex.profesor.usuario.nombre} ${ex.profesor.usuario.apellido}`.trim()
-        : '';
-
-    const codigoAula = (ex: any) => ex.aula?.codigo || '';
-
-    // 3) Indexar qué exámenes están involucrados en algún conflicto y de qué tipo.
-    const tiposPorExamen = new Map<string, Set<string>>();
-    for (const c of conflictos) {
-      for (const ex of c.examenes) {
-        if (!tiposPorExamen.has(ex.id)) tiposPorExamen.set(ex.id, new Set());
-        tiposPorExamen.get(ex.id)!.add(c.tipo);
-      }
-    }
-
-    // 4) Consolidar la información lista para visualización (resolviendo profesor y aula reales).
-    const examenesCalendario = examenes.map((e) => {
-      const tipos = Array.from(tiposPorExamen.get(e.id) || []);
-      return {
-        id: e.id,
-        codigo: e.codigo,
-        asignatura: e.asignatura,
-        fecha: formatFecha(new Date(e.fecha)),
-        hora: e.hora,
-        aula: codigoAula(e),
-        aulaId: e.aulaId,
-        profesor: nombreProfesor(e),
-        profesorId: e.profesorId,
-        tieneConflicto: tipos.length > 0,
-        tiposConflicto: tipos,
-      };
-    });
-
-    // 5) Métricas de datos procesados y resumen de la generación.
-    const [grados, asignaturas, profesores, aulas, estudiantes] = await Promise.all([
-      this.prisma.grado.count(),
-      this.prisma.asignatura.count(),
-      this.prisma.profesor.count(),
-      this.prisma.aula.count(),
-      this.prisma.alumno.count(),
-    ]);
-
-    const conProfesor = examenesCalendario.filter((e) => !!e.profesorId).length;
-    const conAula = examenesCalendario.filter((e) => !!e.aulaId).length;
-    const completos = examenesCalendario.filter((e) => !!e.profesorId && !!e.aulaId).length;
-
-    // 6) Validar los requisitos mínimos reales para poder generar un calendario:
-    //    debe existir al menos un examen, un aula y un profesor en el sistema.
-    const requisitos = [
-      { nombre: 'Exámenes', actual: examenesCalendario.length, minimo: 1, cumple: examenesCalendario.length >= 1 },
-      { nombre: 'Aulas', actual: aulas, minimo: 1, cumple: aulas >= 1 },
-      { nombre: 'Profesores', actual: profesores, minimo: 1, cumple: profesores >= 1 },
-    ];
-    const datosSuficientes = requisitos.every((r) => r.cumple);
-
-    return {
-      datosSuficientes,
-      requisitos,
-      generadoEn: new Date().toISOString(),
-      datosProcesados: { grados, asignaturas, profesores, aulas, estudiantes },
-      resumen: {
-        totalExamenes: examenesCalendario.length,
-        completos,
-        conProfesor,
-        conAula,
-        sinProfesor: examenesCalendario.length - conProfesor,
-        sinAula: examenesCalendario.length - conAula,
-        totalConflictos: conflictos.length,
-      },
-      examenes: examenesCalendario,
-      conflictos,
-    };
-  }
-
   // Consolida el calendario actual (exámenes ordenados cronológicamente con sus
   // relaciones reales de profesor/aula) y marca los implicados en conflictos.
   // Reutilizado por consultarCalendario() y descargarCalendario().
@@ -439,7 +365,6 @@ export class ExamenesService {
       ex.profesor?.usuario
         ? `${ex.profesor.usuario.nombre} ${ex.profesor.usuario.apellido}`.trim()
         : '';
-    const codigoAula = (ex: any) => ex.aula?.codigo || '';
 
     const tiposPorExamen = new Map<string, Set<string>>();
     for (const c of conflictos) {
@@ -597,228 +522,6 @@ export class ExamenesService {
       content,
       filename: 'calendario-examenes.csv',
       contentType: 'text/csv; charset=utf-8',
-    };
-  }
-
-  // ===== Generación AUTOMÁTICA del calendario =====
-  // Asigna fecha, hora, aula y profesor a cada examen respetando:
-  //  - Separación: dos exámenes de la misma cohorte (grado + año) no pueden caer
-  //    el mismo día ni en días consecutivos (>= 1 día libre entre ellos).
-  //  - Aforo: el aula asignada tiene capacidad >= alumnos matriculados.
-  //  - Sin doble reserva: una misma aula o un mismo profesor no se usan dos veces
-  //    en el mismo (fecha, hora).
-  //  - Profesor: tomado de ProfesorAsignatura (quien imparte esa asignatura).
-  // Es un heurístico greedy (exámenes con más matriculados primero). Los exámenes
-  // que no encajan se devuelven en `noAsignados` con su motivo; nunca se produce
-  // un horario inválido. Persiste las asignaciones en BD.
-  private formatFechaISO(d: Date): string {
-    const day = String(d.getUTCDate()).padStart(2, '0');
-    const month = String(d.getUTCMonth() + 1).padStart(2, '0');
-    return `${d.getUTCFullYear()}-${month}-${day}`;
-  }
-
-  private proximoDiaHabilUTC(): Date {
-    const hoy = new Date();
-    const d = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), hoy.getUTCDate()));
-    // Avanzar hasta el próximo lunes (o quedarse si ya es día hábil futuro).
-    while (d.getUTCDay() === 0 || d.getUTCDay() === 6) {
-      d.setUTCDate(d.getUTCDate() + 1);
-    }
-    return d;
-  }
-
-  async generarCalendarioAutomatico(opts: {
-    fechaInicio?: string;
-    horizonteDias?: number;
-    franjas?: string[];
-    separacionDias?: number;
-  } = {}) {
-    const franjas = opts.franjas && opts.franjas.length
-      ? opts.franjas
-      : ['08:30', '11:30', '14:30', '17:30'];
-    const separacionDias = opts.separacionDias ?? 1;
-    const horizonteDias = opts.horizonteDias ?? 120;
-    const baseInicio = opts.fechaInicio
-      ? new Date(opts.fechaInicio + 'T00:00:00Z')
-      : this.proximoDiaHabilUTC();
-
-    // 1) Cargar datos
-    const examenes = await this.prisma.examen.findMany({ include: examenInclude });
-    const asignaturas = await this.prisma.asignatura.findMany({
-      select: { id: true, nombre: true, codigo: true, gradoId: true, anio: true },
-    });
-    const aulas = await this.prisma.aula.findMany({ where: { virtual: false }, orderBy: { capacidad: 'asc' } });
-    const profAsig = await this.prisma.profesorAsignatura.findMany({
-      select: { profesorId: true, asignaturaId: true },
-    });
-    const todosProfesores = (
-      await this.prisma.profesor.findMany({ select: { id: true } })
-    ).map((x) => x.id);
-    const matriculasGrouped = await this.prisma.matricula.groupBy({
-      by: ['asignaturaId'],
-      _count: { _all: true },
-    });
-
-    // 2) Índices auxiliares
-    const norm = (s: string) => (s || '').trim().toLowerCase();
-    const asigByKey = new Map<string, (typeof asignaturas)[number]>();
-    for (const a of asignaturas) {
-      asigByKey.set(norm(a.nombre), a);
-      asigByKey.set(norm(a.codigo), a);
-    }
-    const matriCount = new Map<string, number>();
-    for (const m of matriculasGrouped) matriCount.set(m.asignaturaId, m._count._all);
-    const profesoresPorAsignatura = new Map<string, string[]>();
-    for (const pa of profAsig) {
-      if (!profesoresPorAsignatura.has(pa.asignaturaId)) {
-        profesoresPorAsignatura.set(pa.asignaturaId, []);
-      }
-      profesoresPorAsignatura.get(pa.asignaturaId)!.push(pa.profesorId);
-    }
-
-    // 3) Construir slots (días hábiles L-V × franjas), en orden cronológico
-    const slots: { fecha: string; hora: string; dayNum: number }[] = [];
-    for (let i = 0; i < horizonteDias; i++) {
-      const d = new Date(baseInicio);
-      d.setUTCDate(d.getUTCDate() + i);
-      const dow = d.getUTCDay();
-      if (dow === 0 || dow === 6) continue; // saltar fines de semana
-      const fecha = this.formatFechaISO(d);
-      const dayNum = Math.floor(d.getTime() / 86400000); // índice absoluto de día
-      for (const hora of franjas) slots.push({ fecha, hora, dayNum });
-    }
-
-    // 4) Preparar exámenes con metadatos (cohorte, aforo, profesores candidatos)
-    const prep = examenes.map((e) => {
-      const a = asigByKey.get(norm(e.asignatura));
-      const enrolled = a ? matriCount.get(a.id) || 0 : 0;
-      const cohorte = a ? `${a.gradoId}|${a.anio}` : `SIN|${e.id}`;
-      const candidatos = a ? profesoresPorAsignatura.get(a.id) || [] : [];
-      return { e, enrolled, cohorte, candidatos };
-    });
-    // Más matriculados primero (más difíciles de ubicar por aforo).
-    prep.sort((x, y) => y.enrolled - x.enrolled);
-
-    // 5) Estado de ocupación
-    const aulaOcupada = new Set<string>(); // `${aulaId}|${fecha}|${hora}`
-    const profOcupado = new Set<string>(); // `${profId}|${fecha}|${hora}`
-    const cohorteDias = new Map<string, number[]>(); // cohorte -> días asignados
-
-    const capacidadMaxima = aulas.length ? aulas[aulas.length - 1].capacidad : 0;
-    const asignados: any[] = [];
-    const noAsignados: { codigo: string; asignatura: string; motivo: string }[] = [];
-
-    // 6) Asignación greedy
-    for (const item of prep) {
-      const { e, enrolled, cohorte, candidatos } = item;
-
-      const aulasAptas = aulas.filter((au) => au.capacidad >= enrolled);
-      if (enrolled > 0 && aulasAptas.length === 0) {
-        noAsignados.push({
-          codigo: e.codigo,
-          asignatura: e.asignatura,
-          motivo: `Aforo insuficiente: ${enrolled} matriculados superan la mayor aula (${capacidadMaxima}). El reparto multi-aula no está soportado.`,
-        });
-        continue;
-      }
-      const aulasCandidatas = aulasAptas.length ? aulasAptas : aulas;
-
-      // Selección de profesor (opción c): prioriza el profesor asignado a mano
-      // (si está libre), luego un docente de la asignatura, y como último recurso
-      // cualquier profesor libre. Devuelve null solo si no hay ninguno libre.
-      const elegirProfesor = (slot: { fecha: string; hora: string }): string | null => {
-        const libre = (p: string) => !profOcupado.has(`${p}|${slot.fecha}|${slot.hora}`);
-        if (e.profesorId && libre(e.profesorId)) return e.profesorId;
-        const docente = candidatos.find((p) => libre(p));
-        if (docente) return docente;
-        const cualquiera = todosProfesores.find((p) => libre(p));
-        return cualquiera || null;
-      };
-
-      type Slot = (typeof slots)[number];
-      type Aula = (typeof aulas)[number];
-      let elegido: { slot: Slot; aula: Aula; profId: string } | null = null;
-      let fallback: { slot: Slot; aula: Aula } | null = null; // sin profesor libre
-
-      for (const slot of slots) {
-        // 6a) Separación de la cohorte (no mismo día ni consecutivos)
-        const dias = cohorteDias.get(cohorte) || [];
-        if (dias.some((dn) => Math.abs(dn - slot.dayNum) <= separacionDias)) continue;
-
-        // 6b) Aula libre con aforo suficiente (best-fit: menor capacidad primero)
-        const aula = aulasCandidatas.find(
-          (au) => !aulaOcupada.has(`${au.id}|${slot.fecha}|${slot.hora}`),
-        );
-        if (!aula) continue;
-
-        // 6c) Profesor por prioridad; preferimos un slot donde haya profesor.
-        const profId = elegirProfesor(slot);
-        if (profId) {
-          elegido = { slot, aula, profId };
-          break;
-        }
-        if (!fallback) fallback = { slot, aula };
-      }
-
-      // Si ningún slot permitió profesor, usamos el primer slot válido sin profesor.
-      const destino = elegido
-        ? elegido
-        : fallback
-          ? { ...fallback, profId: null as string | null }
-          : null;
-
-      if (!destino) {
-        noAsignados.push({
-          codigo: e.codigo,
-          asignatura: e.asignatura,
-          motivo:
-            'No se encontró un hueco que cumpla la separación de días y la disponibilidad de aula dentro del horizonte.',
-        });
-        continue;
-      }
-
-      // 6d) Asignar y persistir
-      await this.prisma.examen.update({
-        where: { id: e.id },
-        data: {
-          fecha: new Date(destino.slot.fecha + 'T00:00:00Z'),
-          hora: destino.slot.hora,
-          aulaId: destino.aula.id,
-          profesorId: destino.profId,
-        },
-      });
-      aulaOcupada.add(`${destino.aula.id}|${destino.slot.fecha}|${destino.slot.hora}`);
-      if (destino.profId) {
-        profOcupado.add(`${destino.profId}|${destino.slot.fecha}|${destino.slot.hora}`);
-      }
-      if (!cohorteDias.has(cohorte)) cohorteDias.set(cohorte, []);
-      cohorteDias.get(cohorte)!.push(destino.slot.dayNum);
-      asignados.push({
-        codigo: e.codigo,
-        asignatura: e.asignatura,
-        fecha: destino.slot.fecha,
-        hora: destino.slot.hora,
-        aula: destino.aula.codigo,
-        sinProfesor: !destino.profId,
-      });
-    }
-
-    // 7) Resultado consolidado (reutiliza la lógica existente sobre los datos ya persistidos)
-    const consolidado = await this.generarCalendario();
-    return {
-      ...consolidado,
-      generacion: {
-        parametros: {
-          fechaInicio: this.formatFechaISO(baseInicio),
-          horizonteDias,
-          franjas,
-          separacionDias,
-        },
-        totalProcesados: prep.length,
-        asignados: asignados.length,
-        noAsignados,
-        detalleAsignados: asignados,
-      },
     };
   }
 }

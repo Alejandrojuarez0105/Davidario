@@ -21,17 +21,6 @@ export class ExamenesController {
     return this.examenesService.findConflictos();
   }
 
-  @Get('calendario/generar')
-  async generarCalendario() {
-    try {
-      return await this.examenesService.generarCalendario();
-    } catch (err: any) {
-      throw new InternalServerErrorException(
-        err?.message || 'Error al generar el calendario de exámenes',
-      );
-    }
-  }
-
   @Get('calendario/descargar')
   async descargarCalendario(@Query() query: any, @Res() res: Response) {
     try {
@@ -64,18 +53,6 @@ export class ExamenesController {
     } catch (err: any) {
       throw new InternalServerErrorException(
         err?.message || 'Error al consultar el calendario de exámenes',
-      );
-    }
-  }
-
-  @Post('calendario/generar-automatico')
-  @HttpCode(HttpStatus.OK)
-  async generarCalendarioAutomatico(@Body() body: any) {
-    try {
-      return await this.examenesService.generarCalendarioAutomatico(body || {});
-    } catch (err: any) {
-      throw new InternalServerErrorException(
-        err?.message || 'Error al generar automáticamente el calendario',
       );
     }
   }

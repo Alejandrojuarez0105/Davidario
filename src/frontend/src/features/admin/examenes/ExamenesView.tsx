@@ -70,7 +70,8 @@ const ExamenesView: React.FC = () => {
     const asignatura = cohorteDe(e.asignatura);
     return asignatura ? `${asignatura.grado.codigo} ${asignatura.anio}º` : '';
   };
-  const codigoAula = (e: typeof examenes[number]) => e.aula?.codigo || '';
+  const codigoAula = (e: typeof examenes[number]) =>
+    e.aulas.length > 0 ? e.aulas.map((a) => a.aula.codigo).join(', ') : e.aula?.codigo || '';
 
   const examenesFiltrados = examenes.filter((examen) =>
     coincide(busqueda, examen.codigo, examen.asignatura, cohortesDe(examen), nombreProfesor(examen), codigoAula(examen))

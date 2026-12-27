@@ -280,7 +280,7 @@ const EditarExamenView: React.FC = () => {
 
         <div style={{ background: '#e7f3ff', padding: '12px 15px', margin: '20px 0', borderLeft: '4px solid #2d89ef', fontSize: '14px', fontStyle: 'italic', color: '#2c3e50' }}>
           {formData.fecha
-            ? <>📌 El examen está programado en el aula <strong>{aulaActual?.codigo || 'N/A'}</strong>.</>
+            ? <>📌 El examen está programado en el aula <strong>{aulaActual?.codigo || 'N/A'}</strong>.{examenOriginal && examenOriginal.aulas.length > 1 && ` Usa ${examenOriginal.aulas.length} aulas (${examenOriginal.aulas.map((a) => a.aula.codigo).join(', ')}): si elige otra, solo tendrá esa.`}</>
             : <>📌 El examen todavía no tiene fecha: se la pondrá el generador del calendario.</>}
         </div>
 

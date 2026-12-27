@@ -31,6 +31,8 @@ export interface Examen {
   aulaId: string | null;
   profesor: ExamenProfesorRel | null;
   aula: ExamenAulaRel | null;
+  // Aulas repartidas por el generador. Vacío en los exámenes creados a mano
+  aulas: { aulaId: string; numAlumnos: number; aula: { codigo: string } }[];
   numAlumnos: number;
   // Todos los del examen, incluido el responsable (profesor)
   profesores: { profesor: { id: string; usuario: { nombre: string; apellido: string } } }[];
@@ -83,18 +85,8 @@ export const examenesService = {
     return response.data;
   },
 
-  async generarCalendario(): Promise<CalendarioGenerado> {
-    const response = await api.get('/examenes/calendario/generar');
-    return response.data;
-  },
-
   async consultarCalendario(): Promise<CalendarioConsulta> {
     const response = await api.get('/examenes/calendario');
-    return response.data;
-  },
-
-  async generarCalendarioAutomatico(opts: GenerarAutoOpciones = {}): Promise<CalendarioAutoGenerado> {
-    const response = await api.post('/examenes/calendario/generar-automatico', opts);
     return response.data;
   },
 
@@ -149,13 +141,6 @@ export interface CalendarioExamen {
   tiposConflicto: string[];
 }
 
-export interface RequisitoCalendario {
-  nombre: string;
-  actual: number;
-  minimo: number;
-  cumple: boolean;
-}
-
 export interface CalendarioConsulta {
   generadoEn: string;
   resumen: {
@@ -175,57 +160,4 @@ export interface DescargaOpciones {
   fechaInicio?: string;
   fechaFin?: string;
   formato?: 'csv' | 'pdf';
-}
-
-export interface CalendarioGenerado {
-  datosSuficientes: boolean;
-  requisitos: RequisitoCalendario[];
-  generadoEn: string;
-  datosProcesados: {
-    grados: number;
-    asignaturas: number;
-    profesores: number;
-    aulas: number;
-    estudiantes: number;
-  };
-  resumen: {
-    totalExamenes: number;
-    completos: number;
-    conProfesor: number;
-    conAula: number;
-    sinProfesor: number;
-    sinAula: number;
-    totalConflictos: number;
-  };
-  examenes: CalendarioExamen[];
-  conflictos: ConflictoExamen[];
-}
-
-export interface GenerarAutoOpciones {
-  fechaInicio?: string;
-  horizonteDias?: number;
-  franjas?: string[];
-  separacionDias?: number;
-}
-
-export interface CalendarioAutoGenerado extends CalendarioGenerado {
-  generacion: {
-    parametros: {
-      fechaInicio: string;
-      horizonteDias: number;
-      franjas: string[];
-      separacionDias: number;
-    };
-    totalProcesados: number;
-    asignados: number;
-    noAsignados: { codigo: string; asignatura: string; motivo: string }[];
-    detalleAsignados: {
-      codigo: string;
-      asignatura: string;
-      fecha: string;
-      hora: string;
-      aula: string;
-      sinProfesor: boolean;
-    }[];
-  };
 }
