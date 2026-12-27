@@ -29,6 +29,7 @@ const DESCRIPCION: Record<Incumplimiento['regla'], string> = {
   'RP-09': 'a la misma hora hay otro examen del mismo grado y curso',
   'RP-10': 'el mismo día hay otro examen del mismo grado y curso',
   'RP-14': 'algún profesor ya tiene otro examen a esa hora',
+  'RP-24': 'los exámenes de máster son los únicos de su día',
 };
 
 // Coloca los exámenes de una convocatoria: primero los más difíciles, cada uno en el
@@ -84,15 +85,15 @@ export class MotorDeGeneracion {
     return { colocados: this.colocados, sinAsignar, sinDiaLibre: this.validador.avisosDiaLibre(this.colocados) };
   }
 
-  // Los de ordenadores, que tienen menos aulas, y los de máster, con una sola hora;
-  // después, más grupos, más alumnos y
+  // Los de máster, que necesitan un día entero, y los de ordenadores, que tienen menos
+  // aulas; después, más grupos, más alumnos y
   // menos días donde elegir. El código desempata.
   private porDificultad(examenes: ExamenPlanificable[]): ExamenPlanificable[] {
     const dias = new Map(examenes.map((e) => [e, this.validador.diasDisponibles(e, this.habiles).length]));
     return [...examenes].sort(
       (a, b) =>
-        Number(!!b.ordenadores) - Number(!!a.ordenadores) ||
         Number(!!b.master) - Number(!!a.master) ||
+        Number(!!b.ordenadores) - Number(!!a.ordenadores) ||
         b.grupos.length - a.grupos.length ||
         b.numAlumnos - a.numAlumnos ||
         dias.get(a) - dias.get(b) ||
@@ -124,10 +125,13 @@ export class MotorDeGeneracion {
       (n, c) => n + (c.examen === examen ? 0 : this.validador.gruposSinDiaLibre(examen, colocado, c).length),
       0,
     );
+    // Los de máster, al final, para dejar libres los primeros días
+    const orden = this.habiles.indexOf(fecha);
+    const dias = examen.master ? this.habiles.length - 1 - orden : orden;
     return (
       this.pesos.sinDiaLibre * sinDiaLibre +
       this.pesos.aulaAdicional * (aulas.length - 1) +
-      this.pesos.porDia * this.habiles.indexOf(fecha)
+      this.pesos.porDia * dias
     );
   }
 

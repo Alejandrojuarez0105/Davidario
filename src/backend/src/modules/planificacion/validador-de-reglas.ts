@@ -5,7 +5,7 @@ import { ConvocatoriaPlanificable, ExamenColocado, ExamenPlanificable, Hueco, Si
 const MINUTOS_DE_EXAMEN = 90;
 
 export interface Incumplimiento {
-  regla: 'RP-09' | 'RP-10' | 'RP-14';
+  regla: 'RP-09' | 'RP-10' | 'RP-14' | 'RP-24';
   con: ExamenPlanificable;
   grupo?: string;
 }
@@ -49,6 +49,7 @@ export class ValidadorDeReglas {
     if (hueco.fecha !== otro.fecha) return null;
     const simultaneos = coinciden(hueco, otro);
     const con = otro.examen;
+    if (examen.master || con.master) return { regla: 'RP-24', con };
     if (simultaneos && examen.profesorIds.some((p) => con.profesorIds.includes(p))) return { regla: 'RP-14', con };
     const grupo = this.gruposComunes(examen, con).find((g) => !g.ambasOptativas);
     return grupo ? { regla: simultaneos ? 'RP-09' : 'RP-10', con, grupo: grupo.nombre } : null;

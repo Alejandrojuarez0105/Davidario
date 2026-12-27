@@ -33,7 +33,7 @@ export interface ExamenPlanificable {
   ordenadores?: boolean;
   // Grupos que pasan uno detrás de otro por las mismas aulas
   turnos?: number;
-  // De un máster: solo a las 17:30 y sin compartir el aula, que se puede llenar entera
+  // De un máster: a las 17:30, sin ningún otro examen ese día y con el aula entera
   master?: boolean;
   // Aula virtual, si es un examen en línea
   aulaVirtualId?: string;

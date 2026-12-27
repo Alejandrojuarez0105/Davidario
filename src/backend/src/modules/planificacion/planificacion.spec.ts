@@ -63,17 +63,17 @@ function comprobar(r: ResultadoGeneracion, aulas: AulaPlanificable[]) {
       }
     }
   }
-  for (const [clave, codigos] of ocupacion) {
-    const deMaster = codigos.some((c) => de(r, c).examen.master);
-    assert.ok(codigos.length <= (deMaster ? 1 : 2), `${clave}: ${codigos}`);
+  for (const [clave, codigos] of ocupacion) assert.ok(codigos.length <= 2, `${clave}: ${codigos}`);
+  for (const c of r.colocados.filter((x) => x.examen.master)) {
+    assert.equal(c.hora, '17:30');
+    assert.equal(r.colocados.filter((x) => x.fecha === c.fecha).length, 1, `${c.examen.codigo} no va solo`);
   }
-  for (const c of r.colocados) assert.ok(!c.examen.master || c.hora === '17:30', `${c.examen.codigo} a las ${c.hora}`);
 }
 
 describe('Exámenes de máster', () => {
   const master = (codigo: string) => examen(codigo, { numAlumnos: 64, grupos: [ob('MX 1')], master: true });
 
-  it('van a las 17:30, en días distintos, con su profesor y en un aula para ellos solos', () => {
+  it('van a las 17:30, solos en su día, con su profesor y al final de la convocatoria', () => {
     const r = generar([
       ...['M1', 'M2', 'M3'].map(master),
       ...Array.from({ length: 40 }, (_, i) => examen(`E${i}`, { grupos: [ob(`G${i} 1`)], numAlumnos: 40 })),
@@ -81,16 +81,16 @@ describe('Exámenes de máster', () => {
     comprobar(r, AULAS);
     assert.equal(r.sinAsignar.length, 0);
     const colocados = ['M1', 'M2', 'M3'].map((c) => de(r, c));
-    assert.equal(new Set(colocados.map((c) => c.fecha)).size, 3);
+    assert.deepEqual(colocados.map((c) => c.fecha).sort(), ['2027-01-18', '2027-01-20', '2027-01-22']);
     for (const c of colocados) {
       assert.deepEqual(c.aulas.map((a) => [a.numAlumnos, a.profesorId]), [[64, `prof-${c.examen.codigo}`]]);
     }
   });
 
-  it('ningún otro examen entra en su aula, aunque sobre sitio', () => {
-    const c = convocatoria({ ...unDia, franjas: ['17:30'] });
-    const r = generar([{ ...master('M1'), numAlumnos: 30 }, examen('A')], c, [aula('G1', 80)]);
+  it('ningún otro examen va el mismo día, ni a otra hora ni en otra aula', () => {
+    const r = generar([master('M1'), examen('A')], convocatoria(unDia));
     assert.deepEqual(r.sinAsignar.map((s) => s.examen.codigo), ['A']);
+    assert.match(r.sinAsignar[0].motivo, /RP-24/);
   });
 
   it('sin franja de las 17:30, queda sin asignar y dice por qué', () => {
