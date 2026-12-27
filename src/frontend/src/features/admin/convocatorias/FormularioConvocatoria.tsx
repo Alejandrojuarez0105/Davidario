@@ -126,7 +126,7 @@ const FormularioConvocatoria: React.FC<Props> = ({ titulo, datos, onDatos, aviso
 
         <div style={seccion}>
           <div style={etiqueta}>📅 Fechas propias de un curso</div>
-          <p style={ayuda}>Solo para los cursos de grado con un periodo distinto, por ejemplo 4.º en la primera semana.</p>
+          <p style={ayuda}>Solo para los cursos de grado con un periodo distinto, por ejemplo 4.º en la primera semana. Los exámenes de Inglés no las siguen, porque los comparten muchos grados.</p>
           {datos.ventanas.map((v) => (
             <div key={v.curso} style={{ ...linea, marginBottom: '10px' }}>
               <strong style={{ width: '90px' }}>{v.curso}.º curso</strong>

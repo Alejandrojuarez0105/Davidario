@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { EstadoConvocatoria, EstadoExamen, Prisma, TipoAsignatura, TipoTitulacion } from '@prisma/client';
 import { PrismaService } from '../../common/prisma.service';
+import { normalizar } from '../../common/texto';
 import { aTexto } from '../convocatorias/periodo';
 import { MotorDeGeneracion } from '../planificacion/motor-de-generacion';
 import { ConvocatoriaPlanificable, ExamenPlanificable, ResultadoGeneracion } from '../planificacion/tipos';
@@ -16,6 +17,15 @@ type ExamenCompleto = Prisma.ExamenGetPayload<{ include: typeof INCLUDE_EXAMEN }
 
 // Mínimos para generar, los del prototipo de generarCalendario().
 const MINIMOS = { grados: 1, asignaturas: 5, profesores: 3, aulas: 2, examenes: 1 };
+
+// En estos grados se elige francés o alemán el primer año y se mantiene hasta el final.
+const GRADOS_CON_IDIOMA = ['GTI', 'GLA', 'GTEL'];
+
+function idiomaDe(nombre: string) {
+  const [frances, aleman] = ['frances', 'aleman'].map((idioma) => normalizar(nombre).includes(idioma));
+  if (frances === aleman) return undefined;
+  return frances ? 'francés' : 'alemán';
+}
 
 @Injectable()
 export class CalendarioService {
@@ -113,7 +123,10 @@ export class CalendarioService {
         // En un máster, tampoco dos optativas comparten día
         const optativa = plan?.tipo === TipoAsignatura.OPTATIVA && grado.tipo !== TipoTitulacion.MASTER;
         // Si alguna de sus asignaturas es obligatoria para el grupo, el examen también
-        grupos.set(nombre, { nombre, curso, optativa: optativa && (grupos.get(nombre)?.optativa ?? true) });
+        const idioma = GRADOS_CON_IDIOMA.includes(grado.codigo)
+          ? idiomaDe(e.nombre ?? plan?.nombre ?? asignatura.nombre)
+          : undefined;
+        grupos.set(nombre, { nombre, curso, optativa: optativa && (grupos.get(nombre)?.optativa ?? true), idioma });
       }
     }
     const fijo = e.fecha && e.hora && (e.horaEspecial || e.estado === EstadoExamen.CONFIRMADO);
@@ -126,6 +139,7 @@ export class CalendarioService {
       ordenadores: e.ordenadores,
       turnos: e.turnos,
       master: e.asignaturas.some((a) => a.titulaciones.some((t) => t.grado.tipo === TipoTitulacion.MASTER)),
+      sinFechasDeCurso: e.asignaturas.some((a) => normalizar(a.asignatura.nombre).startsWith('ingles')),
       grupos: [...grupos.values()],
       profesorIds: [...ids.filter((id) => id === e.profesorId), ...ids.filter((id) => id !== e.profesorId)],
       aulaVirtualId: e.aulas.find((a) => a.aula.virtual)?.aulaId,

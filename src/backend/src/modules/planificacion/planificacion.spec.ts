@@ -58,7 +58,7 @@ function comprobar(r: ResultadoGeneracion, aulas: AulaPlanificable[]) {
       }
       if (a.examen.asignaturaIds.some((x) => b.examen.asignaturaIds.includes(x))) continue;
       for (const g of a.examen.grupos) {
-        const h = b.examen.grupos.find((x) => x.nombre === g.nombre);
+        const h = b.examen.grupos.find((x) => x.nombre === g.nombre && !(x.idioma && g.idioma && x.idioma !== g.idioma));
         assert.ok(!h || (g.optativa && h.optativa), `${g.nombre} con dos exámenes el ${a.fecha}`);
       }
     }
@@ -69,6 +69,32 @@ function comprobar(r: ResultadoGeneracion, aulas: AulaPlanificable[]) {
     assert.equal(r.colocados.filter((x) => x.fecha === c.fecha).length, 1, `${c.examen.codigo} no va solo`);
   }
 }
+
+describe('Idiomas', () => {
+  const grupo = (idioma?: 'francés' | 'alemán') => ({ grupos: [{ ...ob('GT 4'), idioma }] });
+
+  it('francés y alemán del mismo grupo pueden coincidir y no cuentan como días seguidos', () => {
+    const r = generar([examen('FR', grupo('francés')), examen('DE', grupo('alemán'))], convocatoria(unDia));
+    comprobar(r, AULAS);
+    assert.equal(r.sinAsignar.length, 0);
+    const dos = generar([examen('FR', grupo('francés')), examen('DE', grupo('alemán'))], convocatoria({ fechaFin: '2027-01-12' }));
+    assert.equal(dos.sinDiaLibre.length, 0);
+  });
+
+  it('dos del mismo idioma, o uno de idioma y otro común, no van el mismo día', () => {
+    for (const otro of ['francés', undefined] as const) {
+      const r = generar([examen('FR', grupo('francés')), examen('B', grupo(otro))], convocatoria(unDia));
+      assert.equal(r.sinAsignar.length, 1);
+    }
+  });
+
+  it('los de Inglés no siguen las fechas propias de un curso', () => {
+    const ventanas = [{ curso: 4, fechaInicio: '2027-01-11', fechaFin: '2027-01-11', exigeDiaLibre: false }];
+    const r = generar([examen('A', grupo()), examen('IN', { ...grupo(), sinFechasDeCurso: true })], convocatoria({ ventanas }));
+    assert.equal(de(r, 'A').fecha, '2027-01-11');
+    assert.ok(de(r, 'IN').fecha > '2027-01-11');
+  });
+});
 
 describe('Exámenes de máster', () => {
   const master = (codigo: string) => examen(codigo, { numAlumnos: 64, grupos: [ob('MX 1')], master: true });

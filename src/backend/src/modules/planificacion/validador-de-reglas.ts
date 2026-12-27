@@ -49,6 +49,7 @@ export class ValidadorDeReglas {
   // son aparte: no le afectan las de los cursos de grado.
   diasDisponibles(examen: ExamenPlanificable): string[] {
     if (examen.master) return this.deMaster;
+    if (examen.sinFechasDeCurso) return this.deGrado;
     const ventanas = this.convocatoria.ventanas.filter((v) => examen.grupos.some((g) => g.curso === v.curso));
     return this.deGrado.filter((d) => ventanas.every((v) => d >= v.fechaInicio && d <= v.fechaFin));
   }
@@ -88,12 +89,14 @@ export class ValidadorDeReglas {
   }
 
   // Un mismo grupo puede tener dos exámenes de la misma asignatura (turnos o grupos en
-  // otro idioma): son alumnos distintos, así que no chocan.
+  // otro idioma): son alumnos distintos, así que no chocan. Tampoco los de francés con los
+  // de alemán.
   private gruposComunes(a: ExamenPlanificable, b: ExamenPlanificable) {
     if (a.asignaturaIds.some((id) => b.asignaturaIds.includes(id))) return [];
     return a.grupos.flatMap((g) => {
       const otro = b.grupos.find((x) => x.nombre === g.nombre);
-      return otro ? [{ nombre: g.nombre, curso: g.curso, ambasOptativas: g.optativa && otro.optativa }] : [];
+      const otroIdioma = g.idioma && otro?.idioma && g.idioma !== otro.idioma;
+      return otro && !otroIdioma ? [{ nombre: g.nombre, curso: g.curso, ambasOptativas: g.optativa && otro.optativa }] : [];
     });
   }
 }

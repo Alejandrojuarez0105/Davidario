@@ -11,6 +11,8 @@ export interface GrupoAfectado {
   nombre: string;
   curso: number;
   optativa: boolean;
+  // Quien estudia francés no estudia alemán: son alumnos distintos del mismo grupo
+  idioma?: 'francés' | 'alemán';
 }
 
 export interface AulaAsignada {
@@ -35,6 +37,8 @@ export interface ExamenPlanificable {
   turnos?: number;
   // De un máster: a las 17:30, sin ningún otro examen ese día y con el aula entera
   master?: boolean;
+  // Los de Inglés los comparten muchos grados: no siguen las fechas propias de un curso
+  sinFechasDeCurso?: boolean;
   // Aula virtual, si es un examen en línea
   aulaVirtualId?: string;
   // Fijado a mano o confirmado: el motor no lo mueve
