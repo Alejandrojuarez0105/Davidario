@@ -51,7 +51,8 @@ const EliminarExamenView: React.FC = () => {
     navigate('/admin/examenes');
   };
 
-  const formatearFecha = (fechaStr: string) => {
+  const formatearFecha = (fechaStr: string | null) => {
+    if (!fechaStr) return 'Sin fecha';
     try {
       const date = new Date(fechaStr);
       const day = String(date.getUTCDate()).padStart(2, '0');

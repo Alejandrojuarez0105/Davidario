@@ -118,6 +118,7 @@ export class ExamenesService {
 
   async findConflictos() {
     const examenes = await this.prisma.examen.findMany({
+      where: { fecha: { not: null } },
       orderBy: [{ fecha: 'asc' }, { hora: 'asc' }],
       include: examenInclude,
     });
@@ -260,6 +261,7 @@ export class ExamenesService {
     // 1) Obtener todos los exámenes registrados, ya ordenados cronológicamente,
     //    con sus relaciones reales (profesor + aula). Sin campos de texto quemados.
     const examenes = await this.prisma.examen.findMany({
+      where: { fecha: { not: null } },
       orderBy: [{ fecha: 'asc' }, { hora: 'asc' }],
       include: examenInclude,
     });
@@ -354,6 +356,7 @@ export class ExamenesService {
   // Reutilizado por consultarCalendario() y descargarCalendario().
   private async buildCalendarioConsolidado() {
     const examenes = await this.prisma.examen.findMany({
+      where: { fecha: { not: null } },
       orderBy: [{ fecha: 'asc' }, { hora: 'asc' }],
       include: examenInclude,
     });

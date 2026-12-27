@@ -24,8 +24,9 @@ export interface Examen {
   id: string;
   codigo: string;
   asignatura: string;
-  fecha: string;
-  hora: string;
+  // Vacías mientras el examen no está colocado
+  fecha: string | null;
+  hora: string | null;
   profesorId: string | null;
   aulaId: string | null;
   profesor: ExamenProfesorRel | null;

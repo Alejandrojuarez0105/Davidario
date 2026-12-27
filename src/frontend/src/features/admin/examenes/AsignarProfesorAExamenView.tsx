@@ -48,7 +48,8 @@ const AsignarProfesorAExamenView: React.FC = () => {
     return { prof, aula };
   };
 
-  const formatearFecha = (fechaStr: string) => {
+  const formatearFecha = (fechaStr: string | null) => {
+    if (!fechaStr) return 'Sin fecha';
     try {
       const date = new Date(fechaStr);
       const day = String(date.getUTCDate()).padStart(2, '0');
@@ -137,7 +138,7 @@ const AsignarProfesorAExamenView: React.FC = () => {
       const { prof, aula } = formatExamenLine(e);
       mensaje += `📖 ${e.codigo} - ${e.asignatura}\n`;
       mensaje += `   👨‍🏫 Profesor: ${prof}\n`;
-      mensaje += `   📅 ${formatearFecha(e.fecha)} ${e.hora} - Aula ${aula}\n\n`;
+      mensaje += `   📅 ${formatearFecha(e.fecha)} ${e.hora ?? ''} - Aula ${aula}\n\n`;
     });
     mensaje += `✅ Total asignaciones: ${asignaciones.length}`;
     alert(mensaje);

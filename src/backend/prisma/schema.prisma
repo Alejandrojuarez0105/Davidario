@@ -73,8 +73,9 @@ model Grado {
   facultad           String?        @db.VarChar(100)
   fechaActualizacion DateTime       @default(now()) @updatedAt @db.Timestamptz
 
-  planes  PlanDeEstudios[]
-  alumnos Alumno[]
+  planes   PlanDeEstudios[]
+  alumnos  Alumno[]
+  examenes ExamenTitulacion[]
 
   // Fase 1: se elimina en la fase 2 (sustituida por planes)
   asignaturas Asignatura[]
@@ -187,23 +188,26 @@ model Profesor {
   codigo       String  @unique @db.VarChar(20)
   departamento String? @db.VarChar(100)
 
-  asignaturas ProfesorAsignatura[]
-  vigilancias AsignacionAula[]
-  examenes    Examen[] // Fase 1: se elimina en la fase 2
-  incidencias IncidenciaHorario[]
+  asignaturas     ProfesorAsignatura[]
+  vigilancias     AsignacionAula[]
+  // Exámenes en los que puede estar: el motor no lo pone en ningún otro
+  examenesPropios ExamenProfesor[]
+  examenes        Examen[] // Fase 1: se elimina en la fase 2
+  incidencias     IncidenciaHorario[]
 }
 
 // Fase 1 (ampliación): convive con las columnas antiguas, que siguen usando los
 // módulos actuales. En la fase 2 se eliminan asignatura, profesorId y aulaId,
-// convocatoriaId pasa a ser obligatorio, fecha y hora pasan a ser opcionales y
-// el código pasa a ser único por convocatoria.
+// convocatoriaId pasa a ser obligatorio y el código pasa a ser único por
+// convocatoria.
 model Examen {
   id               String        @id @default(uuid()) @db.Uuid
   convocatoriaId   String?       @db.Uuid
   convocatoria     Convocatoria? @relation(fields: [convocatoriaId], references: [id], onDelete: Cascade)
   codigo           String        @unique @db.VarChar(30)
-  fecha            DateTime      @db.Date
-  hora             String        @db.VarChar(5)
+  // Vacías las dos mientras el examen no está colocado
+  fecha            DateTime?     @db.Date
+  hora             String?       @db.VarChar(5)
   horaEspecial     Boolean       @default(false)
   numAlumnos       Int           @default(0)
   fechaPublicacion DateTime?     @db.Date
@@ -213,6 +217,7 @@ model Examen {
   fechaCreacion    DateTime      @default(now()) @db.Timestamptz
 
   asignaturas ExamenAsignatura[]
+  profesores  ExamenProfesor[]
   aulas       AsignacionAula[]
   incidencias IncidenciaHorario[]
 
@@ -234,8 +239,36 @@ model ExamenAsignatura {
   asignaturaId String     @db.Uuid
   asignatura   Asignatura @relation(fields: [asignaturaId], references: [id], onDelete: Restrict)
 
+  // Vacío: todas las titulaciones que tienen la asignatura en su plan
+  titulaciones ExamenTitulacion[]
+
   @@id([examenId, asignaturaId])
   @@index([asignaturaId])
+}
+
+// Titulaciones y cursos que hacen el examen, cuando la asignatura se examina por
+// separado según la titulación o en varios turnos.
+model ExamenTitulacion {
+  examenId         String           @db.Uuid
+  asignaturaId     String           @db.Uuid
+  examenAsignatura ExamenAsignatura @relation(fields: [examenId, asignaturaId], references: [examenId, asignaturaId], onDelete: Cascade)
+  gradoId          String           @db.Uuid
+  grado            Grado            @relation(fields: [gradoId], references: [id], onDelete: Restrict)
+  curso            Int              @db.SmallInt
+
+  @@id([examenId, asignaturaId, gradoId, curso])
+  @@index([gradoId, curso])
+}
+
+// Profesores de un examen, antes de repartirlos por aulas.
+model ExamenProfesor {
+  examenId   String   @db.Uuid
+  examen     Examen   @relation(fields: [examenId], references: [id], onDelete: Cascade)
+  profesorId String   @db.Uuid
+  profesor   Profesor @relation(fields: [profesorId], references: [id], onDelete: Cascade)
+
+  @@id([examenId, profesorId])
+  @@index([profesorId])
 }
 
 model AsignacionAula {
@@ -247,6 +280,9 @@ model AsignacionAula {
   numAlumnos Int
   profesorId String?   @db.Uuid
   profesor   Profesor? @relation(fields: [profesorId], references: [id], onDelete: SetNull)
+  // Cuidador sin cuenta (por ejemplo, de secretaría). Sin profesor ni nombre,
+  // el aula está pendiente de cubrir.
+  cuidador   String?   @db.VarChar(100)
 
   @@unique([examenId, aulaId])
   @@index([aulaId])

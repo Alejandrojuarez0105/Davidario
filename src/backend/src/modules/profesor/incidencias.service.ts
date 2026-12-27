@@ -56,8 +56,8 @@ export class IncidenciasService {
             id: i.examen.id,
             codigo: i.examen.codigo,
             asignatura: i.examen.asignatura,
-            fecha: this.formatFecha(new Date(i.examen.fecha)),
-            hora: i.examen.hora,
+            fecha: i.examen.fecha ? this.formatFecha(new Date(i.examen.fecha)) : 'Sin fecha',
+            hora: i.examen.hora ?? '',
             aula: i.examen.aula?.codigo || null,
           }
         : null,

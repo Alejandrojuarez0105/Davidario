@@ -82,6 +82,11 @@ export class GradosService {
       throw new ConflictException(`No se puede eliminar ${grado.codigo}: tiene ${alumnos} alumno(s).`);
     }
 
+    const examenes = await this.prisma.examenTitulacion.count({ where: { gradoId: id } });
+    if (examenes > 0) {
+      throw new ConflictException(`No se puede eliminar ${grado.codigo}: tiene exámenes asignados.`);
+    }
+
     // Fase 1: borrar el grado arrastra las asignaturas que lo tienen como principal.
     // Las que también se imparten en otro grado pasan antes a ese.
     return this.prisma.$transaction(async (tx) => {

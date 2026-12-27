@@ -67,7 +67,8 @@ const ExamenesView: React.FC = () => {
     coincide(busqueda, examen.codigo, examen.asignatura, nombreProfesor(examen), codigoAula(examen))
   );
 
-  const formatearFecha = (fechaStr: string) => {
+  const formatearFecha = (fechaStr: string | null) => {
+    if (!fechaStr) return 'Sin fecha';
     try {
       const date = new Date(fechaStr);
       // Prisma Date fields can be tricky with timezones, 

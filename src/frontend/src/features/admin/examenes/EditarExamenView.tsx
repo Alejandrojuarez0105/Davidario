@@ -41,14 +41,13 @@ const EditarExamenView: React.FC = () => {
         setProfesores(profesoresData);
         setAulas(aulasData);
 
-        const dateObj = new Date(examenData.fecha);
-        const formattedDate = dateObj.toISOString().split('T')[0];
+        const formattedDate = examenData.fecha?.split('T')[0] ?? '';
 
         setFormData({
           codigo: examenData.codigo,
           asignatura: examenData.asignatura,
           fecha: formattedDate,
-          hora: examenData.hora,
+          hora: examenData.hora ?? '',
           aulaId: examenData.aulaId || '',
           profesorId: examenData.profesorId || '',
         });
@@ -64,7 +63,7 @@ const EditarExamenView: React.FC = () => {
 
   const franjas = useFranjas(formData.fecha);
   // Un examen puede tener una hora especial: la suya se conserva como opción.
-  const horas = examenOriginal ? [...new Set([...franjas, examenOriginal.hora])].sort() : franjas;
+  const horas = examenOriginal ? [...new Set([...franjas, ...(examenOriginal.hora ? [examenOriginal.hora] : [])])].sort() : franjas;
 
   // Al cambiar la fecha puede cambiar la convocatoria y, con ella, las franjas.
   const horaDisponible = !examenOriginal || !formData.hora || horas.includes(formData.hora);
@@ -79,12 +78,11 @@ const EditarExamenView: React.FC = () => {
 
   const hayCambios = () => {
     if (!examenOriginal) return false;
-    const dateObj = new Date(examenOriginal.fecha);
-    const originalFormattedDate = dateObj.toISOString().split('T')[0];
+    const originalFormattedDate = examenOriginal.fecha?.split('T')[0] ?? '';
 
     return formData.asignatura !== examenOriginal.asignatura ||
            formData.fecha !== originalFormattedDate ||
-           formData.hora !== examenOriginal.hora ||
+           formData.hora !== (examenOriginal.hora ?? '') ||
            formData.aulaId !== (examenOriginal.aulaId || '') ||
            formData.profesorId !== (examenOriginal.profesorId || '');
   };
